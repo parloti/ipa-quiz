@@ -1,147 +1,121 @@
-<div class="chart">
-  <ng-container headers>
-    <ng-container column="[4, last[" index="[1, 5]" placement rows="[1, 2[">
-      <div
-        class="placement text-nowrap d-flex justify-content-start align-content-center flex-wrap"
-      >
-        Front
-      </div>
-      <div
-        class="placement text-nowrap d-flex justify-content-center align-content-center flex-wrap"
-      >
-        Near-front
-      </div>
-      <div
-        class="placement text-nowrap d-flex justify-content-center align-content-center flex-wrap"
-      >
-        Central
-      </div>
-      <div
-        class="placement text-nowrap d-flex justify-content-center align-content-center flex-wrap"
-      >
-        Near-back
-      </div>
-      <div
-        class="placement text-nowrap d-flex justify-content-end align-content-center flex-wrap"
-      >
-        Back
-      </div>
-    </ng-container>
+<svg [attr.viewBox]="'0 0 ' + svgWidth + ' ' + svgHeight">
+  <defs>
+    <filter height="200%" id="heatmapBlur" width="200%" x="-50%" y="-50%">
+      <feMorphology
+        in="SourceGraphic"
+        operator="dilate"
+        radius="2"
+        result="dilated"
+      />
+      <feGaussianBlur in="dilated" stdDeviation="6" />
+    </filter>
+    <marker
+      id="arrowhead"
+      markerHeight="3.5"
+      markerWidth="5"
+      orient="auto"
+      refX="9"
+      refY="3.5"
+      viewBox="0 0 10 7"
+    >
+      <polygon fill="red" points="0 0, 10 3.5, 0 7" />
+    </marker>
+  </defs>
 
-    <ng-container column="[1, 4[" constriction index="[6, 12]" rows="[2, last[">
-      <div
-        class="constriction text-nowrap d-flex justify-content-end align-content-center flex-wrap"
-      >
-        Close
-      </div>
-      <div
-        class="constriction text-nowrap d-flex justify-content-end align-content-center flex-wrap"
-      >
-        Near-close
-      </div>
-      <div
-        class="constriction text-nowrap d-flex justify-content-end align-content-center flex-wrap"
-      >
-        Close-mid
-      </div>
-      <div
-        class="constriction text-nowrap d-flex justify-content-end align-content-center flex-wrap"
-      >
-        Mid
-      </div>
-      <div
-        class="constriction text-nowrap d-flex justify-content-end align-content-center flex-wrap"
-      >
-        Open-mid
-      </div>
-      <div
-        class="constriction text-nowrap d-flex justify-content-end align-content-center flex-wrap"
-      >
-        Near-open
-      </div>
-      <div
-        class="constriction text-nowrap d-flex justify-content-end align-content-center flex-wrap"
-      >
-        Open
-      </div>
-    </ng-container>
-  </ng-container>
-
-  <ng-container column="[4, last[" index="[13, last-8]" rows="[2, last[" vowel>
-    @for (positionVowels of vowelsByPosition | keyvalue; track $index) {
-      @if (answered$()) {
-        @let vowels = positionVowels.value;
-        @let position = positionVowels.key;
-        @let vowelIds = vowelIdsByPosition[position];
-        @let selectedAnswer = selectedAnswer$();
-        @let question = question$();
-        @let questionVowelId = question?.vowel?.id;
-
-        <div
-          class="vowels bg-white rounded-circle d-flex"
-          [attr.vowels]="position"
-          [ngClass]="{
-            'z-1 position-relative':
-              (selectedAnswer !== undefined &&
-                vowelIds.includes(selectedAnswer)) ||
-              (questionVowelId !== undefined &&
-                vowelIds.includes(questionVowelId)),
-          }"
+  <!-- Grid Lines -->
+  <g>
+    @for (line of gridLines; track $index) {
+      <line
+        class="grid-line"
+        [attr.x1]="line.x1"
+        [attr.x2]="line.x2"
+        [attr.y1]="line.y1"
+        [attr.y2]="line.y2"
+      />
+      <!-- Labels -->
+      @if (line.type === 'vertical') {
+        <text
+          class="text-secondary"
+          text-anchor="middle"
+          [attr.x]="line.x1"
+          [attr.y]="line.y1 - 25"
         >
-          @for (vowel of vowels; track $index) {
-            <div
-              class="rounded-circle d-flex align-items-center justify-content-center"
-              [attr.vowel]="vowel.name"
-              [matTooltip]="vowel.name"
-              [matTooltipHideDelay]="5000"
-              [ngClass]="{
-                'border scale-50':
-                  selectedAnswer === vowel.id || questionVowelId === vowel.id,
-                'border-danger':
-                  selectedAnswer === vowel.id &&
-                  questionVowelId !== selectedAnswer,
-                'border-success': questionVowelId === vowel.id,
-              }"
-            >
-              <div
-                class="position text-center"
-                matTooltipPosition="above"
-                [matTooltip]="vowel.symbol.names.join(', ')"
-                [matTooltipHideDelay]="5000"
-              >
-                {{ vowel.letter }}
-              </div>
-            </div>
-          }
-        </div>
+          {{ line.label }}
+        </text>
+      } @else {
+        <text
+          class="text-secondary"
+          text-anchor="end"
+          [attr.x]="line.x1 - 40"
+          [attr.y]="line.y1 + 5"
+        >
+          {{ line.label }}
+        </text>
       }
     }
-  </ng-container>
+  </g>
 
-  <div class="diagonals d-flex">
-    <div>
-      <div></div>
-    </div>
+  <!-- Vowels -->
+  <g>
+    @let isAnswered = answered$();
+    @let showAll = showAll$();
+    @let heatmap = heatmapData$();
+    @let question = question$();
+    @let selectedAnswer = selectedAnswer$();
 
-    <div>
-      <div></div>
-    </div>
-  </div>
+    @for (node of vowelNodes(); track node.vowel.id) {
+      @let relevant =
+        showAll ||
+        heatmap ||
+        (confusionVectors() && confusionVectors().length) ||
+        (isAnswered &&
+          (question?.vowel?.id === node.vowel.id ||
+            selectedAnswer === node.vowel.id));
 
-  <div class="horizontal_1">
-    <div></div>
-  </div>
-  <div class="horizontal_2">
-    <div></div>
-  </div>
-  <div class="horizontal_3">
-    <div></div>
-  </div>
-  <div class="horizontal_4">
-    <div></div>
-  </div>
+      @if (relevant) {
+        <g
+          class="vowel-node"
+          [attr.transform]="'translate(' + node.x + ',' + node.y + ')'"
+          [matTooltip]="node.vowel.name"
+        >
+          <!-- Circle Background -->
+          <circle
+            r="18"
+            [attr.filter]="heatmap ? 'url(#heatmapBlur)' : null"
+            [ngClass]="{
+              'fill-white': !heatmap,
+              'stroke-border': true,
+              'selected-answer': selectedAnswer === node.vowel.id,
+              'correct-answer': question?.vowel?.id === node.vowel.id,
+              'wrong-answer':
+                selectedAnswer === node.vowel.id &&
+                question?.vowel?.id !== node.vowel.id,
+            }"
+            [style.fill]="
+              heatmap ? getHeatmapColor(heatmap[node.vowel.id]) : null
+            "
+            [style.stroke]="heatmap ? 'none' : null"
+          />
+          <!-- Text -->
+          <text class="vowel-text" dy=".35em" text-anchor="middle">
+            {{ node.vowel.letter }}
+          </text>
+        </g>
+      }
+    }
+  </g>
 
-  <div class="vertical">
-    <div></div>
-  </div>
-</div>
+  <!-- Confusion Vectors -->
+  <g>
+    @for (vector of confusionVectors(); track $index) {
+      <path
+        fill="none"
+        marker-end="url(#arrowhead)"
+        opacity="0.6"
+        stroke="red"
+        [attr.d]="vector.d"
+        [attr.stroke-width]="vector.strokeWidth"
+      />
+    }
+  </g>
+</svg>

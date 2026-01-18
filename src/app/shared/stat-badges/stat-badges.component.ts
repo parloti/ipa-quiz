@@ -1,7 +1,9 @@
 import { Component, input } from '@angular/core';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { LogSignals } from 'src/app/utils/log-signals';
 
+@LogSignals()
 @Component({
   selector: 'app-stat-badges',
   imports: [MatBadgeModule, MatTooltipModule],

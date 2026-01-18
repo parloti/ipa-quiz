@@ -9,6 +9,7 @@ import { ISession } from '../models/isession';
 import { IState } from '../models/istate';
 import { IStatistics } from '../models/istatistics';
 import { IVowel, IVowelID } from '../models/ivowel';
+import { QuestionElement } from '../models/question-element';
 import { actions } from '../state/actions';
 import { quizFeature } from '../state/quiz-feature';
 
@@ -20,11 +21,12 @@ export class QuizService {
     this.store$.dispatch(actions.practiceOpened({ quizId }));
   }
 
-
   nextOptionSound(vowel: IVowel) {
     const currentForType = vowel as IVowel & { soundIndex?: number };
     const sounds = vowel.sounds ?? [];
-    if (sounds.length === 0) return;
+    if (sounds.length === 0) {
+      return;
+    }
 
     const currentIndex = currentForType.soundIndex ?? 0;
     const soundIndex = (currentIndex + 1) % sounds.length;
@@ -37,7 +39,9 @@ export class QuizService {
   nextQuestionSound(vowel: IVowel) {
     const currentForType = vowel as IVowel & { soundIndex?: number };
     const sounds = vowel.sounds ?? [];
-    if (sounds.length === 0) return;
+    if (sounds.length === 0) {
+      return;
+    }
 
     const currentIndex = currentForType.soundIndex ?? 0;
     const soundIndex = (currentIndex + 1) % sounds.length;
@@ -97,6 +101,26 @@ export class QuizService {
   private readonly _state$: Observable<IState | undefined>;
   public get state$(): Observable<IState | undefined> {
     return this._state$;
+  }
+
+  private readonly _allAnsweredQuestions$: Observable<
+    {
+      answeredDate: string;
+      type: QuestionElement;
+      correct: IVowel;
+      chosen: IVowel;
+    }[]
+  >;
+
+  public get allAnsweredQuestions$(): Observable<
+    {
+      answeredDate: string;
+      type: QuestionElement;
+      correct: IVowel;
+      chosen: IVowel;
+    }[]
+  > {
+    return this._allAnsweredQuestions$;
   }
 
   private readonly _currentSession$: Observable<ISession | undefined>;
@@ -177,6 +201,10 @@ export class QuizService {
     );
     this._questionsLength$ = this.store$.select(
       quizFeature.selectQuestionsLength,
+    );
+
+    this._allAnsweredQuestions$ = this.store$.select(
+      quizFeature.selectAllAnsweredQuestions,
     );
   }
 }

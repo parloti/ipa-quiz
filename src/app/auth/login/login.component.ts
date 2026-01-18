@@ -10,7 +10,9 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTabsModule } from '@angular/material/tabs';
 import { Router } from '@angular/router';
 import { FirebaseAuthService } from '../../services/firebase-auth.service';
+import { LogSignals } from 'src/app/utils/log-signals';
 
+@LogSignals()
 @Component({
   selector: 'app-login',
   standalone: true,

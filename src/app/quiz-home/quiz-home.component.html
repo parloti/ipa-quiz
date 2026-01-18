@@ -44,8 +44,15 @@
   </div>
 
   <div class="d-flex flex-column gap-3">
+    <app-chart
+      [confusionData]="confusionData$()"
+      [heatmapData]="heatmapData$()"
+      class="mt-4"
+      [showAll]="true"
+    ></app-chart>
+
     <section>
-      <hr class="mat-divider" />
+      <mat-divider class="my-3"></mat-divider>
       @for (average of movingAverages$(); track $index) {
         <div class="ms-4">
           <ng-icon name="lucideChartSpline"></ng-icon

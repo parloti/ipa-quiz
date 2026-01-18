@@ -2,9 +2,8 @@
 
 - Adicionar meta de SMA
 - Toltip nas perguntas/opções
-
 - Grafico de acerto / evolução sma
-- Mapa de error Ativos (correta) e passivos (escolhida)
+
 - Mais tipos de exercicios (cada vogal aredondada vs não arredondados, cada altura vs todas as Posteridade, cada Posteridade vs todas as alturas, testar apenas se é arredondada, qual a altura e qual a posteridade)
 - Estatisticas por tipo de erro
 - Dar prefencia para vogais/tipos menos testadas e mais erradas, ou pares mais confundidos.
@@ -16,6 +15,7 @@
 - Adicionar estatisticas também na execução do quiz.
 - normaliar estado
 - permitir rever sessões anteriores
+- Tabela do mapa de calor e vetor de confusão para viziualização precisa e numerica.
 
 # IpaQuiz
 

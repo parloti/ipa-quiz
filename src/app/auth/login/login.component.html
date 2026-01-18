@@ -4,7 +4,7 @@
       <mat-card-title>Account</mat-card-title>
     </mat-card-header>
     <mat-card-content class="pt-3">
-      <ng-container *ngIf="user$ | async as user; else loginView">
+      @if (user$ | async; as user) {
         <p>
           Signed in as: <br /><strong>{{ user.email || 'Anonymous' }}</strong>
         </p>
@@ -12,9 +12,7 @@
         <button color="warn" mat-stroked-button (click)="logout()">
           Sign Out
         </button>
-      </ng-container>
-
-      <ng-template #loginView>
+      } @else {
         <button class="w-100 mb-3" mat-flat-button (click)="googleLogin()">
           <mat-icon>login</mat-icon>
           Sign in with Google
@@ -40,17 +38,16 @@
               <mat-form-field appearance="outline">
                 <mat-label>Email</mat-label>
                 <input formControlName="email" matInput type="email" />
-                <mat-error *ngIf="loginForm.get('email')?.hasError('email')"
-                  >Invalid email</mat-error
-                >
+                @if (loginForm.get('email')?.hasError('email')) {
+                  <mat-error>Invalid email</mat-error>
+                }
               </mat-form-field>
               <mat-form-field appearance="outline">
                 <mat-label>Password</mat-label>
                 <input formControlName="password" matInput type="password" />
-                <mat-error
-                  *ngIf="loginForm.get('password')?.hasError('minlength')"
-                  >Min 6 chars</mat-error
-                >
+                @if (loginForm.get('password')?.hasError('minlength')) {
+                  <mat-error>Min 6 chars</mat-error>
+                }
               </mat-form-field>
               <button
                 color="primary"
@@ -71,17 +68,16 @@
               <mat-form-field appearance="outline">
                 <mat-label>Email</mat-label>
                 <input formControlName="email" matInput type="email" />
-                <mat-error *ngIf="registerForm.get('email')?.hasError('email')"
-                  >Invalid email</mat-error
-                >
+                @if (registerForm.get('email')?.hasError('email')) {
+                  <mat-error>Invalid email</mat-error>
+                }
               </mat-form-field>
               <mat-form-field appearance="outline">
                 <mat-label>Password</mat-label>
                 <input formControlName="password" matInput type="password" />
-                <mat-error
-                  *ngIf="registerForm.get('password')?.hasError('minlength')"
-                  >Min 6 chars</mat-error
-                >
+                @if (registerForm.get('password')?.hasError('minlength')) {
+                  <mat-error>Min 6 chars</mat-error>
+                }
               </mat-form-field>
               <button
                 color="accent"
@@ -94,7 +90,7 @@
             </form>
           </mat-tab>
         </mat-tab-group>
-      </ng-template>
+      }
     </mat-card-content>
   </mat-card>
 </div>
