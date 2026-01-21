@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { IState } from '../models/istate';
+import { State } from '../models/state';
 import { logCloudDiff } from './cloud-logger';
 import { FirebaseService } from './firebase.service';
 import { PhonemeSoundsService } from './phoneme-sounds.service';
@@ -43,7 +43,7 @@ export class CloudSyncService {
    */
   public async fetchRemoteState(
     uid?: string,
-  ): Promise<import('../models/istate').IState | undefined> {
+  ): Promise<import('../models/state').State | undefined> {
     const useUid = uid ?? this.uid;
     if (!useUid) {
       return undefined;
@@ -87,7 +87,7 @@ export class CloudSyncService {
     }
   }
 
-  async sync(state: IState): Promise<void> {
+  async sync(state: State): Promise<void> {
     try {
       if (!this.uid) {
         return;

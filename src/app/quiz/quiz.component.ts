@@ -10,7 +10,7 @@ import {
 } from '@ng-icons/lucide';
 import { map } from 'rxjs';
 import { ChartComponent } from '../chart/chart.component';
-import { IVowel, IVowelID } from '../models/ivowel';
+import { Vowel, VowelId } from '../models/vowel';
 import { QuizService } from '../services/quiz.service';
 import { transcriptions } from '../transcriptions';
 import { LogSignals } from '../utils/log-signals';
@@ -103,7 +103,7 @@ export class QuizComponent {
     this.quizService.goToNewSession();
   }
 
-  protected selectAnswer(selectedAnswer: IVowelID) {
+  protected selectAnswer(selectedAnswer: VowelId) {
     this.quizService.selectAnswer(selectedAnswer);
   }
 
@@ -111,11 +111,11 @@ export class QuizComponent {
     this.quizService.previousQuestion();
   }
 
-  protected nextOptionSound(vowel: IVowel): void {
+  protected nextOptionSound(vowel: Vowel): void {
     this.quizService.nextOptionSound(vowel);
   }
 
-  protected nextQuestionSound(vowel: IVowel): void {
+  protected nextQuestionSound(vowel: Vowel): void {
     this.quizService.nextQuestionSound(vowel);
   }
 }

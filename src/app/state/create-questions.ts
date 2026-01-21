@@ -1,10 +1,10 @@
-import { IQuestion } from '../models/iquestion';
-import { IVowel, IVowelID } from '../models/ivowel';
+import { Question } from '../models/question';
 import { QuestionElement } from '../models/question-element';
+import { Vowel, VowelId } from '../models/vowel';
 import { PhonemeSoundsService } from '../services/phoneme-sounds.service';
 import { randomInteger } from '../utils/random-integer';
 import { shuffle } from '../utils/shuffle';
-import { VOWELS } from '../vowels';
+import { vowels } from '../vowels';
 
 /*
   This file intentionally contains the quiz-question generator.
@@ -12,17 +12,17 @@ import { VOWELS } from '../vowels';
 */
 /* eslint-disable max-lines-per-function, max-statements */
 
-function createQuestionsBase(): IQuestion[] {
+function createQuestionsBase(): Question[] {
   const nQuestions = 10;
   const nAnswers = 5;
 
-  const questionStemVowelIds = new Set<IVowelID>();
-  const questionOptionVowelsById = new Map<IVowelID, IVowel[]>();
+  const questionStemVowelIds = new Set<VowelId>();
+  const questionOptionVowelsById = new Map<VowelId, Vowel[]>();
 
   while (questionStemVowelIds.size < nQuestions) {
-    const optionVowelIds = new Set<IVowelID>();
+    const optionVowelIds = new Set<VowelId>();
     const minVowelId = 1;
-    const maxVowelId = VOWELS.length;
+    const maxVowelId = vowels.length;
     const stemId =
       `vowel-${randomInteger(minVowelId, maxVowelId + 1)}` as const;
 
@@ -36,17 +36,17 @@ function createQuestionsBase(): IQuestion[] {
     }
 
     const optionVowels = [...optionVowelIds]
-      .map(optionVowelId => VOWELS.find(vowel => vowel.id === optionVowelId))
-      .filter((vowel): vowel is IVowel => vowel !== undefined);
+      .map(optionVowelId => vowels.find(vowel => vowel.id === optionVowelId))
+      .filter((vowel): vowel is Vowel => vowel !== undefined);
 
     questionOptionVowelsById.set(stemId, optionVowels);
   }
 
   const questionStemVowels = [...questionStemVowelIds]
     .map(questionStemVowelId =>
-      VOWELS.find(vowel => vowel.id === questionStemVowelId),
+      vowels.find(vowel => vowel.id === questionStemVowelId),
     )
-    .filter((vowel): vowel is IVowel => vowel !== undefined);
+    .filter((vowel): vowel is Vowel => vowel !== undefined);
 
   const elements = [
     QuestionElement.Letter,
@@ -72,12 +72,12 @@ function createQuestionsBase(): IQuestion[] {
         ({
           ...optionVowel,
           type: Math.random() < 0.5 ? answerType[0] : answerType[1],
-        }) as IVowel & { type: QuestionElement },
+        }) as Vowel & { type: QuestionElement },
     );
 
     shuffle(optionsArr);
 
-    const question: IQuestion = {
+    const question: Question = {
       vowel,
       answered: false,
       type: askType,
@@ -92,8 +92,8 @@ function createQuestionsBase(): IQuestion[] {
   return questions;
 }
 
-function collectVowelsNeedingSounds(questions: readonly IQuestion[]) {
-  const vowelsNeedingSounds = new Map<IVowelID, IVowel>();
+function collectVowelsNeedingSounds(questions: readonly Question[]) {
+  const vowelsNeedingSounds = new Map<VowelId, Vowel>();
 
   for (const question of questions) {
     for (const option of Object.values(question.options ?? {})) {
@@ -105,11 +105,11 @@ function collectVowelsNeedingSounds(questions: readonly IQuestion[]) {
 }
 
 export async function enrichQuestionsWithSounds(
-  questions: IQuestion[],
+  questions: Question[],
   phonemeSoundsService: PhonemeSoundsService,
 ): Promise<void> {
   const vowelsNeedingSounds = collectVowelsNeedingSounds(questions);
-  const soundsByVowelId = new Map<IVowelID, NonNullable<IVowel['sounds']>>();
+  const soundsByVowelId = new Map<VowelId, NonNullable<Vowel['sounds']>>();
 
   for (const vowel of vowelsNeedingSounds.values()) {
     const soundsByChars = await phonemeSoundsService.listSoundsByChars(
@@ -119,7 +119,7 @@ export async function enrichQuestionsWithSounds(
       soundsByChars.length > 0
         ? soundsByChars
         : await phonemeSoundsService.listSoundsByUnicodes(
-            vowel.symbol.unicodes,
+            vowel.symbols.unicodes,
           );
     soundsByVowelId.set(vowel.id, sounds);
   }
@@ -144,7 +144,7 @@ export async function enrichQuestionsWithSounds(
 
 export async function createQuestionsWithSounds(
   phonemeSoundsService: PhonemeSoundsService,
-): Promise<IQuestion[]> {
+): Promise<Question[]> {
   const questions = createQuestionsBase();
   try {
     await enrichQuestionsWithSounds(questions, phonemeSoundsService);

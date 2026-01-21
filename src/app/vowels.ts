@@ -1,576 +1,161 @@
-import { IVowel } from './models/ivowel';
+import { identity } from 'ts-brand';
+import { Letter } from './models/letter';
+import { Vowel, VowelId } from './models/vowel';
 
-export const VOWELS: IVowel[] = [
+export const vowels: Record<VowelId, Vowel> = [
   {
-    "letter": "i",
-    "name": "Close front unrounded",
-    "symbol": {
-      "entities": [
-        "&#105;"
-      ],
-      "unicodes": [
-        "U+0069"
-      ],
-      "names": [
-        "Latin Small Letter I"
-      ]
-    },
-    "id": "vowel-1"
+    name: 'Close front unrounded',
+    symbols: [{ code: '0069', name: 'Latin Small Letter I' }],
   },
   {
-    "letter": "y",
-    "name": "Close front rounded",
-    "symbol": {
-      "entities": [
-        "&#121;"
-      ],
-      "unicodes": [
-        "U+0079"
-      ],
-      "names": [
-        "Latin Small Letter Y"
-      ]
-    },
-    "id": "vowel-2"
+    name: 'Close front rounded',
+    symbols: [{ code: '0079', name: 'Latin Small Letter Y' }],
   },
   {
-    "letter": "ɨ",
-    "name": "Close central unrounded",
-    "symbol": {
-      "entities": [
-        "&#616;"
-      ],
-      "unicodes": [
-        "U+0268"
-      ],
-      "names": [
-        "Latin Small Letter I with Stroke"
-      ]
-    },
-    "id": "vowel-3"
+    name: 'Close central unrounded',
+    symbols: [{ code: '0268', name: 'Latin Small Letter I with Stroke' }],
   },
   {
-    "letter": "ʉ",
-    "name": "Close central rounded",
-    "symbol": {
-      "entities": [
-        "&#649;"
-      ],
-      "unicodes": [
-        "U+0289"
-      ],
-      "names": [
-        "Latin Small Letter U Bar"
-      ]
-    },
-    "id": "vowel-4"
+    name: 'Close central rounded',
+    symbols: [{ code: '0289', name: 'Latin Small Letter U Bar' }],
   },
   {
-    "letter": "ɯ",
-    "name": "Close back unrounded",
-    "symbol": {
-      "entities": [
-        "&#623;"
-      ],
-      "unicodes": [
-        "U+026f"
-      ],
-      "names": [
-        "Latin Small Letter Turned M"
-      ]
-    },
-    "id": "vowel-5"
+    name: 'Close back unrounded',
+    symbols: [{ code: '026f', name: 'Latin Small Letter Turned M' }],
   },
   {
-    "letter": "u",
-    "name": "Close back rounded",
-    "symbol": {
-      "entities": [
-        "&#117;"
-      ],
-      "unicodes": [
-        "U+0075"
-      ],
-      "names": [
-        "Latin Small Letter U"
-      ]
-    },
-    "id": "vowel-6"
+    name: 'Close back rounded',
+    symbols: [{ code: '0075', name: 'Latin Small Letter U' }],
   },
   {
-    "letter": "ɪ",
-    "name": "Near-close near-front unrounded",
-    "symbol": {
-      "entities": [
-        "&#618;"
-      ],
-      "unicodes": [
-        "U+026a"
-      ],
-      "names": [
-        "Latin Letter Small Capital I"
-      ]
-    },
-    "id": "vowel-7"
+    name: 'Near-close near-front unrounded',
+    symbols: [{ code: '026a', name: 'Latin Letter Small Capital I' }],
   },
   {
-    "letter": "ʏ",
-    "name": "Near-close near-front rounded",
-    "symbol": {
-      "entities": [
-        "&#655;"
-      ],
-      "unicodes": [
-        "U+028f"
-      ],
-      "names": [
-        "Latin Letter Small Capital Y"
-      ]
-    },
-    "id": "vowel-8"
+    name: 'Near-close near-front rounded',
+    symbols: [{ code: '028f', name: 'Latin Letter Small Capital Y' }],
   },
   {
-    "letter": "ʊ",
-    "name": "Near-close near-back rounded",
-    "symbol": {
-      "entities": [
-        "&#650;"
-      ],
-      "unicodes": [
-        "U+028a"
-      ],
-      "names": [
-        "Latin Small Letter Upsilon"
-      ]
-    },
-    "id": "vowel-9"
+    name: 'Near-close near-back rounded',
+    symbols: [{ code: '028a', name: 'Latin Small Letter Upsilon' }],
   },
   {
-    "letter": "e",
-    "name": "Close-mid front unrounded",
-    "symbol": {
-      "entities": [
-        "&#101;"
-      ],
-      "unicodes": [
-        "U+0065"
-      ],
-      "names": [
-        "Latin Small Letter E"
-      ]
-    },
-    "id": "vowel-10"
+    name: 'Close-mid front unrounded',
+    symbols: [{ code: '0065', name: 'Latin Small Letter E' }],
   },
   {
-    "letter": "ø",
-    "name": "Close-mid front rounded",
-    "symbol": {
-      "entities": [
-        "&#248;"
-      ],
-      "unicodes": [
-        "U+00f8"
-      ],
-      "names": [
-        "Latin Small Letter O with Stroke"
-      ]
-    },
-    "id": "vowel-11"
+    name: 'Close-mid front rounded',
+    symbols: [{ code: '00f8', name: 'Latin Small Letter O with Stroke' }],
   },
   {
-    "letter": "ɘ",
-    "name": "Close-mid central unrounded",
-    "symbol": {
-      "entities": [
-        "&#600;"
-      ],
-      "unicodes": [
-        "U+0258"
-      ],
-      "names": [
-        "Latin Small Letter Reversed E"
-      ]
-    },
-    "id": "vowel-12"
+    name: 'Close-mid central unrounded',
+    symbols: [{ code: '0258', name: 'Latin Small Letter Reversed E' }],
   },
   {
-    "letter": "ɵ",
-    "name": "Close-mid central rounded",
-    "symbol": {
-      "entities": [
-        "&#629;"
-      ],
-      "unicodes": [
-        "U+0275"
-      ],
-      "names": [
-        "Latin Small Letter Barred O"
-      ]
-    },
-    "id": "vowel-13"
+    name: 'Close-mid central rounded',
+    symbols: [{ code: '0275', name: 'Latin Small Letter Barred O' }],
   },
   {
-    "letter": "ɤ",
-    "name": "Close-mid back unrounded",
-    "symbol": {
-      "entities": [
-        "&#612;"
-      ],
-      "unicodes": [
-        "U+0264"
-      ],
-      "names": [
-        "Latin Small Letter Rams Horn"
-      ]
-    },
-    "id": "vowel-14"
+    name: 'Close-mid back unrounded',
+    symbols: [{ code: '0264', name: 'Latin Small Letter Rams Horn' }],
   },
   {
-    "letter": "o",
-    "name": "Close-mid back rounded",
-    "symbol": {
-      "entities": [
-        "&#111;"
-      ],
-      "unicodes": [
-        "U+006f"
-      ],
-      "names": [
-        "Latin Small Letter O"
-      ]
-    },
-    "id": "vowel-15"
+    name: 'Close-mid back rounded',
+    symbols: [{ code: '006f', name: 'Latin Small Letter O' }],
   },
   {
-    "letter": "e̞",
-    "name": "Mid front unrounded",
-    "symbol": {
-      "entities": [
-        "&#101;",
-        "&#798;"
-      ],
-      "unicodes": [
-        "U+0065",
-        "U+031e"
-      ],
-      "names": [
-        "Latin Small Letter E",
-        "Combining Down Tack Below"
-      ]
-    },
-    "id": "vowel-16"
+    name: 'Mid front unrounded',
+    symbols: [
+      { code: '0065', name: 'Latin Small Letter E' },
+      { code: '031e', name: 'Combining Down Tack Below' },
+    ],
   },
   {
-    "letter": "ø̞",
-    "name": "Mid front rounded",
-    "symbol": {
-      "entities": [
-        "&#248;",
-        "&#798;"
-      ],
-      "unicodes": [
-        "U+00f8",
-        "U+031e"
-      ],
-      "names": [
-        "Latin Small Letter O with Stroke",
-        "Combining Down Tack Below"
-      ]
-    },
-    "id": "vowel-17"
+    name: 'Mid front rounded',
+    symbols: [
+      { code: '00f8', name: 'Latin Small Letter O with Stroke' },
+      { code: '031e', name: 'Combining Down Tack Below' },
+    ],
   },
   {
-    "letter": "ə",
-    "name": "Mid central",
-    "symbol": {
-      "entities": [
-        "&#601;"
-      ],
-      "unicodes": [
-        "U+0259"
-      ],
-      "names": [
-        "Latin Small Letter Schwa"
-      ]
-    },
-    "id": "vowel-18"
+    name: 'Mid central',
+    symbols: [{ code: '0259', name: 'Latin Small Letter Schwa' }],
   },
   {
-    "letter": "ɤ̞",
-    "name": "Mid back unrounded",
-    "symbol": {
-      "entities": [
-        "&#612;",
-        "&#798;"
-      ],
-      "unicodes": [
-        "U+0264",
-        "U+031e"
-      ],
-      "names": [
-        "Latin Small Letter Rams Horn",
-        "Combining Down Tack Below"
-      ]
-    },
-    "id": "vowel-19"
+    name: 'Mid back unrounded',
+    symbols: [
+      { code: '0264', name: 'Latin Small Letter Rams Horn' },
+      { code: '031e', name: 'Combining Down Tack Below' },
+    ],
   },
   {
-    "letter": "o̞",
-    "name": "Mid back rounded",
-    "symbol": {
-      "entities": [
-        "&#111;",
-        "&#798;"
-      ],
-      "unicodes": [
-        "U+006f",
-        "U+031e"
-      ],
-      "names": [
-        "Latin Small Letter O",
-        "Combining Down Tack Below"
-      ]
-    },
-    "id": "vowel-20"
+    name: 'Mid back rounded',
+    symbols: [
+      { code: '006f', name: 'Latin Small Letter O' },
+      { code: '031e', name: 'Combining Down Tack Below' },
+    ],
   },
   {
-    "letter": "ɛ",
-    "name": "Open-mid front unrounded",
-    "symbol": {
-      "entities": [
-        "&#603;"
-      ],
-      "unicodes": [
-        "U+025b"
-      ],
-      "names": [
-        "Latin Small Letter Open E"
-      ]
-    },
-    "id": "vowel-21"
+    name: 'Open-mid front unrounded',
+    symbols: [{ code: '025b', name: 'Latin Small Letter Open E' }],
   },
   {
-    "letter": "œ",
-    "name": "Open-mid front rounded",
-    "symbol": {
-      "entities": [
-        "&#339;"
-      ],
-      "unicodes": [
-        "U+0153"
-      ],
-      "names": [
-        "Latin Small Ligature Oe"
-      ]
-    },
-    "id": "vowel-22"
+    name: 'Open-mid front rounded',
+    symbols: [{ code: '0153', name: 'Latin Small Ligature Oe' }],
   },
   {
-    "letter": "ɜ",
-    "name": "Open-mid central unrounded",
-    "symbol": {
-      "entities": [
-        "&#604;"
-      ],
-      "unicodes": [
-        "U+025c"
-      ],
-      "names": [
-        "Latin Small Letter Reversed Open E"
-      ]
-    },
-    "id": "vowel-23"
+    name: 'Open-mid central unrounded',
+    symbols: [{ code: '025c', name: 'Latin Small Letter Reversed Open E' }],
   },
   {
-    "letter": "ɞ",
-    "name": "Open-mid central rounded",
-    "symbol": {
-      "entities": [
-        "&#606;"
-      ],
-      "unicodes": [
-        "U+025e"
-      ],
-      "names": [
-        "Latin Small Letter Closed Reversed Open E"
-      ]
-    },
-    "id": "vowel-24"
+    name: 'Open-mid central rounded',
+    symbols: [
+      { code: '025e', name: 'Latin Small Letter Closed Reversed Open E' },
+    ],
   },
   {
-    "letter": "ʌ",
-    "name": "Open-mid back unrounded",
-    "symbol": {
-      "entities": [
-        "&#652;"
-      ],
-      "unicodes": [
-        "U+028c"
-      ],
-      "names": [
-        "Latin Small Letter Turned V"
-      ]
-    },
-    "id": "vowel-25"
+    name: 'Open-mid back unrounded',
+    symbols: [{ code: '028c', name: 'Latin Small Letter Turned V' }],
   },
   {
-    "letter": "ɔ",
-    "name": "Open-mid back rounded",
-    "symbol": {
-      "entities": [
-        "&#596;"
-      ],
-      "unicodes": [
-        "U+0254"
-      ],
-      "names": [
-        "Latin Small Letter Open O"
-      ]
-    },
-    "id": "vowel-26"
+    name: 'Open-mid back rounded',
+    symbols: [{ code: '0254', name: 'Latin Small Letter Open O' }],
   },
   {
-    "letter": "æ",
-    "name": "Near-open front unrounded",
-    "symbol": {
-      "entities": [
-        "&#230;"
-      ],
-      "unicodes": [
-        "U+00e6"
-      ],
-      "names": [
-        "Latin Small Letter Ae"
-      ]
-    },
-    "id": "vowel-27"
+    name: 'Near-open front unrounded',
+    symbols: [{ code: '00e6', name: 'Latin Small Letter Ae' }],
   },
   {
-    "letter": "ɐ",
-    "name": "Near-open central",
-    "symbol": {
-      "entities": [
-        "&#592;"
-      ],
-      "unicodes": [
-        "U+0250"
-      ],
-      "names": [
-        "Latin Small Letter Turned A"
-      ]
-    },
-    "id": "vowel-28"
+    name: 'Near-open central',
+    symbols: [{ code: '0250', name: 'Latin Small Letter Turned A' }],
   },
   {
-    "letter": "a",
-    "name": "Open front unrounded",
-    "symbol": {
-      "entities": [
-        "&#97;"
-      ],
-      "unicodes": [
-        "U+0061"
-      ],
-      "names": [
-        "Latin Small Letter A"
-      ]
-    },
-    "id": "vowel-29"
+    name: 'Open front unrounded',
+    symbols: [{ code: '0061', name: 'Latin Small Letter A' }],
   },
   {
-    "letter": "ɶ",
-    "name": "Open front rounded",
-    "symbol": {
-      "entities": [
-        "&#630;"
-      ],
-      "unicodes": [
-        "U+0276"
-      ],
-      "names": [
-        "Latin Letter Small Capital Oe"
-      ]
-    },
-    "id": "vowel-30"
+    name: 'Open front rounded',
+    symbols: [{ code: '0276', name: 'Latin Letter Small Capital Oe' }],
   },
   {
-    "letter": "ä",
-    "name": "Open central unrounded",
-    "symbol": {
-      "entities": [
-        "&#228;"
-      ],
-      "unicodes": [
-        "U+00e4"
-      ],
-      "names": [
-        "Latin Small Letter A with Diaeresis"
-      ]
-    },
-    "id": "vowel-31"
+    name: 'Open central unrounded',
+    symbols: [{ code: '00e4', name: 'Latin Small Letter A with Diaeresis' }],
   },
   {
-    "letter": "ɑ",
-    "name": "Open back unrounded",
-    "symbol": {
-      "entities": [
-        "&#593;"
-      ],
-      "unicodes": [
-        "U+0251"
-      ],
-      "names": [
-        "Latin Small Letter Alpha"
-      ]
-    },
-    "id": "vowel-32"
+    name: 'Open back unrounded',
+    symbols: [{ code: '0251', name: 'Latin Small Letter Alpha' }],
   },
   {
-    "letter": "ɒ",
-    "name": "Open back rounded",
-    "symbol": {
-      "entities": [
-        "&#594;"
-      ],
-      "unicodes": [
-        "U+0252"
-      ],
-      "names": [
-        "Latin Small Letter Turned Alpha"
-      ]
-    },
-    "id": "vowel-33"
-  }
-];
+    name: 'Open back rounded',
+    symbols: [{ code: '0252', name: 'Latin Small Letter Turned Alpha' }],
+  },
+].reduce((vowels, entry): Record<VowelId, Vowel> => {
+  const codes = entry.symbols.map(({ code }) => code);
+  const id = identity<VowelId>(codes.join('-'));
+  const letter = String.fromCharCode(
+    ...codes.map(code => parseInt(code, 16)),
+  ) as Letter;
 
-/**
- https://en.wikipedia.org/wiki/IPA_vowel_chart_with_audio
- [...document.querySelectorAll(".IPA-audiocell")].map(cell=>{
-    const symbol = cell.querySelector(".IPA-audiocell-symbol a");
-    const audio = cell.querySelector(".IPA-audiocell-audio a");
-    const letter = symbol.textContent.trim();
-    const chars = letter.split("");
-    return {
-        audio: { href: audio.href, },
-        letter,
-        name: symbol.title,
-        symbol: {
-            entities: chars.map((c)=>`&#${c.charCodeAt()};`),
-            href: symbol.href,
-            unicodes: chars.map(c=>`U+${c.charCodeAt(0).toString(16).padStart(4,0)}`)
-        }
-    }
-})
-
-https://www.compart.com/
-Promise.all(a.map(ipa=>{
-    return Promise.all(ipa.symbol.unicodes
-                       .map(u=>fetch("https://www.compart.com/en/unicode/"+u)
-                           .then(r=>r.text())
-                           .then(r=>r.match(`<td class="label first-column">Name:</td><td class="second-column">([^<]+)<sup>`)[1])
-                           )
-                      )
-        .then(names=>({...ipa,symbol:{...ipa.symbol,names}}))
-}))
-    .then(x=>console.log(x))
- */
+  const vowel: Vowel = { ...entry, letter, id };
+  return { ...vowels, [id]: vowel };
+}, {});

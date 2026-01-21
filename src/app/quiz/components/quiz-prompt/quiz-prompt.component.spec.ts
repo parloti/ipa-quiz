@@ -2,15 +2,15 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { IQuestion } from '../../../models/iquestion';
-import { IVowel } from '../../../models/ivowel';
+import { Question } from '../../../models/question';
 import { QuestionElement } from '../../../models/question-element';
+import { Vowel } from '../../../models/vowel';
 import { QuizPromptComponent } from '../quiz-prompt.component';
 
 describe('QuizPromptComponent', () => {
   let fixture: ComponentFixture<QuizPromptComponent>;
 
-  const baseVowel: IVowel = {
+  const baseVowel: Vowel = {
     id: 'vowel-1',
     letter: 'i',
     name: 'Close front unrounded vowel',
@@ -18,12 +18,12 @@ describe('QuizPromptComponent', () => {
     placement: 'Front',
     shape: 'Close',
     constriction: 'Unrounded',
-  } as unknown as IVowel;
+  } as unknown as Vowel;
 
   const makeQuestion = (
     type: QuestionElement,
-    vowelOverrides?: Partial<IVowel>,
-  ): IQuestion =>
+    vowelOverrides?: Partial<Vowel>,
+  ): Question =>
     ({
       vowel: { ...baseVowel, ...(vowelOverrides ?? {}) },
       type,
@@ -31,7 +31,7 @@ describe('QuizPromptComponent', () => {
       options: {},
       selectedAnswer: undefined,
       answered: false,
-    }) as IQuestion;
+    }) as Question;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -75,7 +75,7 @@ describe('QuizPromptComponent', () => {
           author: 'jill_house',
         },
       ],
-    } as Partial<IVowel & { soundIndex: number }>);
+    } as Partial<Vowel & { soundIndex: number }>);
     fixture.componentRef.setInput('question', question);
     fixture.detectChanges();
 

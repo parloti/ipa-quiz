@@ -3,14 +3,14 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { Store, StoreModule } from '@ngrx/store';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { IQuestion } from '../models/iquestion';
-import type { IQuizID } from '../models/iquiz';
-import type { ISession, ISessionID } from '../models/isession';
+import type { Question } from '../models/question';
 import { QuestionElement } from '../models/question-element';
+import type { QuizId } from '../models/quiz';
+import type { Session, SessionId } from '../models/session';
 import { QuizService } from '../services/quiz.service';
 import { actions } from '../state/actions';
 import { quizFeature } from '../state/quiz-feature';
-import { VOWELS } from '../vowels';
+import { vowels } from '../vowels';
 import { QuizHomeComponent } from './quiz-home.component';
 
 describe('QuizResultComponent', () => {
@@ -21,12 +21,12 @@ describe('QuizResultComponent', () => {
     total: number;
     answered: number;
     correct: number;
-  }): Record<number, IQuestion> => {
+  }): Record<number, Question> => {
     const { total, answered, correct } = params;
-    const questions: Record<number, IQuestion> = {};
+    const questions: Record<number, Question> = {};
 
     for (let i = 0; i < total; i++) {
-      const vowel = VOWELS[i % VOWELS.length];
+      const vowel = vowels[i % vowels.length];
 
       const isAnswered = i < answered;
       const isCorrect = i < correct;
@@ -41,7 +41,7 @@ describe('QuizResultComponent', () => {
           answeredDate: '2026-01-03',
           selectedAnswer: isCorrect
             ? vowel.id
-            : VOWELS[(i + 1) % VOWELS.length].id,
+            : vowels[(i + 1) % vowels.length].id,
         };
       } else {
         questions[i] = {
@@ -59,11 +59,11 @@ describe('QuizResultComponent', () => {
   };
 
   const createSession = (params: {
-    quizId: IQuizID;
-    id: ISessionID;
+    quizId: QuizId;
+    id: SessionId;
     answered: number;
     total: number;
-  }): ISession => {
+  }): Session => {
     const questions = createQuestions({
       total: params.total,
       answered: params.answered,
@@ -128,7 +128,7 @@ describe('QuizResultComponent', () => {
       const store = TestBed.inject(Store);
 
       // Add a quiz and session with stats
-      const quizId: IQuizID = 'quiz-1';
+      const quizId: QuizId = 'quiz-1';
       store.dispatch(
         actions.addQuiz({
           quiz: {
@@ -150,7 +150,7 @@ describe('QuizResultComponent', () => {
 
     it('should display stats by session when available', async () => {
       const store = TestBed.inject(Store);
-      const quizId: IQuizID = 'quiz-1';
+      const quizId: QuizId = 'quiz-1';
 
       store.dispatch(
         actions.addQuiz({
@@ -173,7 +173,7 @@ describe('QuizResultComponent', () => {
 
     it('should display moving averages when available', async () => {
       const store = TestBed.inject(Store);
-      const quizId: IQuizID = 'quiz-1';
+      const quizId: QuizId = 'quiz-1';
 
       store.dispatch(
         actions.addQuiz({
@@ -213,7 +213,7 @@ describe('QuizResultComponent', () => {
 
     it('should render incomplete + SMA markers + moving averages when enough sessions exist', async () => {
       const store = TestBed.inject(Store);
-      const quizId: IQuizID = 'quiz-1';
+      const quizId: QuizId = 'quiz-1';
 
       store.dispatch(
         actions.addQuiz({
@@ -233,7 +233,7 @@ describe('QuizResultComponent', () => {
           actions.addSession({
             session: createSession({
               quizId,
-              id: `session-${i}` as ISessionID,
+              id: `session-${i}` as SessionId,
               answered: 10,
               total: 10,
             }),
@@ -245,7 +245,7 @@ describe('QuizResultComponent', () => {
         actions.addSession({
           session: createSession({
             quizId,
-            id: 'session-incomplete' as ISessionID,
+            id: 'session-incomplete' as SessionId,
             answered: 5,
             total: 10,
           }),
@@ -263,7 +263,7 @@ describe('QuizResultComponent', () => {
 
     it('should render SMA markers when first session is complete (firstIncompleted=false)', async () => {
       const store = TestBed.inject(Store);
-      const quizId: IQuizID = 'quiz-2';
+      const quizId: QuizId = 'quiz-2';
 
       store.dispatch(
         actions.addQuiz({
@@ -283,7 +283,7 @@ describe('QuizResultComponent', () => {
           actions.addSession({
             session: createSession({
               quizId,
-              id: `session-2-${i}` as ISessionID,
+              id: `session-2-${i}` as SessionId,
               answered: 10,
               total: 10,
             }),
@@ -302,7 +302,7 @@ describe('QuizResultComponent', () => {
 
     it('should render with no sessions (covers firstIncompleted nullish branch)', async () => {
       const store = TestBed.inject(Store);
-      const quizId: IQuizID = 'quiz-3';
+      const quizId: QuizId = 'quiz-3';
 
       store.dispatch(
         actions.addQuiz({

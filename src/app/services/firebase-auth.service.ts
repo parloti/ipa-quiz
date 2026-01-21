@@ -12,7 +12,7 @@ import {
   type User,
 } from 'firebase/auth';
 import { BehaviorSubject } from 'rxjs';
-import { IQuestion } from '../models/iquestion';
+import { Question } from '../models/question';
 import { actions } from '../state/actions';
 import { enrichQuestionsWithSounds } from '../state/create-questions';
 import { CloudSyncService } from './cloud-sync.service';
@@ -128,7 +128,7 @@ export class FirebaseAuthService {
       const remote = await this.cloudSync.fetchRemoteState(user.uid);
       if (remote) {
         // Enrich all questions with sounds before restoring state
-        const allQuestions: IQuestion[] = [];
+        const allQuestions: Question[] = [];
         for (const quiz of Object.values(remote.quizzes)) {
           for (const session of Object.values(quiz.sessions ?? {})) {
             allQuestions.push(...Object.values(session.questions ?? {}));

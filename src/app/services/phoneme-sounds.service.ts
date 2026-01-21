@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { type PhonemeSoundRef } from '../models/phoneme-sound';
+import { type PhonemeSound } from '../models/phoneme-sound';
 
 type GlobalSoundsManifest = {
   version: 1;
@@ -35,7 +35,7 @@ type VoiceSoundsManifest = {
   }>;
 };
 
-export type PickedPhonemeSound = PhonemeSoundRef;
+export type PickedPhonemeSound = PhonemeSound;
 
 function pickRandom<T>(items: readonly T[]): T | undefined {
   if (items.length === 0) {

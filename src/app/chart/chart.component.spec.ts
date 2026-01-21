@@ -3,10 +3,10 @@ import { By } from '@angular/platform-browser';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { IQuestion } from '../models/iquestion';
-import { IVowel } from '../models/ivowel';
+import { Question } from '../models/question';
 import { QuestionElement } from '../models/question-element';
-import { VOWELS } from '../vowels';
+import { Vowel } from '../models/vowel';
+import { vowels } from '../vowels';
 import { ChartComponent } from './chart.component';
 
 describe('ChartComponent', () => {
@@ -41,7 +41,7 @@ describe('ChartComponent', () => {
 
       // Check that all vowels are grouped
       const allGroupedVowels = Object.values(vowelsByPosition).flat();
-      expect(allGroupedVowels.length).toBe(VOWELS.length);
+      expect(allGroupedVowels.length).toBe(vowels.length);
 
       // Verify grouping logic - vowels with same position should be in same group
       const closeFrontVowels = vowelsByPosition['Close front'];
@@ -127,10 +127,10 @@ describe('ChartComponent', () => {
   });
 
   describe('vowel styling based on answer', () => {
-    const testVowel = VOWELS[0]; // Close front unrounded 'i'
-    const differentVowel = VOWELS[1]; // Close front rounded 'y'
+    const testVowel = vowels[0]; // Close front unrounded 'i'
+    const differentVowel = vowels[1]; // Close front rounded 'y'
 
-    const createQuestion = (vowel: IVowel): IQuestion => ({
+    const createQuestion = (vowel: Vowel): Question => ({
       vowel,
       type: QuestionElement.Letter,
       index: 0,
@@ -199,7 +199,7 @@ describe('ChartComponent', () => {
     });
 
     it('should not apply border classes to unrelated vowels', () => {
-      const unrelatedVowel = VOWELS[5]; // A vowel not involved in the question
+      const unrelatedVowel = vowels[5]; // A vowel not involved in the question
 
       fixture.componentRef.setInput('answered', true);
       fixture.componentRef.setInput('question', createQuestion(testVowel));
@@ -232,7 +232,7 @@ describe('ChartComponent', () => {
       fixture.componentRef.setInput('answered', true);
       fixture.detectChanges();
 
-      const testVowel = VOWELS[0];
+      const testVowel = vowels[0];
       const vowelElement = fixture.debugElement.query(
         By.css(`[vowel="${testVowel.name}"]`),
       );
@@ -251,7 +251,7 @@ describe('ChartComponent', () => {
       fixture.componentRef.setInput('answered', true);
       fixture.detectChanges();
 
-      const testVowel = VOWELS[0];
+      const testVowel = vowels[0];
       const vowelSpan = fixture.debugElement.query(
         By.css(`[vowel="${testVowel.name}"] span`),
       );
@@ -309,7 +309,7 @@ describe('ChartComponent', () => {
     it('should handle undefined question gracefully', () => {
       fixture.componentRef.setInput('answered', true);
       fixture.componentRef.setInput('question', undefined);
-      fixture.componentRef.setInput('selectedAnswer', VOWELS[0].id);
+      fixture.componentRef.setInput('selectedAnswer', vowels[0].id);
       fixture.detectChanges();
 
       // Should render without errors
@@ -321,11 +321,11 @@ describe('ChartComponent', () => {
       fixture.componentRef.setInput('answered', true);
       fixture.componentRef.setInput('selectedAnswer', undefined);
       fixture.componentRef.setInput('question', {
-        vowel: VOWELS[0],
+        vowel: vowels[0],
         type: QuestionElement.Letter,
         index: 0,
         options: {
-          [VOWELS[0].id]: { ...VOWELS[0], type: QuestionElement.Letter },
+          [vowels[0].id]: { ...vowels[0], type: QuestionElement.Letter },
         } as any,
         selectedAnswer: undefined,
         answered: false,
@@ -334,7 +334,7 @@ describe('ChartComponent', () => {
 
       // The correct answer should still show border-success
       const correctElement = fixture.debugElement.query(
-        By.css(`[vowel="${VOWELS[0].name}"]`),
+        By.css(`[vowel="${vowels[0].name}"]`),
       );
       expect(correctElement).toBeTruthy();
       expect(
@@ -344,15 +344,15 @@ describe('ChartComponent', () => {
 
     it('should handle question with undefined vowel', () => {
       fixture.componentRef.setInput('answered', true);
-      fixture.componentRef.setInput('selectedAnswer', VOWELS[0].id);
+      fixture.componentRef.setInput('selectedAnswer', vowels[0].id);
       fixture.componentRef.setInput('question', {
-        vowel: undefined as unknown as IVowel,
+        vowel: undefined as unknown as Vowel,
         type: QuestionElement.Letter,
         index: 0,
         options: {
-          [VOWELS[0].id]: { ...VOWELS[0], type: QuestionElement.Letter },
+          [vowels[0].id]: { ...vowels[0], type: QuestionElement.Letter },
         } as any,
-        selectedAnswer: VOWELS[0].id,
+        selectedAnswer: vowels[0].id,
         answered: true,
         answeredDate: new Date().toISOString(),
       });
@@ -360,7 +360,7 @@ describe('ChartComponent', () => {
 
       // Should render without errors, selectedAnswer vowel should have border but not success
       const selectedElement = fixture.debugElement.query(
-        By.css(`[vowel="${VOWELS[0].name}"]`),
+        By.css(`[vowel="${vowels[0].name}"]`),
       );
       expect(selectedElement).toBeTruthy();
       expect(selectedElement.nativeElement.classList.contains('border')).toBe(
@@ -387,13 +387,13 @@ describe('ChartComponent', () => {
 
     it('should handle when both selectedAnswer matches and question has undefined vowel', () => {
       fixture.componentRef.setInput('answered', true);
-      fixture.componentRef.setInput('selectedAnswer', VOWELS[1].id);
+      fixture.componentRef.setInput('selectedAnswer', vowels[1].id);
       fixture.componentRef.setInput('question', {
-        vowel: undefined as unknown as IVowel,
+        vowel: undefined as unknown as Vowel,
         type: QuestionElement.Letter,
         index: 0,
         options: {} as any,
-        selectedAnswer: VOWELS[1].id,
+        selectedAnswer: vowels[1].id,
         answered: true,
         answeredDate: new Date().toISOString(),
       });
@@ -401,7 +401,7 @@ describe('ChartComponent', () => {
 
       // The selected vowel should have border-danger since correct answer is undefined
       const selectedElement = fixture.debugElement.query(
-        By.css(`[vowel="${VOWELS[1].name}"]`),
+        By.css(`[vowel="${vowels[1].name}"]`),
       );
       expect(selectedElement).toBeTruthy();
       expect(

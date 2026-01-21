@@ -3,15 +3,15 @@ import { MatRadioChange } from '@angular/material/radio';
 import { By } from '@angular/platform-browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { IQuestion } from '../../../models/iquestion';
-import { IVowel, IVowelID } from '../../../models/ivowel';
+import { Question } from '../../../models/question';
 import { QuestionElement } from '../../../models/question-element';
+import { Vowel, VowelId } from '../../../models/vowel';
 import { QuizOptionsComponent } from '../quiz-options.component';
 
 describe('QuizOptionsComponent', () => {
   let fixture: ComponentFixture<QuizOptionsComponent>;
 
-  const baseVowel: IVowel = {
+  const baseVowel: Vowel = {
     id: 'vowel-1',
     letter: 'i',
     name: 'Close front unrounded vowel',
@@ -19,19 +19,19 @@ describe('QuizOptionsComponent', () => {
     placement: 'Front',
     shape: 'Close',
     constriction: 'Unrounded',
-  } as unknown as IVowel;
+  } as unknown as Vowel;
 
-  const otherVowel: IVowel = {
+  const otherVowel: Vowel = {
     ...baseVowel,
     id: 'vowel-2',
     letter: 'y',
     name: 'Close front rounded vowel',
-  } as unknown as IVowel;
+  } as unknown as Vowel;
 
   const makeQuestion = (
-    optionsArr: Array<IVowel & { type: QuestionElement }>,
-  ): IQuestion => {
-    const options: Record<IVowelID, IVowel & { type: QuestionElement }> =
+    optionsArr: Array<Vowel & { type: QuestionElement }>,
+  ): Question => {
+    const options: Record<VowelId, Vowel & { type: QuestionElement }> =
       {} as any;
     for (const opt of optionsArr) {
       options[opt.id] = opt;
@@ -43,7 +43,7 @@ describe('QuizOptionsComponent', () => {
       options,
       selectedAnswer: undefined,
       answered: false,
-    } as IQuestion;
+    } as Question;
   };
 
   beforeEach(async () => {
@@ -91,7 +91,7 @@ describe('QuizOptionsComponent', () => {
           author: 'jill_house',
         },
       ],
-    } as IVowel & { type: QuestionElement; soundIndex: number };
+    } as Vowel & { type: QuestionElement; soundIndex: number };
 
     const question = makeQuestion([soundOption]);
     fixture.componentRef.setInput('question', question);
@@ -131,7 +131,7 @@ describe('QuizOptionsComponent', () => {
     const soundOption = {
       ...baseVowel,
       type: QuestionElement.Sound,
-    } as IVowel & { type: QuestionElement };
+    } as Vowel & { type: QuestionElement };
 
     const question = makeQuestion([soundOption]);
     fixture.componentRef.setInput('question', question);

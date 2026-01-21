@@ -5,9 +5,9 @@ import { ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { Action, Store } from '@ngrx/store';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { IQuiz } from '../models/iquiz';
-import type { ISession } from '../models/isession';
-import type { IState } from '../models/istate';
+import { Quiz } from '../models/quiz';
+import type { Session } from '../models/session';
+import type { State } from '../models/state';
 import { QuizService } from '../services/quiz.service';
 import { actions } from './actions';
 
@@ -19,16 +19,16 @@ describe('AppEffectsService', () => {
   let router: Router;
 
   let quizService: {
-    openedQuiz$: BehaviorSubject<IQuiz | undefined>;
-    session$: BehaviorSubject<ISession | undefined>;
-    state$: BehaviorSubject<IState | undefined>;
+    openedQuiz$: BehaviorSubject<Quiz | undefined>;
+    session$: BehaviorSubject<Session | undefined>;
+    state$: BehaviorSubject<State | undefined>;
   };
 
   beforeEach(() => {
     quizService = {
-      openedQuiz$: new BehaviorSubject<IQuiz | undefined>(undefined),
-      session$: new BehaviorSubject<ISession | undefined>(undefined),
-      state$: new BehaviorSubject<IState | undefined>(undefined),
+      openedQuiz$: new BehaviorSubject<Quiz | undefined>(undefined),
+      session$: new BehaviorSubject<Session | undefined>(undefined),
+      state$: new BehaviorSubject<State | undefined>(undefined),
     };
 
     TestBed.configureTestingModule({
@@ -69,7 +69,7 @@ describe('AppEffectsService', () => {
 
   describe('createQuizSession$', () => {
     it('should create a new session with questions', async () => {
-      const quiz: IQuiz = {
+      const quiz: Quiz = {
         id: 'quiz-1',
         name: 'Test Quiz',
         description: 'Test',
@@ -94,7 +94,7 @@ describe('AppEffectsService', () => {
 
   describe('goToNewSession$', () => {
     it('should create a new session when quiz is opened', async () => {
-      const quiz: IQuiz = {
+      const quiz: Quiz = {
         id: 'quiz-1',
         name: 'Test Quiz',
         description: 'Test',

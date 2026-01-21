@@ -1,11 +1,11 @@
-import { IVowelID } from './ivowel';
+import { VowelId } from './vowel';
 
 export interface IStatistics {
   answered: number;
   correct: number;
   wrong: number;
   itens: number;
-  seen: Set<IVowelID>;
+  seen: Set<VowelId>;
   seenLength: number;
   unSeen: number;
   currentStreak: number;

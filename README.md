@@ -1,21 +1,23 @@
 # TODO
 
+- Normaliar estado
+
 - Adicionar meta de SMA
 - Toltip nas perguntas/opções
 - Grafico de acerto / evolução sma
-
 - Mais tipos de exercicios (cada vogal aredondada vs não arredondados, cada altura vs todas as Posteridade, cada Posteridade vs todas as alturas, testar apenas se é arredondada, qual a altura e qual a posteridade)
 - Estatisticas por tipo de erro
 - Dar prefencia para vogais/tipos menos testadas e mais erradas, ou pares mais confundidos.
 - Teste de posição no grafico
-- Remover primeiro incompelto da SMA
 - Delay to show error message
 - Mapea minha voz para os sons (usar gravação local)
 - Permitir escolher por linguas de presença (criar curso com tal configuração)
 - Adicionar estatisticas também na execução do quiz.
-- normaliar estado
 - permitir rever sessões anteriores
 - Tabela do mapa de calor e vetor de confusão para viziualização precisa e numerica.
+- Histórico Temporal (Rastro de Aprendizagem)
+    Permita que o usuário veja a evolução do gráfico ao longo do tempo.
+    Um botão de "Play" que mostra o gráfico mudando de vermelho para verde conforme as sessões de quiz avançam, servindo como um reforço positivo visual.
 
 # IpaQuiz
 

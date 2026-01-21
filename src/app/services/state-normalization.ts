@@ -1,17 +1,17 @@
 import { defaultQuizzes } from '../default-quizzes';
-import { IQuestion } from '../models/iquestion';
-import { IQuiz, IQuizID } from '../models/iquiz';
-import { ISession, ISessionID } from '../models/isession';
-import { IState } from '../models/istate';
-import { IVowel, IVowelID } from '../models/ivowel';
+import { Question } from '../models/question';
 import { QuestionElement } from '../models/question-element';
-import { VOWELS } from '../vowels';
+import { Quiz, QuizId } from '../models/quiz';
+import { Session, SessionId } from '../models/session';
+import { State } from '../models/state';
+import { Vowel, VowelId } from '../models/vowel';
+import { vowels } from '../vowels';
 
 /**
  * Normalized option - only user-specific/dynamic data
  */
 interface INormalizedOption {
-  vowelId: IVowelID;
+  vowelId: VowelId;
   type: QuestionElement;
   soundIndex?: number;
 }
@@ -20,12 +20,12 @@ interface INormalizedOption {
  * Normalized question - references vowelId instead of embedding full IVowel
  */
 interface INormalizedQuestion {
-  vowelId: IVowelID;
+  vowelId: VowelId;
   vowelSoundIndex?: number;
   type: QuestionElement;
   index: number;
-  options: Record<IVowelID, INormalizedOption>;
-  selectedAnswer: IVowelID | undefined;
+  options: Record<VowelId, INormalizedOption>;
+  selectedAnswer: VowelId | undefined;
   answered: boolean;
   answeredDate?: string;
 }
@@ -34,8 +34,8 @@ interface INormalizedQuestion {
  * Normalized session - questions are normalized
  */
 interface INormalizedSession {
-  quizId: IQuizID;
-  id: ISessionID;
+  quizId: QuizId;
+  id: SessionId;
   creationDate: string;
   questions: Record<number | string, INormalizedQuestion>;
   currentQuestionIndex: number;
@@ -45,47 +45,45 @@ interface INormalizedSession {
  * Normalized quiz - only user-specific data, no static metadata
  */
 interface INormalizedQuiz {
-  id: IQuizID;
-  currentSessionId?: ISessionID;
-  sessions: Record<ISessionID, INormalizedSession>;
+  id: QuizId;
+  currentSessionId?: SessionId;
+  sessions: Record<SessionId, INormalizedSession>;
 }
 
 /**
  * Normalized state for cloud storage - minimal footprint
  */
 export interface INormalizedState {
-  quizzes: Record<IQuizID, INormalizedQuiz>;
-  currentQuizId: IQuizID | undefined;
+  quizzes: Record<QuizId, INormalizedQuiz>;
+  currentQuizId: QuizId | undefined;
   version: number;
 }
 
 // Build a lookup map for vowels by ID
-const vowelById = new Map<IVowelID, IVowel>(
-  VOWELS.map(vowel => [vowel.id, vowel]),
+const vowelById = new Map<VowelId, Vowel>(
+  vowels.map(vowel => [vowel.id, vowel]),
 );
 
 /**
  * Normalize state for cloud sync - strips static data
  */
-export function normalizeState(state: IState): INormalizedState {
-  const normalizedQuizzes: Record<IQuizID, INormalizedQuiz> = {} as any;
+export function normalizeState(state: State): INormalizedState {
+  const normalizedQuizzes: Record<QuizId, INormalizedQuiz> = {} as any;
 
   for (const [quizId, quiz] of Object.entries(state.quizzes)) {
-    const normalizedSessions: Record<ISessionID, INormalizedSession> =
-      {} as any;
+    const normalizedSessions: Record<SessionId, INormalizedSession> = {} as any;
 
     for (const [sessionId, session] of Object.entries(quiz.sessions ?? {})) {
       const normalizedQuestions: Record<number | string, INormalizedQuestion> =
         {};
 
       for (const [qKey, question] of Object.entries(session.questions ?? {})) {
-        const normalizedOptions: Record<IVowelID, INormalizedOption> =
-          {} as any;
+        const normalizedOptions: Record<VowelId, INormalizedOption> = {} as any;
 
         for (const [optionId, option] of Object.entries(
           question.options ?? {},
         )) {
-          normalizedOptions[optionId as IVowelID] = {
+          normalizedOptions[optionId as VowelId] = {
             vowelId: option.id,
             type: option.type,
             soundIndex: option.soundIndex,
@@ -104,7 +102,7 @@ export function normalizeState(state: IState): INormalizedState {
         };
       }
 
-      normalizedSessions[sessionId as ISessionID] = {
+      normalizedSessions[sessionId as SessionId] = {
         quizId: session.quizId,
         id: session.id,
         creationDate: session.creationDate,
@@ -113,7 +111,7 @@ export function normalizeState(state: IState): INormalizedState {
       };
     }
 
-    normalizedQuizzes[quizId as IQuizID] = {
+    normalizedQuizzes[quizId as QuizId] = {
       id: quiz.id,
       currentSessionId: quiz.currentSessionId,
       sessions: normalizedSessions,
@@ -130,23 +128,23 @@ export function normalizeState(state: IState): INormalizedState {
 /**
  * Denormalize state from cloud - restores full IVowel objects from local data
  */
-export function denormalizeState(normalized: INormalizedState): IState {
-  const quizzes: Record<IQuizID, IQuiz> = {} as any;
+export function denormalizeState(normalized: INormalizedState): State {
+  const quizzes: Record<QuizId, Quiz> = {} as any;
 
   for (const [quizId, normalizedQuiz] of Object.entries(normalized.quizzes)) {
     // Get static quiz metadata from defaultQuizzes
-    const staticQuiz = defaultQuizzes[quizId as IQuizID];
+    const staticQuiz = defaultQuizzes[quizId as QuizId];
     if (!staticQuiz) {
       // Skip unknown quizzes (shouldn't happen, but be safe)
       continue;
     }
 
-    const sessions: Record<ISessionID, ISession> = {} as any;
+    const sessions: Record<SessionId, Session> = {} as any;
 
     for (const [sessionId, normalizedSession] of Object.entries(
       normalizedQuiz.sessions ?? {},
     )) {
-      const questions: Record<number | string, IQuestion> = {};
+      const questions: Record<number | string, Question> = {};
 
       for (const [qKey, normalizedQuestion] of Object.entries(
         normalizedSession.questions ?? {},
@@ -158,8 +156,8 @@ export function denormalizeState(normalized: INormalizedState): IState {
         }
 
         const options: Record<
-          IVowelID,
-          IVowel & { type: QuestionElement; soundIndex?: number }
+          VowelId,
+          Vowel & { type: QuestionElement; soundIndex?: number }
         > = {} as any;
 
         for (const [optionId, normalizedOption] of Object.entries(
@@ -167,7 +165,7 @@ export function denormalizeState(normalized: INormalizedState): IState {
         )) {
           const optionVowel = vowelById.get(normalizedOption.vowelId);
           if (optionVowel) {
-            options[optionId as IVowelID] = {
+            options[optionId as VowelId] = {
               ...optionVowel,
               type: normalizedOption.type,
               soundIndex: normalizedOption.soundIndex,
@@ -191,17 +189,17 @@ export function denormalizeState(normalized: INormalizedState): IState {
             answered: true,
             selectedAnswer: normalizedQuestion.selectedAnswer!,
             answeredDate: normalizedQuestion.answeredDate!,
-          } as IQuestion;
+          } as Question;
         } else {
           questions[qKey] = {
             ...baseQuestion,
             answered: false,
             selectedAnswer: undefined,
-          } as IQuestion;
+          } as Question;
         }
       }
 
-      sessions[sessionId as ISessionID] = {
+      sessions[sessionId as SessionId] = {
         quizId: normalizedSession.quizId,
         id: normalizedSession.id,
         creationDate: normalizedSession.creationDate,
@@ -210,7 +208,7 @@ export function denormalizeState(normalized: INormalizedState): IState {
       };
     }
 
-    quizzes[quizId as IQuizID] = {
+    quizzes[quizId as QuizId] = {
       ...staticQuiz, // name, description from local static data
       id: normalizedQuiz.id,
       currentSessionId: normalizedQuiz.currentSessionId,
@@ -220,8 +218,8 @@ export function denormalizeState(normalized: INormalizedState): IState {
 
   // Ensure all default quizzes exist (even if not in cloud state)
   for (const [quizId, staticQuiz] of Object.entries(defaultQuizzes)) {
-    if (!quizzes[quizId as IQuizID]) {
-      quizzes[quizId as IQuizID] = { ...staticQuiz };
+    if (!quizzes[quizId as QuizId]) {
+      quizzes[quizId as QuizId] = { ...staticQuiz };
     }
   }
 

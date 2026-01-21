@@ -1,12 +1,12 @@
 import { createFeature, createSelector, MemoizedSelector } from '@ngrx/store';
 import { IMovingAverage } from '../models/imoving-average';
-import { IQuestion } from '../models/iquestion';
-import { IQuiz } from '../models/iquiz';
-import { ISession } from '../models/isession';
 import { IStatistics } from '../models/istatistics';
-import { IVowel, IVowelID } from '../models/ivowel';
+import { Question } from '../models/question';
 import { QuestionElement } from '../models/question-element';
-import { VOWELS } from '../vowels';
+import { Quiz } from '../models/quiz';
+import { Session } from '../models/session';
+import { Vowel, VowelId } from '../models/vowel';
+import { vowels } from '../vowels';
 import { reducer } from './reducer';
 
 function capitalize(text: string) {
@@ -68,9 +68,9 @@ export const quizFeature = createFeature({
       description: '',
       id: 'quiz-0',
       name: '',
-      sessions: {} as Record<string, ISession>,
+      sessions: {} as Record<string, Session>,
       currentSessionId: 'session-0',
-    } as IQuiz);
+    } as Quiz);
 
     const selectCurrentSession = createSelector(
       quizSelectors.selectQuizSessions,
@@ -98,9 +98,9 @@ export const quizFeature = createFeature({
         creationDate: '',
         currentQuestionIndex: 0,
         id: 'session-0',
-        questions: {} as Record<string, IQuestion>,
+        questions: {} as Record<string, Question>,
         quizId: 'quiz-0',
-      } as ISession,
+      } as Session,
     );
 
     const selectQuestionsLength = createSelector(
@@ -123,8 +123,8 @@ export const quizFeature = createFeature({
         options: {} as Record<string, any>,
         selectedAnswer: void 0,
         type: QuestionElement.Letter,
-        vowel: {} as IVowel,
-      } as IQuestion,
+        vowel: {} as Vowel,
+      } as Question,
     );
 
     const selectStatsBySession = createSelector(
@@ -159,7 +159,7 @@ export const quizFeature = createFeature({
               {
                 answered: 0,
                 correct: 0,
-                seen: new Set<IVowelID>(),
+                seen: new Set<VowelId>(),
                 wrong: 0,
                 currentStreak: 0,
                 longestStreak: 0,
@@ -210,14 +210,14 @@ export const quizFeature = createFeature({
             {
               answered: 0,
               correct: 0,
-              seen: new Set<IVowelID>(),
+              seen: new Set<VowelId>(),
               wrong: 0,
               currentStreak: 0,
               longestStreak: 0,
             },
           );
 
-        const itens = VOWELS.length;
+        const itens = vowels.length;
         const seenLength = stats.seen.size;
         return {
           ...stats,

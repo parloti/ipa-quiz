@@ -1,12 +1,15 @@
-export type PhonemeSoundRef = {
+/** Represents a phoneme sound with associated metadata */
+export type PhonemeSound = {
+  /** URL of the phoneme sound file */
   url: string;
+  /** Source (provider) id */
   sourceId: string;
-  /** source (provider) id */
+  /** Voice id from the provider */
   voiceId: string;
-  /** Optional provider logo URL (public path) */
+  /** Optional provider logo URL */
   logoUrl?: string;
-  /** Optional provider title from meta */
+  /** Optional provider title */
   sourceTitle?: string;
-  /** Optional voice author/attribution from voice meta */
+  /** Optional voice author/attribution */
   author?: string;
 };

@@ -11,13 +11,12 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChartSpline } from '@ng-icons/lucide';
 import { ChartComponent } from '../chart/chart.component';
 import { IMovingAverage } from '../models/imoving-average';
-import { IQuizID } from '../models/iquiz';
 import { IStatistics } from '../models/istatistics';
-import { IVowelID } from '../models/ivowel';
+import { QuizId } from '../models/quiz';
+import { VowelId } from '../models/vowel';
 import { QuizService } from '../services/quiz.service';
 import { StatBadgesComponent } from '../shared/stat-badges/stat-badges.component';
 import { LogSignals } from '../utils/log-signals';
-import { allVectors } from '../all-vectors';
 
 @LogSignals()
 @Component({
@@ -68,7 +67,7 @@ export class QuizHomeComponent {
       heatmap[vid] = data.correct / data.total;
     }
 
-    return heatmap as Record<IVowelID, number>;
+    return heatmap as Record<VowelId, number>;
   });
 
   protected readonly confusionData$ = computed(() => {
@@ -87,7 +86,7 @@ export class QuizHomeComponent {
     }
 
     return Object.entries(confusions).map(([key, count]) => {
-      const [from, to] = key.split('|') as [IVowelID, IVowelID];
+      const [from, to] = key.split('|') as [VowelId, VowelId];
       return { from, to, count };
     });
   });
@@ -113,10 +112,10 @@ export class QuizHomeComponent {
     return this._totalStats$;
   }
 
-  private _quizId: IQuizID | undefined;
+  private _quizId: QuizId | undefined;
 
   @Input()
-  public set id(quizId: IQuizID) {
+  public set id(quizId: QuizId) {
     this._quizId = quizId;
   }
   private readonly router = inject(Router);

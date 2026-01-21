@@ -1,15 +1,15 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { IQuizID } from '../models/iquiz';
-import { IState } from '../models/istate';
+import { QuizId } from '../models/quiz';
+import { State } from '../models/state';
 
-const selectRoot = createFeatureSelector<IState>('root');
+const selectRoot = createFeatureSelector<State>('root');
 
 export const selectors = {
   selectRoot,
   selectQuizzes: createSelector(selectRoot, state => state.quizzes),
   selectOpenedQuiz: createSelector(selectRoot, state => state.currentQuizId),
-  selectQuizById: (state: IState, props: { id: IQuizID }) =>
+  selectQuizById: (state: State, props: { id: QuizId }) =>
     state.quizzes[props.id],
-  selectQuizStatistics: (state: IState, props: { id: IQuizID }) =>
+  selectQuizStatistics: (state: State, props: { id: QuizId }) =>
     state.quizzes[props.id]?.statistics,
 };

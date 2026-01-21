@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { IQuiz } from '../models/iquiz';
+import { Quiz } from '../models/quiz';
 import { QuizService } from '../services/quiz.service';
 import { actions } from '../state/actions';
 import { quizFeature } from '../state/quiz-feature';
@@ -34,7 +34,7 @@ describe('QuizzesHomeComponent', () => {
       const quizService = TestBed.inject(QuizService);
       vi.spyOn(quizService, 'openQuiz');
 
-      const quiz: IQuiz = {
+      const quiz: Quiz = {
         id: 'quiz-1',
         name: 'Test Quiz',
         description: 'Test',
@@ -51,7 +51,7 @@ describe('QuizzesHomeComponent', () => {
       vi.spyOn(quizService, 'openQuiz');
 
       // Add a quiz to the store
-      const quiz: IQuiz = {
+      const quiz: Quiz = {
         id: 'quiz-1',
         name: 'Quiz 1',
         description: 'Test Description',
@@ -80,7 +80,7 @@ describe('QuizzesHomeComponent', () => {
     it('should display quizzes when available', async () => {
       const store = TestBed.inject(Store);
 
-      const quiz: IQuiz = {
+      const quiz: Quiz = {
         id: 'quiz-1',
         name: 'Quiz 1',
         description: 'Test Description',

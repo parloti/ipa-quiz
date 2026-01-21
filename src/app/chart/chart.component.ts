@@ -4,13 +4,13 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { IQuestion } from '../models/iquestion';
-import { IVowel, IVowelID } from '../models/ivowel';
+import { Question } from '../models/question';
+import { Vowel, VowelId } from '../models/vowel';
 import { LogSignals } from '../utils/log-signals';
-import { VOWELS } from '../vowels';
+import { vowels } from '../vowels';
 
 export interface VowelNode {
-  vowel: IVowel;
+  vowel: Vowel;
   x: number;
   y: number;
   isRounded: boolean;
@@ -49,10 +49,10 @@ export class ChartComponent {
   });
 
   /* v8 ignore next -- @preserve */
-  public readonly selectedAnswer$ = input<IVowelID | undefined>(void 0, {
+  public readonly selectedAnswer$ = input<VowelId | undefined>(void 0, {
     alias: 'selectedAnswer',
   });
-  public readonly question$ = input<IQuestion | undefined>(void 0, {
+  public readonly question$ = input<Question | undefined>(void 0, {
     alias: 'question',
   });
 
@@ -60,13 +60,13 @@ export class ChartComponent {
     alias: 'showAll',
   });
 
-  public readonly heatmapData$ = input<Record<IVowelID, number> | undefined>(
+  public readonly heatmapData$ = input<Record<VowelId, number> | undefined>(
     void 0,
     { alias: 'heatmapData' },
   );
 
   public readonly confusionData$ = input<
-    Array<{ from: IVowelID; to: IVowelID; count: number }> | undefined
+    Array<{ from: VowelId; to: VowelId; count: number }> | undefined
   >(void 0, { alias: 'confusionData' });
 
   protected readonly svgWidth = 600;
@@ -74,7 +74,7 @@ export class ChartComponent {
   protected readonly padding = 60;
 
   protected readonly vowelNodes = computed(() =>
-    VOWELS.map(vowel => this.calculateVowelPosition(vowel)),
+    vowels.map(vowel => this.calculateVowelPosition(vowel)),
   );
 
   protected readonly gridLines = this.calculateGridLines();
@@ -189,7 +189,7 @@ export class ChartComponent {
     };
   }
 
-  private calculateVowelPosition(vowel: IVowel): VowelNode {
+  private calculateVowelPosition(vowel: Vowel): VowelNode {
     const name = vowel.name;
     const lowerName = name.toLowerCase();
     const isRounded =

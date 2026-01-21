@@ -3,13 +3,13 @@ import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { IMovingAverage } from '../models/imoving-average';
-import { IQuestion } from '../models/iquestion';
-import { IQuiz, IQuizID } from '../models/iquiz';
-import { ISession } from '../models/isession';
-import { IState } from '../models/istate';
 import { IStatistics } from '../models/istatistics';
-import { IVowel, IVowelID } from '../models/ivowel';
+import { Question } from '../models/question';
 import { QuestionElement } from '../models/question-element';
+import { Quiz, QuizId } from '../models/quiz';
+import { Session } from '../models/session';
+import { State } from '../models/state';
+import { Vowel, VowelId } from '../models/vowel';
 import { actions } from '../state/actions';
 import { quizFeature } from '../state/quiz-feature';
 
@@ -17,12 +17,12 @@ import { quizFeature } from '../state/quiz-feature';
   providedIn: 'root',
 })
 export class QuizService {
-  practiceOpened(quizId: IQuizID) {
+  practiceOpened(quizId: QuizId) {
     this.store$.dispatch(actions.practiceOpened({ quizId }));
   }
 
-  nextOptionSound(vowel: IVowel) {
-    const currentForType = vowel as IVowel & { soundIndex?: number };
+  nextOptionSound(vowel: Vowel) {
+    const currentForType = vowel as Vowel & { soundIndex?: number };
     const sounds = vowel.sounds ?? [];
     if (sounds.length === 0) {
       return;
@@ -36,8 +36,8 @@ export class QuizService {
     );
   }
 
-  nextQuestionSound(vowel: IVowel) {
-    const currentForType = vowel as IVowel & { soundIndex?: number };
+  nextQuestionSound(vowel: Vowel) {
+    const currentForType = vowel as Vowel & { soundIndex?: number };
     const sounds = vowel.sounds ?? [];
     if (sounds.length === 0) {
       return;
@@ -70,16 +70,16 @@ export class QuizService {
       actions.answerCurrent({ date: new Date().toISOString() }),
     );
   }
-  public openQuiz(quizId: IQuizID) {
+  public openQuiz(quizId: QuizId) {
     this.store$.dispatch(actions.openQuiz({ quizId }));
   }
 
-  public selectAnswer(selectedAnswer: IVowelID): void {
+  public selectAnswer(selectedAnswer: VowelId): void {
     this.store$.dispatch(actions.selectAnswer({ selectedAnswer }));
   }
 
-  private readonly _quizzes$: Observable<IQuiz[]>;
-  public get quizzes$(): Observable<IQuiz[]> {
+  private readonly _quizzes$: Observable<Quiz[]>;
+  public get quizzes$(): Observable<Quiz[]> {
     return this._quizzes$;
   }
 
@@ -88,18 +88,18 @@ export class QuizService {
     return this._finished$;
   }
 
-  private readonly _openedQuiz$: Observable<IQuiz | undefined>;
-  public get openedQuiz$(): Observable<IQuiz | undefined> {
+  private readonly _openedQuiz$: Observable<Quiz | undefined>;
+  public get openedQuiz$(): Observable<Quiz | undefined> {
     return this._openedQuiz$;
   }
 
-  private readonly _selectedAnswer$: Observable<IVowelID | undefined>;
-  public get selectedAnswer$(): Observable<IVowelID | undefined> {
+  private readonly _selectedAnswer$: Observable<VowelId | undefined>;
+  public get selectedAnswer$(): Observable<VowelId | undefined> {
     return this._selectedAnswer$;
   }
 
-  private readonly _state$: Observable<IState | undefined>;
-  public get state$(): Observable<IState | undefined> {
+  private readonly _state$: Observable<State | undefined>;
+  public get state$(): Observable<State | undefined> {
     return this._state$;
   }
 
@@ -107,8 +107,8 @@ export class QuizService {
     {
       answeredDate: string;
       type: QuestionElement;
-      correct: IVowel;
-      chosen: IVowel;
+      correct: Vowel;
+      chosen: Vowel;
     }[]
   >;
 
@@ -116,25 +116,25 @@ export class QuizService {
     {
       answeredDate: string;
       type: QuestionElement;
-      correct: IVowel;
-      chosen: IVowel;
+      correct: Vowel;
+      chosen: Vowel;
     }[]
   > {
     return this._allAnsweredQuestions$;
   }
 
-  private readonly _currentSession$: Observable<ISession | undefined>;
-  public get currentSession$(): Observable<ISession | undefined> {
+  private readonly _currentSession$: Observable<Session | undefined>;
+  public get currentSession$(): Observable<Session | undefined> {
     return this._currentSession$;
   }
 
-  private readonly _questions$: Observable<IQuestion[] | undefined>;
-  public get questions$(): Observable<IQuestion[] | undefined> {
+  private readonly _questions$: Observable<Question[] | undefined>;
+  public get questions$(): Observable<Question[] | undefined> {
     return this._questions$;
   }
 
-  private readonly _question$: Observable<IQuestion | undefined>;
-  public get question$(): Observable<IQuestion | undefined> {
+  private readonly _question$: Observable<Question | undefined>;
+  public get question$(): Observable<Question | undefined> {
     return this._question$;
   }
 

@@ -1,20 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import type { IQuestion } from '../models/iquestion';
-import type { IQuiz, IQuizID } from '../models/iquiz';
-import type { ISession, ISessionID } from '../models/isession';
-import type { IState } from '../models/istate';
-import type { IVowel, IVowelID } from '../models/ivowel';
+import type { Question } from '../models/question';
 import { QuestionElement } from '../models/question-element';
+import type { Quiz, QuizId } from '../models/quiz';
+import type { Session, SessionId } from '../models/session';
+import type { State } from '../models/state';
+import type { Vowel, VowelId } from '../models/vowel';
 import { actions } from './actions';
 import { APP_ROUTER_NAVIGATION } from './app-router-actions';
 import { quizFeature } from './quiz-feature';
 
-function createVowel(id: IVowelID): IVowel {
+function createVowel(id: VowelId): Vowel {
   return {
     id,
     name: 'Test',
     letter: { upper: 'A', lower: 'a' } as any,
-    symbol: { entities: [], href: '', unicodes: [], names: [] },
+    symbols: { entities: [], href: '', unicodes: [], names: [] },
   };
 }
 
@@ -24,9 +24,9 @@ function answeredQuestion({
   selectedAnswer,
 }: {
   index: number;
-  vowel: IVowel;
-  selectedAnswer: IVowelID;
-}): IQuestion {
+  vowel: Vowel;
+  selectedAnswer: VowelId;
+}): Question {
   return {
     vowel,
     type: QuestionElement.Letter,
@@ -43,8 +43,8 @@ function unansweredQuestion({
   vowel,
 }: {
   index: number;
-  vowel: IVowel;
-}): IQuestion {
+  vowel: Vowel;
+}): Question {
   return {
     vowel,
     type: QuestionElement.Letter,
@@ -56,11 +56,11 @@ function unansweredQuestion({
 }
 
 function createSession(params: {
-  quizId: IQuizID;
-  id: ISessionID;
+  quizId: QuizId;
+  id: SessionId;
   currentQuestionIndex: number;
-  questions: IQuestion[];
-}): ISession {
+  questions: Question[];
+}): Session {
   return {
     quizId: params.quizId,
     id: params.id,
@@ -72,7 +72,7 @@ function createSession(params: {
   };
 }
 
-function createQuiz(id: IQuizID): IQuiz {
+function createQuiz(id: QuizId): Quiz {
   return {
     id,
     name: 'Quiz',
@@ -308,7 +308,7 @@ describe('quizFeature (quiz-feature.ts)', () => {
   });
 
   it('covers restoreState + APP_ROUTER_NAVIGATION url parsing (match + no match)', () => {
-    const restoring: IState = {
+    const restoring: State = {
       quizzes: { 'quiz-1': createQuiz('quiz-1') } as any,
       currentQuizId: 'quiz-1',
       version: 1,
@@ -421,7 +421,7 @@ describe('quizFeature (quiz-feature.ts)', () => {
 
     // 12 completed sessions: first 2 are 0%, last 10 are 100%.
     // SMA(10) should be 1.0 if we consider LAST sessions.
-    const completedSessions: ISession[] = Array.from({ length: 12 }).map(
+    const completedSessions: Session[] = Array.from({ length: 12 }).map(
       (_, i) => {
         const correct = i >= 2;
         return createSession({
@@ -440,7 +440,7 @@ describe('quizFeature (quiz-feature.ts)', () => {
     );
 
     // Replace state with restoring to avoid fiddly mutations
-    const restoring: IState = {
+    const restoring: State = {
       quizzes: {
         [quiz.id]: {
           ...quiz,

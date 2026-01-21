@@ -18,8 +18,8 @@ import {
   withLatestFrom,
 } from 'rxjs';
 import { debounceTime, filter as rxFilter } from 'rxjs/operators';
-import { IQuiz } from '../models/iquiz';
-import { ISessionID } from '../models/isession';
+import { Quiz } from '../models/quiz';
+import { SessionId } from '../models/session';
 import { CloudSyncService } from '../services/cloud-sync.service';
 import { FirebaseAuthService } from '../services/firebase-auth.service';
 import { PhonemeSoundsService } from '../services/phoneme-sounds.service';
@@ -83,7 +83,7 @@ export class AppEffects {
           }),
           actions.openSession({
             quizId,
-            sessionId: ('session-' + date.getTime()) as ISessionID,
+            sessionId: ('session-' + date.getTime()) as SessionId,
           }),
         ];
       }),
@@ -95,7 +95,7 @@ export class AppEffects {
       ofType(actions.goToNewSession),
       withLatestFrom(
         this.quizService.openedQuiz$.pipe(
-          filter((quiz): quiz is IQuiz => quiz !== void 0),
+          filter((quiz): quiz is Quiz => quiz !== void 0),
         ),
       ),
       mergeMap(([, quiz]) =>
@@ -120,7 +120,7 @@ export class AppEffects {
           }),
           actions.openSession({
             quizId,
-            sessionId: ('session-' + date.getTime()) as ISessionID,
+            sessionId: ('session-' + date.getTime()) as SessionId,
           }),
         ];
       }),
@@ -168,7 +168,7 @@ export class AppEffects {
         combineLatest({
           currentSession: this.quizService.currentSession$,
           notFinished: this.quizService.openedQuiz$.pipe(
-            filter((quiz): quiz is IQuiz => quiz !== void 0),
+            filter((quiz): quiz is Quiz => quiz !== void 0),
             map(quiz =>
               Object.values(quiz.sessions).find(session =>
                 Object.values(session.questions).some(

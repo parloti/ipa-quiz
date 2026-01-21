@@ -1,4 +1,5 @@
-export type ILetter =
+/** Represents an IPA vowel letter. */
+export type Letter =
   | 'i'
   | 'y'
   | 'ɨ'

@@ -3,9 +3,9 @@ import { Component, input, output } from '@angular/core';
 import { MatRadioChange, MatRadioModule } from '@angular/material/radio';
 import { NgIconComponent } from '@ng-icons/core';
 import { LogSignals } from 'src/app/utils/log-signals';
-import { IQuestion } from '../../../models/iquestion';
-import { IVowel, IVowelID } from '../../../models/ivowel';
+import { Question } from '../../../models/question';
 import { QuestionElement } from '../../../models/question-element';
+import { Vowel, VowelId } from '../../../models/vowel';
 import { SoundPlayerComponent } from '../sound-player/sound-player.component';
 
 @LogSignals()
@@ -23,17 +23,17 @@ import { SoundPlayerComponent } from '../sound-player/sound-player.component';
 })
 export class QuizOptionsComponent {
   /* v8 ignore next -- @preserve */
-  public readonly options$ = input.required<IQuestion['options']>({
+  public readonly options$ = input.required<Question['options']>({
     alias: 'options',
   });
-  public readonly correctOptionId$ = input.required<IVowelID>({
+  public readonly correctOptionId$ = input.required<VowelId>({
     alias: 'correctOptionId',
   });
 
   public readonly questionElement = QuestionElement;
 
   /* v8 ignore next -- @preserve */
-  public readonly selectedAnswer$ = input.required<IVowelID | undefined>({
+  public readonly selectedAnswer$ = input.required<VowelId | undefined>({
     alias: 'selectedAnswer',
   });
 
@@ -44,7 +44,7 @@ export class QuizOptionsComponent {
     alias: 'selectAnswer',
   });
 
-  public readonly nextSound$ = output<{ vowel: IVowel }>({
+  public readonly nextSound$ = output<{ vowel: Vowel }>({
     alias: 'nextSound',
   });
 
@@ -52,7 +52,7 @@ export class QuizOptionsComponent {
     this.selectAnswer$.emit(evt);
   }
 
-  protected onNextSound(vowel: IVowel): void {
+  protected onNextSound(vowel: Vowel): void {
     this.nextSound$.emit({ vowel });
   }
 }

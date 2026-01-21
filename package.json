@@ -46,6 +46,7 @@
     "@ngrx/effects": "21.0.1",
     "@ngrx/router-store": "21.0.1",
     "@ngrx/store": "21.0.1",
+    "@ngrx/entity": "21.0.1",
     "bootstrap": "5.3.8",
     "chart.js": "^4.5.1",
     "firebase": "^12.7.0",
@@ -54,7 +55,9 @@
     "ngrx-immer": "^4.0.0",
     "patch-package": "^8.0.1",
     "rxjs": "~7.8.2",
-    "tslib": "^2.8.1"
+    "ts-brand": "^0.2.0",
+    "tslib": "^2.8.1",
+    "uuid": "^13.0.0"
   },
   "devDependencies": {
     "@angular-eslint/builder": "21.1.0",

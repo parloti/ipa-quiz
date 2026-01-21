@@ -5,14 +5,14 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { BehaviorSubject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { IQuestion } from '../models/iquestion';
-import { IQuiz } from '../models/iquiz';
-import { ISession } from '../models/isession';
-import { IVowelID } from '../models/ivowel';
+import { Question } from '../models/question';
 import { QuestionElement } from '../models/question-element';
+import { Quiz } from '../models/quiz';
+import { Session } from '../models/session';
+import { VowelId } from '../models/vowel';
 import { PhonemeSoundsService } from '../services/phoneme-sounds.service';
 import { QuizService } from '../services/quiz.service';
-import { VOWELS } from '../vowels';
+import { vowels } from '../vowels';
 import { QuizComponent } from './quiz.component';
 
 describe('QuizComponent', () => {
@@ -20,11 +20,11 @@ describe('QuizComponent', () => {
   let fixture: ComponentFixture<QuizComponent>;
   let mockQuizService: {
     finished$: BehaviorSubject<boolean | undefined>;
-    openedQuiz$: BehaviorSubject<IQuiz | undefined>;
+    openedQuiz$: BehaviorSubject<Quiz | undefined>;
     currentQuestionIndex$: BehaviorSubject<number | undefined>;
-    question$: BehaviorSubject<IQuestion | undefined>;
-    session$: BehaviorSubject<ISession | undefined>;
-    selectedAnswer$: BehaviorSubject<IVowelID | undefined>;
+    question$: BehaviorSubject<Question | undefined>;
+    session$: BehaviorSubject<Session | undefined>;
+    selectedAnswer$: BehaviorSubject<VowelId | undefined>;
     answered$: BehaviorSubject<boolean | undefined>;
     questionsLength$: BehaviorSubject<number | undefined>;
     next: ReturnType<typeof vi.fn>;
@@ -39,10 +39,10 @@ describe('QuizComponent', () => {
     pickSoundByUnicodes: ReturnType<typeof vi.fn>;
   };
 
-  const testVowel = VOWELS[0];
-  const testVowel2 = VOWELS[1];
+  const testVowel = vowels[0];
+  const testVowel2 = vowels[1];
 
-  const createTestQuiz = (): IQuiz => ({
+  const createTestQuiz = (): Quiz => ({
     id: 'quiz-1',
     name: 'Test Quiz',
     description: 'A test quiz',
@@ -51,7 +51,7 @@ describe('QuizComponent', () => {
 
   const createTestQuestion = (
     type: QuestionElement = QuestionElement.Letter,
-  ): IQuestion => ({
+  ): Question => ({
     vowel: testVowel,
     type,
     index: 0,
@@ -63,7 +63,7 @@ describe('QuizComponent', () => {
     answered: false,
   });
 
-  const createTestSession = (): ISession => ({
+  const createTestSession = (): Session => ({
     id: 'session-1',
     quizId: 'quiz-1',
     questions: Object.fromEntries(
@@ -76,13 +76,13 @@ describe('QuizComponent', () => {
   beforeEach(async () => {
     mockQuizService = {
       finished$: new BehaviorSubject<boolean | undefined>(false),
-      openedQuiz$: new BehaviorSubject<IQuiz | undefined>(createTestQuiz()),
+      openedQuiz$: new BehaviorSubject<Quiz | undefined>(createTestQuiz()),
       currentQuestionIndex$: new BehaviorSubject<number | undefined>(0),
-      question$: new BehaviorSubject<IQuestion | undefined>(
+      question$: new BehaviorSubject<Question | undefined>(
         createTestQuestion(),
       ),
-      session$: new BehaviorSubject<ISession | undefined>(createTestSession()),
-      selectedAnswer$: new BehaviorSubject<IVowelID | undefined>(undefined),
+      session$: new BehaviorSubject<Session | undefined>(createTestSession()),
+      selectedAnswer$: new BehaviorSubject<VowelId | undefined>(undefined),
       answered$: new BehaviorSubject<boolean | undefined>(false),
       questionsLength$: new BehaviorSubject<number | undefined>(5),
       next: vi.fn(),
@@ -323,7 +323,7 @@ describe('QuizComponent', () => {
           },
           [testVowel2.id]: { ...testVowel2, type: QuestionElement.Name },
         } as any,
-      } satisfies IQuestion;
+      } satisfies Question;
 
       mockQuizService.question$.next(question);
       fixture.detectChanges();
@@ -356,7 +356,7 @@ describe('QuizComponent', () => {
             type: 999 as unknown as QuestionElement,
           },
         } as any,
-      } satisfies IQuestion;
+      } satisfies Question;
 
       mockQuizService.question$.next(question);
       fixture.detectChanges();

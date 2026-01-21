@@ -1,14 +1,25 @@
 import { createAction, props } from '@ngrx/store';
-import { IQuiz, IQuizID } from '../models/iquiz';
-import { ISession, ISessionID } from '../models/isession';
-import { IState } from '../models/istate';
-import { IVowelID } from '../models/ivowel';
+import { Quiz, QuizId } from '../models/quiz';
+import { Session, SessionId } from '../models/session';
+import { State } from '../models/state';
+import { VowelId } from '../models/vowel';
 
 export const actions = {
-  addQuiz: createAction('[Quiz] Add Quiz', props<{ quiz: IQuiz }>()),
+  /* Create a new quiz */
+  addQuiz: createAction(
+    '[Quiz] Add Quiz',
+    props<{
+      /** The quiz to add */
+      quiz: Quiz;
+    }>(),
+  ),
+  /* Add a new session to a quiz */
   addSession: createAction(
     '[Quiz] Add Session',
-    props<{ session: ISession }>(),
+    props<{
+      /** The session to add */
+      session: Session;
+    }>(),
   ),
   previousQuestion: createAction('[Quiz] Previous Question'),
   nextQuestion: createAction('[Quiz] Next Question'),
@@ -16,20 +27,20 @@ export const actions = {
     '[Quiz] Answer Current',
     props<{ date: string }>(),
   ),
-  openQuiz: createAction('[Quiz] Open Quiz', props<{ quizId: IQuizID }>()),
+  openQuiz: createAction('[Quiz] Open Quiz', props<{ quizId: QuizId }>()),
   createQuizSession: createAction(
     '[Quiz] Create Session',
-    props<{ quiz: IQuiz }>(),
+    props<{ quiz: Quiz }>(),
   ),
   goToNewSession: createAction('[Quiz] Go To New Session'),
   goBack: createAction('[Quiz] Go back'),
   openSession: createAction(
     '[Quiz] Open Session',
-    props<{ quizId: IQuizID; sessionId: ISessionID }>(),
+    props<{ quizId: QuizId; sessionId: SessionId }>(),
   ),
   selectAnswer: createAction(
     '[Quiz] Select Answer',
-    props<{ selectedAnswer: IVowelID }>(),
+    props<{ selectedAnswer: VowelId }>(),
   ),
   updateQuestionSoundIndex: createAction(
     '[Quiz] Update Question Sound Played',
@@ -37,14 +48,14 @@ export const actions = {
   ),
   updateOptionSoundIndex: createAction(
     '[Quiz] Update Option Sound Played',
-    props<{ optionId: IVowelID; soundIndex: number }>(),
+    props<{ optionId: VowelId; soundIndex: number }>(),
   ),
   restoreState: createAction(
     '[App] Restore State',
-    props<{ restoring: IState }>(),
+    props<{ restoring: State }>(),
   ),
   practiceOpened: createAction(
     '[Quiz] Practice Opened',
-    props<{ quizId: IQuizID }>(),
-  )
+    props<{ quizId: QuizId }>(),
+  ),
 };

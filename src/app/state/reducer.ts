@@ -1,28 +1,30 @@
 import { createReducer, on } from '@ngrx/store';
 import { immerOn } from 'ngrx-immer/store';
 import { defaultQuizzes } from '../default-quizzes';
-import { IQuizID } from '../models/iquiz';
-import { IState } from '../models/istate';
+import { QuizId } from '../models/quiz';
+import { State } from '../models/state';
 import { actions } from './actions';
 import { APP_ROUTER_NAVIGATION } from './app-router-actions';
 import { updateState } from './update.state';
 
-const initialState: IState = Object.freeze<IState>({
-  quizzes: { ...defaultQuizzes },
+const initialState: State = Object.freeze({
+  quizzes: defaultQuizzes,
   currentQuizId: void 0,
+  sessions: {},
   version: 1,
-});
+  questions: {},
+} satisfies State);
 
 export const reducer = createReducer(
   initialState,
   on(actions.addQuiz, (state, { quiz }) =>
     updateState(state, { quizzes: { ...state.quizzes, [quiz.id]: quiz } }),
   ),
-  immerOn(actions.addSession, (state, { session }) => {
-    const quiz = state.quizzes[session.quizId];
-    quiz.sessions[session.id] = session;
-    return state;
-  }),
+  on(actions.addSession, (state, { session }) =>
+    updateState(state, {
+      sessions: { ...state.sessions, [session.id]: session },
+    }),
+  ),
   on(actions.openQuiz, (state, { quizId }) =>
     updateState(state, { currentQuizId: quizId }),
   ),
@@ -146,7 +148,7 @@ export const reducer = createReducer(
     const {
       routerState: { url },
     } = payload;
-    const id = url?.match(/quiz-\d+/)?.at(0) as IQuizID | undefined;
+    const id = url?.match(/quiz-\d+/)?.at(0) as QuizId | undefined;
     return updateState(state, {
       currentQuizId: id ?? state.currentQuizId,
     });
