@@ -1,4 +1,6 @@
 import { Brand } from 'ts-brand';
+import { Letter } from './letter';
+import { type PhonemeSound } from './phoneme-sound';
 import { QuestionElement } from './question-element';
 import { UUID } from './uuid';
 import { VowelId } from './vowel';
@@ -11,6 +13,12 @@ interface OptionBase {
   id: OptionId;
   /** The unique identifier of the vowel associated with this option. */
   vowelId: VowelId;
+  /** The letter representation of the vowel. */
+  letter: Letter;
+  /** The descriptive name of the vowel. */
+  name: string;
+  /** The phoneme sounds associated with this option, if any. */
+  sounds?: PhonemeSound[];
 }
 
 /** An answer option for a question that includes sound. */

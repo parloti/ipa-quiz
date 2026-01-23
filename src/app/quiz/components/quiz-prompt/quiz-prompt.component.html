@@ -1,4 +1,5 @@
-@let vowel = question$().vowel;
+@let question = question$();
+@let vowel = question.vowel;
 
 <div class="d-flex align-items-center gap-1">
   <div>{{ index$() + 1 }})</div>
@@ -6,17 +7,15 @@
   @if (isLetterQuestion$()) {
     <div>
       <span>{{ vowel.letter }}</span> -
-      <span class="symbol-name">{{
-        vowel.symbols.names.join(', ') | lowercase
-      }}</span>
+      <span class="symbol-name">{{ symbolNames$() | lowercase }}</span>
     </div>
   } @else if (isNameQuestion$()) {
     <div>{{ vowel.name }}</div>
   } @else if (
-    isSoundQuestion$() && vowel.sounds!==void 0 && vowel.soundIndex!==void 0
+    isSoundQuestion$() && vowel.sounds!==void 0 && question.soundIndex!==void 0
   ) {
     <app-sound-player
-      [sound]="vowel.sounds[vowel.soundIndex]"
+      [sound]="vowel.sounds[question.soundIndex]"
       (next)="onNextSound(vowel)"
     ></app-sound-player>
   } @else {

@@ -3,15 +3,17 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { Store, StoreModule } from '@ngrx/store';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ISODate } from '../models/iso-date';
 import type { Question } from '../models/question';
 import { QuestionElement } from '../models/question-element';
 import type { QuizId } from '../models/quiz';
 import type { Session, SessionId } from '../models/session';
 import { QuizService } from '../services/quiz.service';
-import { actions } from '../state/actions';
-import { quizFeature } from '../state/quiz-feature';
+import { actions, quizFeature } from '../state';
 import { vowels } from '../vowels';
 import { QuizHomeComponent } from './quiz-home.component';
+
+const vowelsList: Vowel[] = Object.values(vowels);
 
 describe('QuizResultComponent', () => {
   let component: QuizHomeComponent;
@@ -26,7 +28,7 @@ describe('QuizResultComponent', () => {
     const questions: Record<number, Question> = {};
 
     for (let i = 0; i < total; i++) {
-      const vowel = vowels[i % vowels.length];
+      const vowel = vowelsList[i % vowelsList.length];
 
       const isAnswered = i < answered;
       const isCorrect = i < correct;
@@ -38,11 +40,11 @@ describe('QuizResultComponent', () => {
           index: i,
           options: {} as any,
           answered: true,
-          answeredDate: '2026-01-03',
+          answeredDate: '2026-01-03' as ISODate,
           selectedAnswer: isCorrect
             ? vowel.id
-            : vowels[(i + 1) % vowels.length].id,
-        };
+            : vowelsList[(i + 1) % vowelsList.length].id,
+        } as unknown as Question;
       } else {
         questions[i] = {
           vowel,
@@ -51,7 +53,7 @@ describe('QuizResultComponent', () => {
           options: {} as any,
           answered: false,
           selectedAnswer: undefined,
-        };
+        } as unknown as Question;
       }
     }
 
@@ -64,18 +66,11 @@ describe('QuizResultComponent', () => {
     answered: number;
     total: number;
   }): Session => {
-    const questions = createQuestions({
-      total: params.total,
-      answered: params.answered,
-      correct: Math.min(params.answered, params.total),
-    });
-
     return {
       id: params.id,
       quizId: params.quizId,
-      creationDate: '2026-01-03',
+      creationDate: '2026-01-03' as ISODate,
       currentQuestionIndex: 0,
-      questions,
     };
   };
 
@@ -103,7 +98,7 @@ describe('QuizResultComponent', () => {
       vi.spyOn(quizService, 'practiceOpened');
       vi.spyOn(router, 'navigate');
 
-      component.id = 'quiz-1';
+      component.id = 'quiz-1' as QuizId;
       component.practice();
 
       expect(quizService.practiceOpened).toHaveBeenCalledWith('quiz-1');
@@ -128,14 +123,14 @@ describe('QuizResultComponent', () => {
       const store = TestBed.inject(Store);
 
       // Add a quiz and session with stats
-      const quizId: QuizId = 'quiz-1';
+      const quizId = 'quiz-1' as QuizId;
       store.dispatch(
         actions.addQuiz({
           quiz: {
             id: quizId,
             name: 'Test Quiz',
             description: 'Test',
-            sessions: {},
+            vowels: [],
           },
         }),
       );
@@ -150,7 +145,7 @@ describe('QuizResultComponent', () => {
 
     it('should display stats by session when available', async () => {
       const store = TestBed.inject(Store);
-      const quizId: QuizId = 'quiz-1';
+      const quizId = 'quiz-1' as QuizId;
 
       store.dispatch(
         actions.addQuiz({
@@ -158,7 +153,7 @@ describe('QuizResultComponent', () => {
             id: quizId,
             name: 'Test Quiz',
             description: 'Test',
-            sessions: {},
+            vowels: [],
           },
         }),
       );
@@ -173,7 +168,7 @@ describe('QuizResultComponent', () => {
 
     it('should display moving averages when available', async () => {
       const store = TestBed.inject(Store);
-      const quizId: QuizId = 'quiz-1';
+      const quizId = 'quiz-1' as QuizId;
 
       store.dispatch(
         actions.addQuiz({
@@ -181,7 +176,7 @@ describe('QuizResultComponent', () => {
             id: quizId,
             name: 'Test Quiz',
             description: 'Test',
-            sessions: {},
+            vowels: [],
           },
         }),
       );
@@ -201,7 +196,7 @@ describe('QuizResultComponent', () => {
       vi.spyOn(quizService, 'practiceOpened');
       vi.spyOn(router, 'navigate');
 
-      component.id = 'quiz-1';
+      component.id = 'quiz-1' as QuizId;
       fixture.detectChanges();
 
       const button = fixture.nativeElement.querySelector('button');
@@ -213,7 +208,7 @@ describe('QuizResultComponent', () => {
 
     it('should render incomplete + SMA markers + moving averages when enough sessions exist', async () => {
       const store = TestBed.inject(Store);
-      const quizId: QuizId = 'quiz-1';
+      const quizId = 'quiz-1' as QuizId;
 
       store.dispatch(
         actions.addQuiz({
@@ -221,7 +216,7 @@ describe('QuizResultComponent', () => {
             id: quizId,
             name: 'Test Quiz',
             description: 'Test',
-            sessions: {},
+            vowels: [],
           },
         }),
       );
@@ -263,7 +258,7 @@ describe('QuizResultComponent', () => {
 
     it('should render SMA markers when first session is complete (firstIncompleted=false)', async () => {
       const store = TestBed.inject(Store);
-      const quizId: QuizId = 'quiz-2';
+      const quizId = 'quiz-2' as QuizId;
 
       store.dispatch(
         actions.addQuiz({
@@ -271,7 +266,7 @@ describe('QuizResultComponent', () => {
             id: quizId,
             name: 'Test Quiz 2',
             description: 'Test',
-            sessions: {},
+            vowels: [],
           },
         }),
       );
@@ -302,7 +297,7 @@ describe('QuizResultComponent', () => {
 
     it('should render with no sessions (covers firstIncompleted nullish branch)', async () => {
       const store = TestBed.inject(Store);
-      const quizId: QuizId = 'quiz-3';
+      const quizId = 'quiz-3' as QuizId;
 
       store.dispatch(
         actions.addQuiz({
@@ -310,7 +305,7 @@ describe('QuizResultComponent', () => {
             id: quizId,
             name: 'Empty Quiz',
             description: 'Test',
-            sessions: {},
+            vowels: [],
           },
         }),
       );

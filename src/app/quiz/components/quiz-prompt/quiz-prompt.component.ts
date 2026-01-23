@@ -31,6 +31,12 @@ export class QuizPromptComponent {
     () => this.question$().type === QuestionElement.Sound,
   );
 
+  protected readonly symbolNames$ = computed(() =>
+    this.question$()
+      .vowel.symbols.map(s => s.name)
+      .join(', '),
+  );
+
   protected onNextSound(vowel: Vowel): void {
     this.nextSound$.emit(vowel);
   }

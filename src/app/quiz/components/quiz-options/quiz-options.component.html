@@ -11,8 +11,8 @@
 
   @for (item of options | keyvalue; track item.key) {
     @let option = item.value;
-    @let isSelected = selectedAnswer === option.id;
-    @let isCorrect = isAnswered && option.id === correctOptionId;
+    @let isSelected = selectedAnswer === option.vowelId;
+    @let isCorrect = isAnswered && option.vowelId === correctOptionId;
 
     <mat-radio-button
       class="bg-light rounded-5 my-1 border"
@@ -23,7 +23,7 @@
         'border-danger': isAnswered && isSelected && !isCorrect,
         'border-success': isAnswered && isCorrect,
       }"
-      [value]="option.id"
+      [value]="option.vowelId"
     >
       @if (
         option.type === questionElement.Letter ||
@@ -43,7 +43,7 @@
               <div class="d-flex me-4">
                 <app-sound-player
                   [abbreviateAuthor]="true"
-                  [sound]="option.sounds[option.soundIndex]"
+                  [sound]="$any(option).sounds[$any(option).soundIndex]"
                   (next)="onNextSound(option)"
                 ></app-sound-player>
               </div>
@@ -58,7 +58,7 @@
         option.type === questionElement.Sound  && option.sounds!==void 0 && option.soundIndex!==void 0
       ) {
         <app-sound-player
-          [sound]="option.sounds[option.soundIndex]"
+          [sound]="$any(option).sounds[$any(option).soundIndex]"
           (next)="onNextSound(option)"
         ></app-sound-player>
       } @else {

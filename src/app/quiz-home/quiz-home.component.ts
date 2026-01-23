@@ -56,7 +56,7 @@ export class QuizHomeComponent {
         correctCounts[vid] = { total: 0, correct: 0 };
       }
       correctCounts[vid].total++;
-      if (q.correct.id === q.chosen.id) {
+      if (q.correct.id === q.chosen.vowelId) {
         correctCounts[vid].correct++;
       }
     }
@@ -79,8 +79,8 @@ export class QuizHomeComponent {
     const confusions: Record<string, number> = {};
 
     for (const q of questions) {
-      if (q.correct.id !== q.chosen.id) {
-        const key = `${q.correct.id}|${q.chosen.id}`;
+      if (q.correct.id !== q.chosen.vowelId) {
+        const key = `${q.correct.id}|${q.chosen.vowelId}`;
         confusions[key] = (confusions[key] || 0) + 1;
       }
     }

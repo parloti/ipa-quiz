@@ -73,8 +73,8 @@ export class ChartComponent {
   protected readonly svgHeight = 400;
   protected readonly padding = 60;
 
-  protected readonly vowelNodes = computed(() =>
-    vowels.map(vowel => this.calculateVowelPosition(vowel)),
+  protected readonly vowelNodes = Object.values(vowels).map(vowel =>
+    this.calculateVowelPosition(vowel),
   );
 
   protected readonly gridLines = this.calculateGridLines();
@@ -84,7 +84,7 @@ export class ChartComponent {
     if (!data) {
       return [];
     }
-    const nodes = this.vowelNodes();
+    const nodes = this.vowelNodes;
     const nodeMap = new Map(nodes.map(n => [n.vowel.id, n]));
 
     return data

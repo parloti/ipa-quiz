@@ -26,7 +26,7 @@
         [correctOptionId]="question.vowel.id"
         [options]="question.options"
         [selectedAnswer]="selectedAnswer"
-        (nextSound)="nextOptionSound($event.vowel)"
+        (nextSound)="nextOptionSound($event.option)"
         (selectAnswer)="selectAnswer($event.value)"
       ></app-quiz-options>
 
@@ -86,7 +86,6 @@
 
       <app-chart
         [answered]="answered"
-        
         [question]="question"
         [selectedAnswer]="selectedAnswer"
       ></app-chart>

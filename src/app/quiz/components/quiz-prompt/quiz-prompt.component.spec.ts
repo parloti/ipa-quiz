@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Question } from '../../../models/question';
 import { QuestionElement } from '../../../models/question-element';
 import { Vowel } from '../../../models/vowel';
-import { QuizPromptComponent } from '../quiz-prompt.component';
+import { QuizPromptComponent } from './quiz-prompt.component';
 
 describe('QuizPromptComponent', () => {
   let fixture: ComponentFixture<QuizPromptComponent>;
@@ -81,7 +81,7 @@ describe('QuizPromptComponent', () => {
 
     expect(fixture.componentInstance.question$()).toEqual(question);
 
-    fixture.componentInstance.playSound$.subscribe(playSpy);
+    fixture.componentInstance.nextSound$.subscribe(playSpy);
 
     const playButton = fixture.debugElement.query(By.css('button'));
     expect(playButton).toBeTruthy();

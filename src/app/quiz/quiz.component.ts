@@ -10,6 +10,7 @@ import {
 } from '@ng-icons/lucide';
 import { map } from 'rxjs';
 import { ChartComponent } from '../chart/chart.component';
+import { Option } from '../models/option';
 import { Vowel, VowelId } from '../models/vowel';
 import { QuizService } from '../services/quiz.service';
 import { transcriptions } from '../transcriptions';
@@ -111,8 +112,8 @@ export class QuizComponent {
     this.quizService.previousQuestion();
   }
 
-  protected nextOptionSound(vowel: Vowel): void {
-    this.quizService.nextOptionSound(vowel);
+  protected nextOptionSound(option: Option): void {
+    this.quizService.nextOptionSound(option);
   }
 
   protected nextQuestionSound(vowel: Vowel): void {

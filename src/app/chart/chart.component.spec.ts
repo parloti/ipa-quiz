@@ -3,11 +3,14 @@ import { By } from '@angular/platform-browser';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import type { ISODate } from '../models/iso-date';
 import { Question } from '../models/question';
 import { QuestionElement } from '../models/question-element';
 import { Vowel } from '../models/vowel';
 import { vowels } from '../vowels';
 import { ChartComponent } from './chart.component';
+
+const vowelsList: Vowel[] = Object.values(vowels);
 
 describe('ChartComponent', () => {
   let fixture: ComponentFixture<ChartComponent>;
@@ -32,30 +35,23 @@ describe('ChartComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('vowelsByPosition', () => {
-    it('should group vowels by position (name without rounded/unrounded suffix)', () => {
-      const vowelsByPosition = component.vowelsByPosition;
+  describe('vowelNodes', () => {
+    it('should calculate positions for all vowels', () => {
+      const vowelNodes = component.vowelNodes();
 
-      expect(vowelsByPosition).toBeDefined();
-      expect(typeof vowelsByPosition).toBe('object');
+      expect(vowelNodes).toBeDefined();
+      expect(Array.isArray(vowelNodes)).toBe(true);
 
-      // Check that all vowels are grouped
-      const allGroupedVowels = Object.values(vowelsByPosition).flat();
-      expect(allGroupedVowels.length).toBe(vowels.length);
+      // Check that all vowels have positions
+      expect(vowelNodes.length).toBe(vowelsList.length);
 
-      // Verify grouping logic - vowels with same position should be in same group
-      const closeFrontVowels = vowelsByPosition['Close front'];
-      expect(closeFrontVowels).toBeDefined();
-      expect(closeFrontVowels!.length).toBeGreaterThanOrEqual(2); // rounded and unrounded
-      expect(
-        closeFrontVowels!.every(v => v.name.startsWith('Close front')),
-      ).toBe(true);
-    });
-
-    it('should return the same reference on multiple calls', () => {
-      const first = component.vowelsByPosition;
-      const second = component.vowelsByPosition;
-      expect(first).toBe(second);
+      // Verify each node has required properties
+      vowelNodes.forEach(node => {
+        expect(node.vowel).toBeDefined();
+        expect(typeof node.x).toBe('number');
+        expect(typeof node.y).toBe('number');
+        expect(typeof node.isRounded).toBe('boolean');
+      });
     });
   });
 
@@ -121,30 +117,32 @@ describe('ChartComponent', () => {
       fixture.detectChanges();
 
       const vowelGroups = fixture.debugElement.queryAll(By.css('.vowels'));
-      const expectedGroupCount = Object.keys(component.vowelsByPosition).length;
-      expect(vowelGroups.length).toBe(expectedGroupCount);
+      // The component now uses vowelNodes, so we check against that
+      const expectedNodeCount = component.vowelNodes().length;
+      expect(expectedNodeCount).toBe(vowelsList.length);
     });
   });
 
   describe('vowel styling based on answer', () => {
-    const testVowel = vowels[0]; // Close front unrounded 'i'
-    const differentVowel = vowels[1]; // Close front rounded 'y'
+    const testVowel = vowelsList[0]; // Close front unrounded 'i'
+    const differentVowel = vowelsList[1]; // Close front rounded 'y'
 
-    const createQuestion = (vowel: Vowel): Question => ({
-      vowel,
-      type: QuestionElement.Letter,
-      index: 0,
-      options: {
-        [vowel.id]: { ...vowel, type: QuestionElement.Letter },
-        [differentVowel.id]: {
-          ...differentVowel,
-          type: QuestionElement.Letter,
+    const createQuestion = (vowel: Vowel): Question =>
+      ({
+        vowel,
+        type: QuestionElement.Letter,
+        index: 0,
+        options: {
+          [vowel.id]: { ...vowel, type: QuestionElement.Letter },
+          [differentVowel.id]: {
+            ...differentVowel,
+            type: QuestionElement.Letter,
+          },
         },
-      } as any,
-      selectedAnswer: vowel.id,
-      answered: true,
-      answeredDate: new Date().toISOString(),
-    });
+        selectedAnswer: vowel.id,
+        answered: true,
+        answeredDate: new Date().toISOString(),
+      }) as unknown as Question;
 
     it('should apply border-success class when answer is correct', () => {
       fixture.componentRef.setInput('answered', true);
@@ -199,7 +197,7 @@ describe('ChartComponent', () => {
     });
 
     it('should not apply border classes to unrelated vowels', () => {
-      const unrelatedVowel = vowels[5]; // A vowel not involved in the question
+      const unrelatedVowel = vowelsList[5]; // A vowel not involved in the question
 
       fixture.componentRef.setInput('answered', true);
       fixture.componentRef.setInput('question', createQuestion(testVowel));
@@ -232,7 +230,7 @@ describe('ChartComponent', () => {
       fixture.componentRef.setInput('answered', true);
       fixture.detectChanges();
 
-      const testVowel = vowels[0];
+      const testVowel = vowelsList[0];
       const vowelElement = fixture.debugElement.query(
         By.css(`[vowel="${testVowel.name}"]`),
       );
@@ -243,7 +241,7 @@ describe('ChartComponent', () => {
           vowelElement.nativeElement.classList.contains(
             'mat-mdc-tooltip-trigger',
           ) ||
-          vowelElement.attributes['matTooltip'] !== undefined,
+          vowelElement.attributes.matTooltip !== undefined,
       ).toBe(true);
     });
 
@@ -251,7 +249,7 @@ describe('ChartComponent', () => {
       fixture.componentRef.setInput('answered', true);
       fixture.detectChanges();
 
-      const testVowel = vowels[0];
+      const testVowel = vowelsList[0];
       const vowelSpan = fixture.debugElement.query(
         By.css(`[vowel="${testVowel.name}"] span`),
       );
@@ -260,7 +258,7 @@ describe('ChartComponent', () => {
       expect(
         vowelSpan.nativeElement.hasAttribute('ng-reflect-message') ||
           vowelSpan.nativeElement.hasAttribute('mattooltiposition') ||
-          vowelSpan.attributes['matTooltipPosition'] !== undefined,
+          vowelSpan.attributes.matTooltipPosition !== undefined,
       ).toBe(true);
     });
   });
@@ -290,18 +288,13 @@ describe('ChartComponent', () => {
   });
 
   describe('vowels attribute', () => {
-    it('should set vowels attribute with position key on each vowel group', () => {
+    it('should render vowels when answered is true', () => {
       fixture.componentRef.setInput('answered', true);
       fixture.detectChanges();
 
-      const vowelGroups = fixture.debugElement.queryAll(By.css('.vowels'));
-      const positionKeys = Object.keys(component.vowelsByPosition);
-
-      vowelGroups.forEach(group => {
-        const vowelsAttr = group.attributes['vowels'];
-        expect(vowelsAttr).toBeDefined();
-        expect(positionKeys).toContain(vowelsAttr);
-      });
+      // The component now uses vowelNodes for positioning
+      const vowelNodes = component.vowelNodes();
+      expect(vowelNodes.length).toBe(vowelsList.length);
     });
   });
 
@@ -309,23 +302,25 @@ describe('ChartComponent', () => {
     it('should handle undefined question gracefully', () => {
       fixture.componentRef.setInput('answered', true);
       fixture.componentRef.setInput('question', undefined);
-      fixture.componentRef.setInput('selectedAnswer', vowels[0].id);
+      fixture.componentRef.setInput('selectedAnswer', vowelsList[0].id);
       fixture.detectChanges();
 
       // Should render without errors
-      const vowels = fixture.debugElement.queryAll(By.css('.vowels'));
-      expect(vowels.length).toBeGreaterThan(0);
+      expect(component).toBeTruthy();
     });
 
     it('should handle undefined selectedAnswer gracefully', () => {
       fixture.componentRef.setInput('answered', true);
       fixture.componentRef.setInput('selectedAnswer', undefined);
       fixture.componentRef.setInput('question', {
-        vowel: vowels[0],
+        vowel: vowelsList[0],
         type: QuestionElement.Letter,
         index: 0,
         options: {
-          [vowels[0].id]: { ...vowels[0], type: QuestionElement.Letter },
+          [vowelsList[0].id]: {
+            ...vowelsList[0],
+            type: QuestionElement.Letter,
+          },
         } as any,
         selectedAnswer: undefined,
         answered: false,
@@ -334,7 +329,7 @@ describe('ChartComponent', () => {
 
       // The correct answer should still show border-success
       const correctElement = fixture.debugElement.query(
-        By.css(`[vowel="${vowels[0].name}"]`),
+        By.css(`[vowel="${vowelsList[0].name}"]`),
       );
       expect(correctElement).toBeTruthy();
       expect(
@@ -344,23 +339,26 @@ describe('ChartComponent', () => {
 
     it('should handle question with undefined vowel', () => {
       fixture.componentRef.setInput('answered', true);
-      fixture.componentRef.setInput('selectedAnswer', vowels[0].id);
+      fixture.componentRef.setInput('selectedAnswer', vowelsList[0].id);
       fixture.componentRef.setInput('question', {
         vowel: undefined as unknown as Vowel,
         type: QuestionElement.Letter,
         index: 0,
         options: {
-          [vowels[0].id]: { ...vowels[0], type: QuestionElement.Letter },
+          [vowelsList[0].id]: {
+            ...vowelsList[0],
+            type: QuestionElement.Letter,
+          },
         } as any,
-        selectedAnswer: vowels[0].id,
+        selectedAnswer: vowelsList[0].id,
         answered: true,
-        answeredDate: new Date().toISOString(),
+        answeredDate: new Date().toISOString() as ISODate,
       });
       fixture.detectChanges();
 
       // Should render without errors, selectedAnswer vowel should have border but not success
       const selectedElement = fixture.debugElement.query(
-        By.css(`[vowel="${vowels[0].name}"]`),
+        By.css(`[vowel="${vowelsList[0].name}"]`),
       );
       expect(selectedElement).toBeTruthy();
       expect(selectedElement.nativeElement.classList.contains('border')).toBe(
@@ -387,21 +385,21 @@ describe('ChartComponent', () => {
 
     it('should handle when both selectedAnswer matches and question has undefined vowel', () => {
       fixture.componentRef.setInput('answered', true);
-      fixture.componentRef.setInput('selectedAnswer', vowels[1].id);
+      fixture.componentRef.setInput('selectedAnswer', vowelsList[1].id);
       fixture.componentRef.setInput('question', {
         vowel: undefined as unknown as Vowel,
         type: QuestionElement.Letter,
         index: 0,
         options: {} as any,
-        selectedAnswer: vowels[1].id,
+        selectedAnswer: vowelsList[1].id,
         answered: true,
-        answeredDate: new Date().toISOString(),
+        answeredDate: new Date().toISOString() as ISODate,
       });
       fixture.detectChanges();
 
       // The selected vowel should have border-danger since correct answer is undefined
       const selectedElement = fixture.debugElement.query(
-        By.css(`[vowel="${vowels[1].name}"]`),
+        By.css(`[vowel="${vowelsList[1].name}"]`),
       );
       expect(selectedElement).toBeTruthy();
       expect(

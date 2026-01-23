@@ -1,10 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { Quiz } from '../models/quiz';
+import { Quiz, QuizId } from '../models/quiz';
 import { QuizService } from '../services/quiz.service';
-import { actions } from '../state/actions';
-import { quizFeature } from '../state/quiz-feature';
+import { actions, quizFeature } from '../state';
 
 import { QuizzesHomeComponent } from './quizzes-home.component';
 
@@ -35,10 +34,10 @@ describe('QuizzesHomeComponent', () => {
       vi.spyOn(quizService, 'openQuiz');
 
       const quiz: Quiz = {
-        id: 'quiz-1',
+        id: 'quiz-1' as QuizId,
         name: 'Test Quiz',
         description: 'Test',
-        sessions: {},
+        vowels: [],
       };
       component.selectQuiz(quiz);
 
@@ -52,10 +51,10 @@ describe('QuizzesHomeComponent', () => {
 
       // Add a quiz to the store
       const quiz: Quiz = {
-        id: 'quiz-1',
+        id: 'quiz-1' as QuizId,
         name: 'Quiz 1',
         description: 'Test Description',
-        sessions: {},
+        vowels: [],
       };
       store.dispatch(actions.addQuiz({ quiz }));
 
@@ -81,10 +80,10 @@ describe('QuizzesHomeComponent', () => {
       const store = TestBed.inject(Store);
 
       const quiz: Quiz = {
-        id: 'quiz-1',
+        id: 'quiz-1' as QuizId,
         name: 'Quiz 1',
         description: 'Test Description',
-        sessions: {},
+        vowels: [],
       };
       store.dispatch(actions.addQuiz({ quiz }));
 

@@ -3,9 +3,10 @@ import { Component, input, output } from '@angular/core';
 import { MatRadioChange, MatRadioModule } from '@angular/material/radio';
 import { NgIconComponent } from '@ng-icons/core';
 import { LogSignals } from 'src/app/utils/log-signals';
+import { Option } from '../../../models/option';
 import { Question } from '../../../models/question';
 import { QuestionElement } from '../../../models/question-element';
-import { Vowel, VowelId } from '../../../models/vowel';
+import { VowelId } from '../../../models/vowel';
 import { SoundPlayerComponent } from '../sound-player/sound-player.component';
 
 @LogSignals()
@@ -44,7 +45,7 @@ export class QuizOptionsComponent {
     alias: 'selectAnswer',
   });
 
-  public readonly nextSound$ = output<{ vowel: Vowel }>({
+  public readonly nextSound$ = output<{ option: Option }>({
     alias: 'nextSound',
   });
 
@@ -52,7 +53,7 @@ export class QuizOptionsComponent {
     this.selectAnswer$.emit(evt);
   }
 
-  protected onNextSound(vowel: Vowel): void {
-    this.nextSound$.emit({ vowel });
+  protected onNextSound(option: Option): void {
+    this.nextSound$.emit({ option });
   }
 }

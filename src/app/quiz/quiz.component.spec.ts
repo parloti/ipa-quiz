@@ -5,15 +5,18 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { BehaviorSubject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ISODate } from '../models/iso-date';
 import { Question } from '../models/question';
 import { QuestionElement } from '../models/question-element';
-import { Quiz } from '../models/quiz';
-import { Session } from '../models/session';
+import { Quiz, QuizId } from '../models/quiz';
+import { Session, SessionId } from '../models/session';
 import { VowelId } from '../models/vowel';
 import { PhonemeSoundsService } from '../services/phoneme-sounds.service';
 import { QuizService } from '../services/quiz.service';
 import { vowels } from '../vowels';
 import { QuizComponent } from './quiz.component';
+
+const vowelsList: Vowel[] = Object.values(vowels);
 
 describe('QuizComponent', () => {
   let component: QuizComponent;
@@ -39,37 +42,35 @@ describe('QuizComponent', () => {
     pickSoundByUnicodes: ReturnType<typeof vi.fn>;
   };
 
-  const testVowel = vowels[0];
-  const testVowel2 = vowels[1];
+  const testVowel = vowelsList[0];
+  const testVowel2 = vowelsList[1];
 
   const createTestQuiz = (): Quiz => ({
-    id: 'quiz-1',
+    id: 'quiz-1' as QuizId,
     name: 'Test Quiz',
     description: 'A test quiz',
-    sessions: {},
+    vowels: [],
   });
 
   const createTestQuestion = (
     type: QuestionElement = QuestionElement.Letter,
-  ): Question => ({
-    vowel: testVowel,
-    type,
-    index: 0,
-    options: {
-      [testVowel.id]: { ...testVowel, type: QuestionElement.Name },
-      [testVowel2.id]: { ...testVowel2, type: QuestionElement.Name },
-    } as any,
-    selectedAnswer: undefined,
-    answered: false,
-  });
+  ): Question =>
+    ({
+      vowel: testVowel,
+      type,
+      index: 0,
+      options: {
+        [testVowel.id]: { ...testVowel, type: QuestionElement.Name },
+        [testVowel2.id]: { ...testVowel2, type: QuestionElement.Name },
+      },
+      selectedAnswer: undefined,
+      answered: false,
+    }) as unknown as Question;
 
   const createTestSession = (): Session => ({
-    id: 'session-1',
-    quizId: 'quiz-1',
-    questions: Object.fromEntries(
-      [createTestQuestion()].map(q => [String(q.index), q]),
-    ) as any,
-    creationDate: new Date().toISOString(),
+    id: 'session-1' as SessionId,
+    quizId: 'quiz-1' as QuizId,
+    creationDate: new Date().toISOString() as ISODate,
     currentQuestionIndex: 0,
   });
 
@@ -279,8 +280,8 @@ describe('QuizComponent', () => {
     it('should render error block for unknown question type', () => {
       mockQuizService.question$.next({
         ...createTestQuestion(QuestionElement.Letter),
-        type: 999 as unknown as QuestionElement,
-      });
+        type: 999,
+      } as unknown as Question);
       fixture.detectChanges();
 
       const content = fixture.nativeElement.textContent;
