@@ -1,74 +1,74 @@
-import { Transcription } from '../models/transcription';
+import type { Transcription } from '../models/transcription';
 
 export const itIT: Transcription[] = [
   {
+    examples: [
+      { transcription: '[venerˈdi]', word: 'venerdì' },
+      { transcription: '[aˈmitʃi]', word: 'amici' },
+      { transcription: '[ˈfiʎːo]', word: 'figlio' },
+      { transcription: '[ˈizola]', word: 'isola' },
+      { transcription: '[ˈsi]', word: 'sì' },
+    ],
     symbol: 'i',
-    examples: [
-      { word: 'venerdì', transcription: '[venerˈdi]' },
-      { word: 'amici', transcription: '[aˈmitʃi]' },
-      { word: 'figlio', transcription: '[ˈfiʎːo]' },
-      { word: 'isola', transcription: '[ˈizola]' },
-      { word: 'sì', transcription: '[ˈsi]' },
-    ],
   },
   {
+    examples: [
+      { transcription: '[perˈke]', word: 'perché' },
+      { transcription: '[ˈseːra]', word: 'sera' },
+      { transcription: '[ˈmenta]', word: 'menta' },
+      { transcription: '[ˈreːte]', word: 'rete' },
+      { transcription: '[ˈveːla]', word: 'vela' },
+    ],
     symbol: 'e',
-    examples: [
-      { word: 'perché', transcription: '[perˈke]' },
-      { word: 'sera', transcription: '[ˈseːra]' },
-      { word: 'menta', transcription: '[ˈmenta]' },
-      { word: 'rete', transcription: '[ˈreːte]' },
-      { word: 'vela', transcription: '[ˈveːla]' },
-    ],
   },
   {
+    examples: [
+      { transcription: '[ˈbɛːne]', word: 'bene' },
+      { transcription: '[ˈlɛtːo]', word: 'letto' },
+      { transcription: '[ˈtɛsta]', word: 'testa' },
+      { transcription: '[ˈtʃɛːlo]', word: 'cielo' },
+      { transcription: '[tʃoˈɛ]', word: 'cioè' },
+    ],
     symbol: 'ɛ',
-    examples: [
-      { word: 'bene', transcription: '[ˈbɛːne]' },
-      { word: 'letto', transcription: '[ˈlɛtːo]' },
-      { word: 'testa', transcription: '[ˈtɛsta]' },
-      { word: 'cielo', transcription: '[ˈtʃɛːlo]' },
-      { word: 'cioè', transcription: '[tʃoˈɛ]' },
-    ],
   },
   {
+    examples: [
+      { transcription: '[aˈmaːre]', word: 'amare' },
+      { transcription: '[ˈkaːza]', word: 'casa' },
+      { transcription: '[ˈpalːa]', word: 'palla' },
+      { transcription: '[saˈra]', word: 'sarà' },
+      { transcription: '[askolˈtaːre]', word: 'ascoltare' },
+    ],
     symbol: 'a',
-    examples: [
-      { word: 'amare', transcription: '[aˈmaːre]' },
-      { word: 'casa', transcription: '[ˈkaːza]' },
-      { word: 'palla', transcription: '[ˈpalːa]' },
-      { word: 'sarà', transcription: '[saˈra]' },
-      { word: 'ascoltare', transcription: '[askolˈtaːre]' },
-    ],
   },
   {
+    examples: [
+      { transcription: '[ˈkɔːza]', word: 'cosa' },
+      { transcription: '[ˈstɔːrja]', word: 'storia' },
+      { transcription: '[ˈɔtːo]', word: 'otto' },
+      { transcription: '[peˈrɔ]', word: 'però' },
+      { transcription: '[ˈnɔtːe]', word: 'notte' },
+    ],
     symbol: 'ɔ',
-    examples: [
-      { word: 'cosa', transcription: '[ˈkɔːza]' },
-      { word: 'storia', transcription: '[ˈstɔːrja]' },
-      { word: 'otto', transcription: '[ˈɔtːo]' },
-      { word: 'però', transcription: '[peˈrɔ]' },
-      { word: 'notte', transcription: '[ˈnɔtːe]' },
-    ],
   },
   {
+    examples: [
+      { transcription: '[ˈombra]', word: 'ombra' },
+      { transcription: '[ˈsoːno]', word: 'sono' },
+      { transcription: '[ˈsoːpra]', word: 'sopra' },
+      { transcription: '[ˈforno]', word: 'forno' },
+      { transcription: '[ˈskonto]', word: 'sconto' },
+    ],
     symbol: 'o',
-    examples: [
-      { word: 'ombra', transcription: '[ˈombra]' },
-      { word: 'sono', transcription: '[ˈsoːno]' },
-      { word: 'sopra', transcription: '[ˈsoːpra]' },
-      { word: 'forno', transcription: '[ˈforno]' },
-      { word: 'sconto', transcription: '[ˈskonto]' },
-    ],
   },
   {
-    symbol: 'u',
     examples: [
-      { word: 'muro', transcription: '[ˈmuːro]' },
-      { word: 'ragù', transcription: '[raˈɡu]' },
-      { word: 'punto', transcription: '[ˈpunto]' },
-      { word: 'unico', transcription: '[ˈuːniko]' },
-      { word: 'scusa', transcription: '[ˈskuːza]' },
+      { transcription: '[ˈmuːro]', word: 'muro' },
+      { transcription: '[raˈɡu]', word: 'ragù' },
+      { transcription: '[ˈpunto]', word: 'punto' },
+      { transcription: '[ˈuːniko]', word: 'unico' },
+      { transcription: '[ˈskuːza]', word: 'scusa' },
     ],
+    symbol: 'u',
   },
 ];

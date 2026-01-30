@@ -1,23 +1,16 @@
 import { Component, computed, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { LogSignals } from 'src/app/utils/log-signals';
-import { VowelId } from '../../../models/vowel';
 
-@LogSignals()
+import type { VowelId } from '../../../models/vowel';
+
 @Component({
-  selector: 'app-quiz-controls',
   imports: [MatButtonModule],
+  selector: 'app-quiz-controls',
   templateUrl: './quiz-controls.component.html',
 })
+@LogSignals()
 export class QuizControlsComponent {
-  /* v8 ignore next -- @preserve */
-  public readonly index$ = input.required<number>({ alias: 'index' });
-
-  /* v8 ignore next -- @preserve */
-  public readonly selectedAnswer$ = input.required<VowelId | undefined>({
-    alias: 'selectedAnswer',
-  });
-
   /* v8 ignore next -- @preserve */
   public readonly answered$ = input.required<boolean>({ alias: 'answered' });
 
@@ -25,35 +18,55 @@ export class QuizControlsComponent {
   public readonly finished$ = input.required<boolean>({ alias: 'finished' });
 
   /* v8 ignore next -- @preserve */
+  public readonly index$ = input.required<number>({ alias: 'index' });
+
+  public readonly newSession$ = output({ alias: 'newSession' });
+
+  public readonly next$ = output({ alias: 'next' });
+
+  public readonly previous$ = output({ alias: 'previous' });
+
+  /* v8 ignore next -- @preserve */
   public readonly questionsLength$ = input.required<number>({
     alias: 'questionsLength',
   });
 
-  public readonly previous$ = output<void>({ alias: 'previous' });
-  public readonly verify$ = output<void>({ alias: 'verify' });
-  public readonly next$ = output<void>({ alias: 'next' });
-  public readonly newSession$ = output<void>({ alias: 'newSession' });
+  /* v8 ignore next -- @preserve */
+  public readonly selectedAnswer$ = input.required<undefined | VowelId>({
+    alias: 'selectedAnswer',
+  });
 
-  protected readonly isFirstQuestion$ = computed(() => this.index$() === 0);
+  public readonly verify$ = output({ alias: 'verify' });
 
-  protected readonly isFinished$ = computed(() => this.finished$());
-
-  protected readonly isAnswered$ = computed(() => this.answered$());
   protected readonly hasSelectedAnswer$ = computed(
     () => this.selectedAnswer$() !== undefined,
   );
 
+  protected readonly isAnswered$ = computed(() => this.answered$());
+
+  protected readonly isFinished$ = computed(() => this.finished$());
+
+  protected readonly isFirstQuestion$ = computed(() => this.index$() === 0);
+
   protected readonly isLastQuestion$ = computed(
     () => this.index$() === this.questionsLength$() - 1,
+  );
+
+  protected readonly isNextDisabled$ = computed(
+    () => !this.isAnswered$() || this.isLastQuestion$(),
   );
 
   protected readonly isVerifyDisabled$ = computed(
     () => !this.hasSelectedAnswer$() || this.isAnswered$(),
   );
 
-  protected readonly isNextDisabled$ = computed(
-    () => !this.isAnswered$() || this.isLastQuestion$(),
-  );
+  protected onNewSession(): void {
+    this.newSession$.emit();
+  }
+
+  protected onNext(): void {
+    this.next$.emit();
+  }
 
   protected onPrevious(): void {
     this.previous$.emit();
@@ -61,13 +74,5 @@ export class QuizControlsComponent {
 
   protected onVerify(): void {
     this.verify$.emit();
-  }
-
-  protected onNext(): void {
-    this.next$.emit();
-  }
-
-  protected onNewSession(): void {
-    this.newSession$.emit();
   }
 }

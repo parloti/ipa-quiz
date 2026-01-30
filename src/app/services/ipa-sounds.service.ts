@@ -1,6 +1,8 @@
+import type { Observable } from 'rxjs';
+
 import { Injectable } from '@angular/core';
-import { defer, from, type Observable } from 'rxjs';
-import { shareReplay } from 'rxjs/operators';
+import { defer, from, shareReplay } from 'rxjs';
+
 import type { IpaSoundManifest } from '../models/ipa-sounds';
 
 @Injectable({ providedIn: 'root' })

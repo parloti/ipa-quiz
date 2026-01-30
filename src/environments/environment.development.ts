@@ -1,15 +1,15 @@
-import { FirebaseOptions } from 'firebase/app';
+import type { FirebaseOptions } from 'firebase/app';
 
 export const environment: {
   firebaseConfig: FirebaseOptions;
 } = {
   firebaseConfig: {
     apiKey: 'apiKey',
+    appId: 'appId',
     authDomain: 'authDomain',
+    measurementId: 'measurementId',
+    messagingSenderId: 'messagingSenderId',
     projectId: 'projectId',
     storageBucket: 'storageBucket',
-    messagingSenderId: 'messagingSenderId',
-    appId: 'appId',
-    measurementId: 'measurementId',
   },
 };

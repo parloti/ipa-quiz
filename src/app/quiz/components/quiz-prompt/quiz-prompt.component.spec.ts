@@ -1,36 +1,41 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+
+import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { Question } from '../../../models/question';
+import type { Question } from '../../../models/question';
+import type { VowelModel } from '../../../models/vowel';
+
 import { QuestionElement } from '../../../models/question-element';
-import { Vowel } from '../../../models/vowel';
 import { QuizPromptComponent } from './quiz-prompt.component';
 
-describe('QuizPromptComponent', () => {
+describe(QuizPromptComponent, () => {
   let fixture: ComponentFixture<QuizPromptComponent>;
 
-  const baseVowel: Vowel = {
+  const baseVowel: VowelModel = {
+    constriction: 'Unrounded',
     id: 'vowel-1',
     letter: 'i',
     name: 'Close front unrounded vowel',
-    symbol: { unicodes: ['0069'], names: ['LATIN SMALL LETTER I'] },
     placement: 'Front',
     shape: 'Close',
-    constriction: 'Unrounded',
-  } as unknown as Vowel;
+    symbols: [{ name: 'LATIN SMALL LETTER I', unicodes: ['0069'] }],
+  } as unknown as VowelModel;
 
   const makeQuestion = (
     type: QuestionElement,
-    vowelOverrides?: Partial<Vowel>,
+    vowelOverrides?: Partial<VowelModel>,
+    questionOverrides?: Partial<Question>,
   ): Question =>
     ({
-      vowel: { ...baseVowel, ...(vowelOverrides ?? {}) },
-      type,
+      answered: false,
       index: 0,
       options: {},
       selectedAnswer: undefined,
-      answered: false,
+      type,
+      vowel: { ...baseVowel, ...(vowelOverrides ?? {}) },
+      ...(questionOverrides ?? {}),
     }) as Question;
 
   beforeEach(async () => {
@@ -44,6 +49,7 @@ describe('QuizPromptComponent', () => {
   it('renders letter prompt', () => {
     const question = makeQuestion(QuestionElement.Letter);
     fixture.componentRef.setInput('question', question);
+    fixture.componentRef.setInput('index', 0);
     fixture.detectChanges();
 
     expect(fixture.componentInstance.question$()).toEqual(question);
@@ -54,6 +60,7 @@ describe('QuizPromptComponent', () => {
   it('renders name prompt', () => {
     const question = makeQuestion(QuestionElement.Name);
     fixture.componentRef.setInput('question', question);
+    fixture.componentRef.setInput('index', 0);
     fixture.detectChanges();
 
     expect(fixture.componentInstance.question$()).toEqual(question);
@@ -64,40 +71,52 @@ describe('QuizPromptComponent', () => {
   it('renders sound prompt, shows logo when available, and emits play', () => {
     const playSpy = vi.fn();
 
-    const question = makeQuestion(QuestionElement.Sound, {
-      soundIndex: 0,
-      sounds: [
-        {
-          url: '/sounds/ipa/jill_house/0069.mp3',
-          sourceId: 'ipa',
-          voiceId: 'jill_house',
-          logoUrl: '/sounds/ipa/logo.png',
-          author: 'jill_house',
-        },
-      ],
-    } as Partial<Vowel & { soundIndex: number }>);
+    const question = makeQuestion(
+      QuestionElement.Sound,
+      {
+        sounds: [
+          {
+            author: 'jill_house',
+            logoUrl: '/sounds/ipa/logo.png',
+            sourceId: 'ipa',
+            url: '/sounds/ipa/jill_house/0069.mp3',
+            voiceId: 'jill_house',
+          },
+        ],
+      } as Partial<VowelModel>,
+      { soundIndex: 0 },
+    );
     fixture.componentRef.setInput('question', question);
+    fixture.componentRef.setInput('index', 0);
     fixture.detectChanges();
 
     expect(fixture.componentInstance.question$()).toEqual(question);
 
     fixture.componentInstance.nextSound$.subscribe(playSpy);
 
-    const playButton = fixture.debugElement.query(By.css('button'));
-    expect(playButton).toBeTruthy();
+    // Get the skip-forward button (second button - first is play)
+    const buttons = fixture.debugElement.queryAll(By.css('button'));
 
-    playButton.nativeElement.click();
+    expect(buttons.length).toBeGreaterThan(1);
+
+    const nextButton = buttons[1];
+
+    expect(nextButton).toBe(true);
+
+    nextButton.nativeElement.click();
 
     expect(playSpy).toHaveBeenCalledTimes(1);
 
     const img = fixture.debugElement.query(By.css('img'));
-    expect(img).toBeTruthy();
+
+    expect(img).toBe(true);
     expect(fixture.nativeElement.textContent).toContain('jill_house');
   });
 
   it('renders ERROR block when no sounds array for Sound question', () => {
     const question = makeQuestion(QuestionElement.Sound);
     fixture.componentRef.setInput('question', question);
+    fixture.componentRef.setInput('index', 0);
     fixture.detectChanges();
 
     expect(fixture.componentInstance.question$()).toEqual(question);
@@ -108,6 +127,7 @@ describe('QuizPromptComponent', () => {
   it('renders ERROR block for unknown question type', () => {
     const question = makeQuestion(999 as unknown as QuestionElement);
     fixture.componentRef.setInput('question', question);
+    fixture.componentRef.setInput('index', 0);
     fixture.detectChanges();
 
     expect(fixture.componentInstance.question$()).toEqual(question);

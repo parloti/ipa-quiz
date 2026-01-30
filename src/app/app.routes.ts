@@ -1,4 +1,5 @@
-import { Routes } from '@angular/router';
+import type { Routes } from '@angular/router';
+
 import { LoginComponent } from './auth/login/login.component';
 import { QuizHomeComponent } from './quiz-home/quiz-home.component';
 import { QuizComponent } from './quiz/quiz.component';
@@ -6,20 +7,20 @@ import { QuizzesHomeComponent } from './quizzes-home/quizzes-home.component';
 
 export const routes: Routes = [
   {
-    pathMatch: 'full',
-    path: '',
     component: QuizzesHomeComponent,
+    path: '',
+    pathMatch: 'full',
   },
   {
-    path: 'login',
     component: LoginComponent,
+    path: 'login',
   },
   {
-    path: 'quiz/:id',
     component: QuizComponent,
+    path: 'quiz/:id',
   },
   {
-    path: 'quiz-home/:id',
     component: QuizHomeComponent,
+    path: 'quiz-home/:id',
   },
 ];

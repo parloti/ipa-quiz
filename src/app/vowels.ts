@@ -1,8 +1,8 @@
 import { identity } from 'ts-brand';
-import { Letter } from './models/letter';
-import { Vowel, VowelId } from './models/vowel';
 
-export const vowels: Record<VowelId, Vowel> = [
+import type { Letter, VowelEntity, VowelId } from './models';
+
+export const vowels: Record<VowelId, VowelEntity> = [
   {
     name: 'Close front unrounded',
     symbols: [{ code: '0069', name: 'Latin Small Letter I' }],
@@ -149,13 +149,13 @@ export const vowels: Record<VowelId, Vowel> = [
     name: 'Open back rounded',
     symbols: [{ code: '0252', name: 'Latin Small Letter Turned Alpha' }],
   },
-].reduce((vowels, entry): Record<VowelId, Vowel> => {
+].reduce((acc, entry): Record<VowelId, VowelEntity> => {
   const codes = entry.symbols.map(({ code }) => code);
   const id = identity<VowelId>(codes.join('-'));
   const letter = String.fromCharCode(
     ...codes.map(code => parseInt(code, 16)),
   ) as Letter;
 
-  const vowel: Vowel = { ...entry, letter, id };
-  return { ...vowels, [id]: vowel };
+  const vowel: VowelEntity = { ...entry, id, letter };
+  return { ...acc, [id]: vowel };
 }, {});

@@ -1,22 +1,27 @@
-import { Component, inject, Signal } from '@angular/core';
+import type { Signal } from '@angular/core';
+
+import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Quiz } from '../models/quiz';
+
+import type { Quiz } from '../models/quiz';
+
 import { QuizService } from '../services/quiz.service';
 import { LogSignals } from '../utils/log-signals';
 
-@LogSignals()
 @Component({
   selector: 'app-quizzes-home',
-  templateUrl: './quizzes-home.component.html',
   styleUrl: './quizzes-home.component.scss',
+  templateUrl: './quizzes-home.component.html',
 })
+@LogSignals()
 export class QuizzesHomeComponent {
-  private readonly _quizzes$: Signal<Quiz[] | undefined> = toSignal(
-    inject(QuizService).quizzes$,
-  );
   public get quizzes$(): Signal<Quiz[] | undefined> {
     return this._quizzes$;
   }
+
+  private readonly _quizzes$: Signal<Quiz[] | undefined> = toSignal(
+    inject(QuizService).quizzes$,
+  );
 
   private readonly quizService = inject(QuizService);
 

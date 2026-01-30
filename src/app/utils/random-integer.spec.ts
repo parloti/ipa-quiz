@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+
 import { randomInteger } from './random-integer';
 
-describe(randomInteger.name, () => {
+describe(randomInteger, () => {
   it(`should return random between min and max`, () => {
     [
       [1, 2],
@@ -9,6 +10,7 @@ describe(randomInteger.name, () => {
       [-1, 1],
     ].forEach(([min, max]) => {
       const result = randomInteger(min, max);
+
       expect(result).toBeGreaterThanOrEqual(min);
       expect(result).toBeLessThan(max);
     });
@@ -17,6 +19,7 @@ describe(randomInteger.name, () => {
   it(`should return max if range is empty`, () => {
     [-2, -1, 0, 1, 2].forEach(max => {
       const result = randomInteger(max, max);
+
       expect(result).toBe(max);
     });
   });
@@ -29,6 +32,7 @@ describe(randomInteger.name, () => {
       [1, -1],
     ].forEach(([min, max]) => {
       const result = randomInteger(min, max);
+
       expect(result).toBeGreaterThanOrEqual(max);
       expect(result).toBeLessThan(min);
     });

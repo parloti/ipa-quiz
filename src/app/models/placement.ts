@@ -1,7 +1,7 @@
 export enum Placement {
-  Front = 'front',
-  NearFront = 'near-front',
-  Central = 'central',
-  NearBack = 'near-back',
   Back = 'back',
+  Central = 'central',
+  Front = 'front',
+  NearBack = 'near-back',
+  NearFront = 'near-front',
 }

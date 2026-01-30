@@ -1,13 +1,23 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+
+import { TestBed } from '@angular/core/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { Quiz, QuizId } from '../models/quiz';
-import { QuizService } from '../services/quiz.service';
-import { actions, quizFeature } from '../state';
 
+import type { Quiz, QuizId } from '../models/quiz';
+
+import { QuizService } from '../services/quiz.service';
+import {
+  actions,
+  featureNames,
+  questionsReducer,
+  quizzesReducer,
+  rootReducer,
+  sessionsReducer,
+} from '../state';
 import { QuizzesHomeComponent } from './quizzes-home.component';
 
-describe('QuizzesHomeComponent', () => {
+describe(QuizzesHomeComponent, () => {
   let component: QuizzesHomeComponent;
   let fixture: ComponentFixture<QuizzesHomeComponent>;
 
@@ -15,7 +25,10 @@ describe('QuizzesHomeComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         QuizzesHomeComponent,
-        StoreModule.forRoot({ quiz: quizFeature.reducer }),
+        StoreModule.forRoot({ root: rootReducer }),
+        StoreModule.forFeature(featureNames.quizzes, quizzesReducer),
+        StoreModule.forFeature(featureNames.sessions, sessionsReducer),
+        StoreModule.forFeature(featureNames.questions, questionsReducer),
       ],
     }).compileComponents();
 
@@ -25,7 +38,7 @@ describe('QuizzesHomeComponent', () => {
   });
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(component).toBe(true);
   });
 
   describe('selectQuiz', () => {
@@ -34,9 +47,9 @@ describe('QuizzesHomeComponent', () => {
       vi.spyOn(quizService, 'openQuiz');
 
       const quiz: Quiz = {
+        description: 'Test',
         id: 'quiz-1' as QuizId,
         name: 'Test Quiz',
-        description: 'Test',
         vowels: [],
       };
       component.selectQuiz(quiz);
@@ -51,9 +64,9 @@ describe('QuizzesHomeComponent', () => {
 
       // Add a quiz to the store
       const quiz: Quiz = {
+        description: 'Test Description',
         id: 'quiz-1' as QuizId,
         name: 'Quiz 1',
-        description: 'Test Description',
         vowels: [],
       };
       store.dispatch(actions.addQuiz({ quiz }));
@@ -71,6 +84,7 @@ describe('QuizzesHomeComponent', () => {
   describe('quizzes$ getter', () => {
     it('should return quizzes signal', () => {
       const signal = component.quizzes$;
+
       expect(signal).toBeDefined();
     });
   });
@@ -80,9 +94,9 @@ describe('QuizzesHomeComponent', () => {
       const store = TestBed.inject(Store);
 
       const quiz: Quiz = {
+        description: 'Test Description',
         id: 'quiz-1' as QuizId,
         name: 'Quiz 1',
-        description: 'Test Description',
         vowels: [],
       };
       store.dispatch(actions.addQuiz({ quiz }));
@@ -91,6 +105,7 @@ describe('QuizzesHomeComponent', () => {
       await fixture.whenStable();
 
       const compiled = fixture.nativeElement as HTMLElement;
+
       expect(compiled.textContent).toContain('Quiz 1');
       expect(compiled.textContent).toContain('Test Description');
     });

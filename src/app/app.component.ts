@@ -7,11 +7,11 @@ import { provideIcons } from '@ng-icons/core';
 import { lucideChevronLeft } from '@ng-icons/lucide';
 
 @Component({
-  selector: 'app-root',
   imports: [RouterOutlet, MatButtonModule, MatIconModule, RouterLink],
+  selector: 'app-root',
 
-  templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
+  templateUrl: './app.component.html',
   viewProviders: [provideIcons({ lucideChevronLeft })],
 })
 export class AppComponent {

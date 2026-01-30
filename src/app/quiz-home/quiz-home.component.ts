@@ -1,5 +1,7 @@
+import type { Signal } from '@angular/core';
+
 import { PercentPipe } from '@angular/common';
-import { Component, computed, inject, Input, Signal } from '@angular/core';
+import { Component, computed, inject, Input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatButtonModule } from '@angular/material/button';
@@ -9,20 +11,18 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChartSpline } from '@ng-icons/lucide';
+
+import type { IMovingAverage } from '../models/imoving-average';
+import type { IStatistics } from '../models/istatistics';
+import type { QuizId } from '../models/quiz';
+import type { VowelId } from '../models/vowel';
+
 import { ChartComponent } from '../chart/chart.component';
-import { IMovingAverage } from '../models/imoving-average';
-import { IStatistics } from '../models/istatistics';
-import { QuizId } from '../models/quiz';
-import { VowelId } from '../models/vowel';
 import { QuizService } from '../services/quiz.service';
 import { StatBadgesComponent } from '../shared/stat-badges/stat-badges.component';
 import { LogSignals } from '../utils/log-signals';
 
-@LogSignals()
 @Component({
-  selector: 'app-quiz-home',
-  templateUrl: './quiz-home.component.html',
-  styleUrls: ['./quiz-home.component.scss'],
   imports: [
     MatBadgeModule,
     MatTooltipModule,
@@ -34,41 +34,37 @@ import { LogSignals } from '../utils/log-signals';
     MatDividerModule,
     ChartComponent,
   ],
+  selector: 'app-quiz-home',
+  styleUrls: ['./quiz-home.component.scss'],
+  templateUrl: './quiz-home.component.html',
   viewProviders: [provideIcons({ lucideChartSpline })],
 })
+@LogSignals()
 export class QuizHomeComponent {
+  @Input()
+  public set id(quizId: QuizId) {
+    this._quizId = quizId;
+  }
+
+  public get movingAverages$(): Signal<IMovingAverage[] | undefined> {
+    return this._movingAverages$;
+  }
+
+  public get quizId(): QuizId | undefined {
+    return this._quizId;
+  }
+
+  public get statsBySession$(): Signal<IStatistics[] | undefined> {
+    return this._statsBySession$;
+  }
+
+  public get totalStats$(): Signal<IStatistics | undefined> {
+    return this._totalStats$;
+  }
+
   protected readonly allAnsweredQuestions$ = toSignal(
     inject(QuizService).allAnsweredQuestions$,
   );
-
-  protected readonly heatmapData$ = computed(() => {
-    const questions = this.allAnsweredQuestions$();
-    if (!questions) {
-      return undefined;
-    }
-
-    const correctCounts: Record<string, { total: number; correct: number }> =
-      {};
-
-    for (const q of questions) {
-      const vid = q.correct.id;
-      if (!correctCounts[vid]) {
-        correctCounts[vid] = { total: 0, correct: 0 };
-      }
-      correctCounts[vid].total++;
-      if (q.correct.id === q.chosen.vowelId) {
-        correctCounts[vid].correct++;
-      }
-    }
-
-    const heatmap: Record<string, number> = {};
-    for (const vid in correctCounts) {
-      const data = correctCounts[vid];
-      heatmap[vid] = data.correct / data.total;
-    }
-
-    return heatmap as Record<VowelId, number>;
-  });
 
   protected readonly confusionData$ = computed(() => {
     const questions = this.allAnsweredQuestions$();
@@ -87,43 +83,59 @@ export class QuizHomeComponent {
 
     return Object.entries(confusions).map(([key, count]) => {
       const [from, to] = key.split('|') as [VowelId, VowelId];
-      return { from, to, count };
+      return { count, from, to };
     });
   });
-  private readonly quizService = inject(QuizService);
 
-  private readonly _statsBySession$: Signal<IStatistics[] | undefined> =
-    toSignal(this.quizService.statsBySession$);
-  public get statsBySession$(): Signal<IStatistics[] | undefined> {
-    return this._statsBySession$;
-  }
+  protected readonly heatmapData$ = computed(() => {
+    const questions = this.allAnsweredQuestions$();
+    if (!questions) {
+      return undefined;
+    }
+
+    const correctCounts: Record<string, { correct: number; total: number }> =
+      {};
+
+    for (const q of questions) {
+      const vid = q.correct.id;
+      if (!correctCounts[vid]) {
+        correctCounts[vid] = { correct: 0, total: 0 };
+      }
+      correctCounts[vid].total++;
+      if (q.correct.id === q.chosen.vowelId) {
+        correctCounts[vid].correct++;
+      }
+    }
+
+    const heatmap: Record<string, number> = {};
+    for (const vid in correctCounts) {
+      const data = correctCounts[vid];
+      heatmap[vid] = data.correct / data.total;
+    }
+
+    return heatmap as Record<VowelId, number>;
+  });
+
+  private readonly quizService = inject(QuizService);
 
   private readonly _movingAverages$: Signal<IMovingAverage[] | undefined> =
     toSignal(this.quizService.movingAverages$);
-  public get movingAverages$(): Signal<IMovingAverage[] | undefined> {
-    return this._movingAverages$;
-  }
+
+  private _quizId: QuizId | undefined;
+
+  private readonly _statsBySession$: Signal<IStatistics[] | undefined> =
+    toSignal(this.quizService.statsBySession$);
 
   private readonly _totalStats$: Signal<IStatistics | undefined> = toSignal(
     this.quizService.totalStats$,
   );
 
-  public get totalStats$(): Signal<IStatistics | undefined> {
-    return this._totalStats$;
-  }
-
-  private _quizId: QuizId | undefined;
-
-  @Input()
-  public set id(quizId: QuizId) {
-    this._quizId = quizId;
-  }
   private readonly router = inject(Router);
 
   public practice(): void {
     if (this._quizId) {
       this.quizService.practiceOpened(this._quizId);
-      void this.router.navigate(['quiz/' + this._quizId]);
+      void this.router.navigate([`quiz/${this._quizId}`]);
     }
   }
 }

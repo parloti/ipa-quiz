@@ -1,54 +1,60 @@
-export type SoundVoiceTarget = {
-  sourceId: string;
-  voiceId: string;
-  publicPath: string;
-  absPath: string;
-};
-
-export type ManifestFileEntry = {
-  file: string;
-  stem: string;
-  url: string;
-  codepoints?: number[];
-  chars?: string;
-  variant?: number;
-};
-
-export type VoiceFolderManifest = {
-  version: 2;
+export interface GlobalSoundsManifest {
   generatedAt: string;
-  sourceId: string;
-  voiceId: string;
-  path: string;
-  count: number;
-  files: ManifestFileEntry[];
-};
+  sources: GlobalSourceIndex[];
+  version: 1;
+}
 
-export type GlobalVoiceIndex = {
-  voiceId: string;
-  path: string;
-  manifestUrl: string;
-  count: number;
-  /** Optional author or attribution for the voice */
-  author?: string;
-};
-
-export type GlobalSourceIndex = {
-  sourceId: string;
+export interface GlobalSourceIndex {
   logoUrl?: string;
+  sourceId: string;
   /** Optional provider title for display */
   title?: string;
   voices: GlobalVoiceIndex[];
-};
+}
 
-export type GlobalSoundsManifest = {
-  version: 1;
+export interface GlobalVoiceIndex {
+  /** Optional author or attribution for the voice */
+  author?: string;
+  count: number;
+  manifestUrl: string;
+  path: string;
+  voiceId: string;
+}
+
+export interface LogoResult {
+  logoUrl: string;
+  sourceId: string;
+}
+
+export interface ManifestFileEntry {
+  chars?: string;
+  codepoints?: number[];
+  file: string;
+  stem: string;
+  url: string;
+  variant?: number;
+}
+
+export interface SoundVoiceTarget {
+  absPath: string;
+  publicPath: string;
+  sourceId: string;
+  voiceId: string;
+}
+
+export interface VoiceFolderManifest {
+  count: number;
+  files: ManifestFileEntry[];
   generatedAt: string;
-  sources: GlobalSourceIndex[];
-};
-
-export type WriteResult = { key: string; count: number };
-export type LogoResult = { sourceId: string; logoUrl: string };
+  path: string;
+  sourceId: string;
+  version: 2;
+  voiceId: string;
+}
+export interface WriteResult {
+  count: number;
+  key: string;
+}
 
 export const LOGO_EXTENSIONS: readonly string[] = [
   'svg',

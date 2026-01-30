@@ -1,6 +1,37 @@
-import { Brand } from 'ts-brand';
-import { Letter } from './letter';
-import { type PhonemeSound } from './phoneme-sound';
+import type { Brand } from 'ts-brand';
+
+import type { Letter } from './letter';
+import type { PhonemeSound } from './phoneme-sound';
+
+/** Represents a vowel transferred over APIs or persisted payloads. */
+export type VowelDTO = VowelEntity;
+
+/** Represents a vowel stored in NgRx state. */
+export interface VowelEntity {
+  /** The unique identifier of this vowel. */
+  id: VowelId;
+  /** The letter representation of the vowel. */
+  letter: Letter;
+
+  /**
+   * The descriptive name of the vowel.
+   * Convention: "Constriction Placement (Shape)"
+   * example: "Close front unrounded", "Mid central", "Open back rounded"
+   * Some vowels do not have a shape descriptor (e.g., "Mid central").
+   * In such cases, the shape part is omitted.
+   * This naming convention helps in clearly identifying vowels based on their articulatory features.
+   * Contriction: The degree of constriction in the vocal tract (Close, Near-close, Close-mid, Mid, Open-mid, Near-open, Open).
+   * Placement: The position of the tongue during the articulation of the vowel (Front, Near-front, Central, Near-back, Back).
+   * Shape: The rounding of the lips during the articulation of the vowel (Rounded, Unrounded).
+   */
+  name: string;
+
+  /** The phoneme sounds associated with this vowel, if any. */
+  sounds?: PhonemeSound[];
+
+  /** The Unicode characters associated with this vowel. */
+  symbols: Unicode[];
+}
 
 /** The unique identifier of a vowel. */
 export type VowelId = Brand<string, 'vowel-id'>;
@@ -13,28 +44,23 @@ interface Unicode {
   name: string;
 }
 
-/** Represents a vowel used in questions and options. */
-export interface Vowel {
-  /** The letter representation of the vowel. */
-  letter: Letter;
-  /**
-   * The descriptive name of the vowel.
-   * convention: "Constriction Placement (Shape)"
-   * example: "Close front unrounded", "Mid central", "Open back rounded"
-   * Some vowels do not have a shape descriptor (e.g., "Mid central").
-   * In such cases, the shape part is omitted.
-   * This naming convention helps in clearly identifying vowels based on their articulatory features.
-   * Contriction: The degree of constriction in the vocal tract (Close, Near-close, Close-mid, Mid, Open-mid, Near-open, Open).
-   * Placement: The position of the tongue during the articulation of the vowel (Front, Near-front, Central, Near-back, Back).
-   * Shape: The rounding of the lips during the articulation of the vowel (Rounded, Unrounded).
-   */
-  name: string;
-  /** The Unicode characters associated with this vowel. */
-  symbols: Unicode[];
+/** Represents a vowel used in the UI layer. */
+export class VowelModel {
+  public readonly id: VowelId;
 
-  /** The unique identifier of this vowel. */
-  id: VowelId;
+  public readonly letter: Letter;
 
-  /** The phoneme sounds associated with this vowel, if any. */
-  sounds?: PhonemeSound[];
+  public readonly name: string;
+
+  public readonly sounds?: PhonemeSound[];
+
+  public readonly symbols: Unicode[];
+
+  public constructor(entity: VowelEntity) {
+    this.letter = entity.letter;
+    this.name = entity.name;
+    this.symbols = entity.symbols;
+    this.id = entity.id;
+    this.sounds = entity.sounds;
+  }
 }

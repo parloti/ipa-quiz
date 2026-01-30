@@ -1,5 +1,5 @@
 /** Represents a phoneme sound with associated metadata */
-export type PhonemeSound = {
+export interface PhonemeSound {
   /** URL of the phoneme sound file */
   url: string;
   /** Source (provider) id */
@@ -12,4 +12,4 @@ export type PhonemeSound = {
   sourceTitle?: string;
   /** Optional voice author/attribution */
   author?: string;
-};
+}

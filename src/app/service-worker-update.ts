@@ -2,6 +2,11 @@ import { inject } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { SwUpdate } from '@angular/service-worker';
 
+/**
+ * @example
+ * ```typescript
+ * ```
+ */
 export function serviceWorkerUpdateInitializer(): void {
   const swUpdate = inject(SwUpdate);
   const snackBar = inject(MatSnackBar);
@@ -12,6 +17,9 @@ export function serviceWorkerUpdateInitializer(): void {
   }
 
   swUpdate.versionUpdates.subscribe({
+    error: (err: unknown) => {
+      console.error('Service worker version stream failed', err);
+    },
     next: event => {
       if (event.type !== 'VERSION_READY') {
         return;
@@ -27,9 +35,10 @@ export function serviceWorkerUpdateInitializer(): void {
             }
           });
         },
-        err => console.error('Failed to activate service worker update', err),
+        err => {
+          console.error('Failed to activate service worker update', err);
+        },
       );
     },
-    error: err => console.error('Service worker version stream failed', err),
   });
 }

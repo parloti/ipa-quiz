@@ -1,9 +1,13 @@
-import { Brand } from 'ts-brand';
-import { Letter } from './letter';
-import { type PhonemeSound } from './phoneme-sound';
-import { QuestionElement } from './question-element';
-import { UUID } from './uuid';
-import { VowelId } from './vowel';
+import type { Brand } from 'ts-brand';
+
+import type { Letter } from './letter';
+import type { PhonemeSound } from './phoneme-sound';
+import type { QuestionElement } from './question-element';
+import type { UUID } from './uuid';
+import type { VowelId } from './vowel';
+
+/** An answer option for a question. */
+export type Option = OptionWithoutSound | OptionWithSound;
 
 /** The unique identifier of an option. */
 export type OptionId = Brand<`option-${UUID}`, 'option-id'>;
@@ -11,31 +15,28 @@ export type OptionId = Brand<`option-${UUID}`, 'option-id'>;
 interface OptionBase {
   /** The unique identifier of this option. */
   id: OptionId;
-  /** The unique identifier of the vowel associated with this option. */
-  vowelId: VowelId;
   /** The letter representation of the vowel. */
   letter: Letter;
   /** The descriptive name of the vowel. */
   name: string;
   /** The phoneme sounds associated with this option, if any. */
   sounds?: PhonemeSound[];
-}
-
-/** An answer option for a question that includes sound. */
-interface OptionWithSound extends OptionBase {
-  /** The type of question element for this option. */
-  type: QuestionElement.Sound;
-  /** The index of the sound to use for this option. */
-  soundIndex: number;
+  /** The unique identifier of the vowel associated with this option. */
+  vowelId: VowelId;
 }
 
 /** An answer option for a question that does not include sound. */
 interface OptionWithoutSound extends OptionBase {
-  /** The type of question element for this option. */
-  type: QuestionElement.Letter | QuestionElement.Name;
   /** The index of the sound to use for this option, if applicable. */
   soundIndex?: undefined;
+  /** The type of question element for this option. */
+  type: QuestionElement.Letter | QuestionElement.Name;
 }
 
-/** An answer option for a question. */
-export type Option = OptionWithSound | OptionWithoutSound;
+/** An answer option for a question that includes sound. */
+interface OptionWithSound extends OptionBase {
+  /** The index of the sound to use for this option. */
+  soundIndex: number;
+  /** The type of question element for this option. */
+  type: QuestionElement.Sound;
+}

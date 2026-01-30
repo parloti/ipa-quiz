@@ -1,104 +1,104 @@
-import { Transcription } from '../models/transcription';
+import type { Transcription } from '../models/transcription';
 
 export const ptBR: Transcription[] = [
   {
+    examples: [
+      { transcription: '[ˈbifi]', word: 'bife' },
+      { transcription: '[siˈdadʒi]', word: 'cidade' },
+      { transcription: '[ˈfiʎu]', word: 'filho' },
+      { transcription: '[aˈli]', word: 'ali' },
+      { transcription: '[ˈxiχ]', word: 'rir' },
+    ],
     symbol: 'i',
-    examples: [
-      { word: 'bife', transcription: '[ˈbifi]' },
-      { word: 'cidade', transcription: '[siˈdadʒi]' },
-      { word: 'filho', transcription: '[ˈfiʎu]' },
-      { word: 'ali', transcription: '[aˈli]' },
-      { word: 'rir', transcription: '[ˈxiχ]' },
-    ],
   },
   {
+    examples: [
+      { transcription: '[ˈsuku]', word: 'suco' },
+      { transcription: '[ˈtudu]', word: 'tudo' },
+      { transcription: '[kaˈʒu]', word: 'caju' },
+      { transcription: '[ˈuvɐ]', word: 'uva' },
+      { transcription: '[ˈxuɐ]', word: 'rua' },
+    ],
     symbol: 'u',
-    examples: [
-      { word: 'suco', transcription: '[ˈsuku]' },
-      { word: 'tudo', transcription: '[ˈtudu]' },
-      { word: 'caju', transcription: '[kaˈʒu]' },
-      { word: 'uva', transcription: '[ˈuvɐ]' },
-      { word: 'rua', transcription: '[ˈxuɐ]' },
-    ],
   },
   {
+    examples: [
+      { transcription: '[kɪ]', word: 'que' },
+      { transcription: '[dʒɪ]', word: 'de' },
+      { transcription: '[sɪ]', word: 'se' },
+      { transcription: '[ˈpejʃɪ]', word: 'peixe' },
+      { transcription: '[ˈlejtʃɪ]', word: 'leite' },
+    ],
     symbol: 'ɪ',
-    examples: [
-      { word: 'que', transcription: '[kɪ]' },
-      { word: 'de', transcription: '[dʒɪ]' },
-      { word: 'se', transcription: '[sɪ]' },
-      { word: 'peixe', transcription: '[ˈpejʃɪ]' },
-      { word: 'leite', transcription: '[ˈlejtʃɪ]' },
-    ],
   },
   {
+    examples: [
+      { transcription: '[dʊ]', word: 'do' },
+      { transcription: '[nʊ]', word: 'no' },
+      { transcription: '[meˈninʊ]', word: 'menino' },
+      { transcription: '[ˈmatʊ]', word: 'mato' },
+      { transcription: '[ˈlivɾʊ]', word: 'livro' },
+    ],
     symbol: 'ʊ',
-    examples: [
-      { word: 'do', transcription: '[dʊ]' },
-      { word: 'no', transcription: '[nʊ]' },
-      { word: 'menino', transcription: '[meˈninʊ]' },
-      { word: 'mato', transcription: '[ˈmatʊ]' },
-      { word: 'livro', transcription: '[ˈlivɾʊ]' },
-    ],
   },
   {
+    examples: [
+      { transcription: '[ˈdedu]', word: 'dedo' },
+      { transcription: '[ˈʒelu]', word: 'gelo' },
+      { transcription: '[ˈmezɐ]', word: 'mesa' },
+      { transcription: '[esˈkɾevi]', word: 'escreve' },
+      { transcription: '[voˈse]', word: 'você' },
+    ],
     symbol: 'e',
-    examples: [
-      { word: 'dedo', transcription: '[ˈdedu]' },
-      { word: 'gelo', transcription: '[ˈʒelu]' },
-      { word: 'mesa', transcription: '[ˈmezɐ]' },
-      { word: 'escreve', transcription: '[esˈkɾevi]' },
-      { word: 'você', transcription: '[voˈse]' },
-    ],
   },
   {
+    examples: [
+      { transcription: '[ˈovu]', word: 'ovo' },
+      { transcription: '[ˈfogu]', word: 'fogo' },
+      { transcription: '[aˈvo]', word: 'avô' },
+      { transcription: '[ˈsoku]', word: 'soco' },
+      { transcription: '[ˈlobu]', word: 'lobo' },
+    ],
     symbol: 'o',
-    examples: [
-      { word: 'ovo', transcription: '[ˈovu]' },
-      { word: 'fogo', transcription: '[ˈfogu]' },
-      { word: 'avô', transcription: '[aˈvo]' },
-      { word: 'soco', transcription: '[ˈsoku]' },
-      { word: 'lobo', transcription: '[ˈlobu]' },
-    ],
   },
   {
+    examples: [
+      { transcription: '[kaˈfɛ]', word: 'café' },
+      { transcription: '[ˈpɛlɐ]', word: 'pela' },
+      { transcription: '[ˈtɛχɐ]', word: 'terra' },
+      { transcription: '[ʒaˈnɛlɐ]', word: 'janela' },
+      { transcription: '[ˈmɛlɐ]', word: 'mela' },
+    ],
     symbol: 'ɛ',
-    examples: [
-      { word: 'café', transcription: '[kaˈfɛ]' },
-      { word: 'pela', transcription: '[ˈpɛlɐ]' },
-      { word: 'terra', transcription: '[ˈtɛχɐ]' },
-      { word: 'janela', transcription: '[ʒaˈnɛlɐ]' },
-      { word: 'mela', transcription: '[ˈmɛlɐ]' },
-    ],
   },
   {
+    examples: [
+      { transcription: '[voˈvɔ]', word: 'vovó' },
+      { transcription: '[ˈpɔ]', word: 'pó' },
+      { transcription: '[ˈbɔlɐ]', word: 'bola' },
+      { transcription: '[ˈkɔpɐ]', word: 'copa' },
+      { transcription: '[ˈsɔku]', word: 'soco (verb)' },
+    ],
     symbol: 'ɔ',
-    examples: [
-      { word: 'vovó', transcription: '[voˈvɔ]' },
-      { word: 'pó', transcription: '[ˈpɔ]' },
-      { word: 'bola', transcription: '[ˈbɔlɐ]' },
-      { word: 'copa', transcription: '[ˈkɔpɐ]' },
-      { word: 'soco (verb)', transcription: '[ˈsɔku]' },
-    ],
   },
   {
+    examples: [
+      { transcription: '[ˈkazɐ]', word: 'casa' },
+      { transcription: '[ˈmalɐ]', word: 'mala' },
+      { transcription: '[ˈkɐ̃mɐ]', word: 'cama' },
+      { transcription: '[baˈnɐ̃nɐ]', word: 'banana' },
+      { transcription: '[ˈfalɐ]', word: 'fala' },
+    ],
     symbol: 'ɐ',
-    examples: [
-      { word: 'casa', transcription: '[ˈkazɐ]' },
-      { word: 'mala', transcription: '[ˈmalɐ]' },
-      { word: 'cama', transcription: '[ˈkɐ̃mɐ]' },
-      { word: 'banana', transcription: '[baˈnɐ̃nɐ]' },
-      { word: 'fala', transcription: '[ˈfalɐ]' },
-    ],
   },
   {
-    symbol: 'a',
     examples: [
-      { word: 'mar', transcription: '[ˈmaχ]' },
-      { word: 'saco', transcription: '[ˈsaku]' },
-      { word: 'sofá', transcription: '[soˈfa]' },
-      { word: 'pato', transcription: '[ˈpatu]' },
-      { word: 'lá', transcription: '[ˈla]' },
+      { transcription: '[ˈmaχ]', word: 'mar' },
+      { transcription: '[ˈsaku]', word: 'saco' },
+      { transcription: '[soˈfa]', word: 'sofá' },
+      { transcription: '[ˈpatu]', word: 'pato' },
+      { transcription: '[ˈla]', word: 'lá' },
     ],
+    symbol: 'a',
   },
 ];

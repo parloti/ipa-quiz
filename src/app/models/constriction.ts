@@ -1,9 +1,9 @@
 export enum Constriction {
   Close = 'close',
-  NearClose = 'near-close',
   CloseMid = 'close-mid',
   Mid = 'mid',
-  OpenMid = 'open-mid',
+  NearClose = 'near-close',
   NearOpen = 'near-open',
   Open = 'open',
+  OpenMid = 'open-mid',
 }

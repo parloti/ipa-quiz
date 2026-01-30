@@ -1,5 +1,7 @@
 /* eslint-disable max-lines-per-function */
-import { effect, isDevMode, isSignal, Signal } from '@angular/core';
+import type { Signal } from '@angular/core';
+
+import { effect, isDevMode, isSignal } from '@angular/core';
 
 const LOG_ICON = '⚡️';
 const LOG_TITLE = 'SIGNAL';
@@ -7,9 +9,12 @@ const LOG_COLOR = '#3b82f6';
 
 /**
  * Class Decorator to automatically log changes to all Signal properties in dev mode.
+ * @example
+ * ```typescript
+ * ```
  */
 export function LogSignals() {
-  return function decorator<T extends { new (...args: any[]): object }>(
+  return function decorator<T extends new (...args: any[]) => object>(
     constructor: T,
   ) {
     if (!isDevMode()) {

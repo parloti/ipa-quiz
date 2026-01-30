@@ -67,7 +67,7 @@
       @let relevant =
         showAll ||
         heatmap ||
-        (confusionVectors() && confusionVectors().length) ||
+        confusionVectors().length ||
         (isAnswered &&
           (question?.vowel?.id === node.vowel.id ||
             selectedAnswer === node.vowel.id));

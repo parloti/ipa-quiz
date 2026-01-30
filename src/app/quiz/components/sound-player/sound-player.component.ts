@@ -3,24 +3,27 @@ import { MatIconButton } from '@angular/material/button';
 import { MatRipple } from '@angular/material/core';
 import { NgIconComponent } from '@ng-icons/core';
 import { LogSignals } from 'src/app/utils/log-signals';
-import { PhonemeSound } from '../../../models/phoneme-sound';
 
-@LogSignals()
+import type { PhonemeSound } from '../../../models/phoneme-sound';
+
 @Component({
-  selector: 'app-sound-player',
   imports: [MatIconButton, MatRipple, NgIconComponent],
-  templateUrl: './sound-player.component.html',
+  selector: 'app-sound-player',
   styles: `
     :host {
       display: inline-flex;
       align-items: center;
     }
   `,
+  templateUrl: './sound-player.component.html',
 })
+@LogSignals()
 export class SoundPlayerComponent {
-  public readonly sound = input.required<PhonemeSound>();
   public readonly abbreviateAuthor = input<boolean>(false);
-  public readonly next = output<void>();
+
+  public readonly next = output();
+
+  public readonly sound = input.required<PhonemeSound>();
 
   protected readonly authorName = computed(() => {
     const s = this.sound();

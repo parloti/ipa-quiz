@@ -1,14 +1,17 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+
+import { TestBed } from '@angular/core/testing';
 import { MatRadioChange } from '@angular/material/radio';
 import { By } from '@angular/platform-browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Option, OptionId } from '../../../models/option';
+import type { VowelId } from '../../../models/vowel';
+
 import { QuestionElement } from '../../../models/question-element';
-import { VowelId } from '../../../models/vowel';
 import { QuizOptionsComponent } from './quiz-options.component';
 
-describe('QuizOptionsComponent', () => {
+describe(QuizOptionsComponent, () => {
   let fixture: ComponentFixture<QuizOptionsComponent>;
 
   const baseVowelId = 'vowel-1' as VowelId;
@@ -16,14 +19,14 @@ describe('QuizOptionsComponent', () => {
 
   const baseOption: Option = {
     id: 'option-1' as OptionId,
-    vowelId: baseVowelId,
     type: QuestionElement.Letter,
+    vowelId: baseVowelId,
   } as unknown as Option;
 
   const otherOption: Option = {
     id: 'option-2' as OptionId,
-    vowelId: otherVowelId,
     type: QuestionElement.Name,
+    vowelId: otherVowelId,
   } as unknown as Option;
 
   const makeOptions = (optionsArr: Option[]): Record<string, Option> => {
@@ -51,7 +54,7 @@ describe('QuizOptionsComponent', () => {
     fixture.componentRef.setInput('answered', false);
     fixture.detectChanges();
 
-    expect(fixture.componentInstance).toBeTruthy();
+    expect(fixture.componentInstance).toBe(true);
     expect(fixture.componentInstance.questionElement).toBe(QuestionElement);
     expect(fixture.componentInstance.selectedAnswer$()).toBeUndefined();
     expect(fixture.componentInstance.answered$()).toBe(false);
@@ -75,6 +78,7 @@ describe('QuizOptionsComponent', () => {
         'change',
         new MatRadioChange(undefined as any, baseVowelId),
       );
+
       expect(selectSpy).toHaveBeenCalledTimes(1);
     }
   });

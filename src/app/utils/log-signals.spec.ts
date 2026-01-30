@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { LogSignals } from './log-signals';
 
-describe('LogSignals decorator', () => {
+describe('logSignals decorator', () => {
   it('should log signal changes when enabled', () => {
     const consoleSpy = vi
       .spyOn(console, 'groupCollapsed')
@@ -14,8 +14,8 @@ describe('LogSignals decorator', () => {
       .spyOn(console, 'groupEnd')
       .mockImplementation(() => {});
 
+    @Component({ selector: 'app-test', standalone: true, template: '' })
     @LogSignals()
-    @Component({ selector: 'app-test', template: '', standalone: true })
     class TestComponent {
       readonly count$ = signal(0);
     }
@@ -24,9 +24,9 @@ describe('LogSignals decorator', () => {
     const fixture = TestBed.createComponent(TestComponent);
     fixture.detectChanges();
 
-    expect(consoleSpy).toHaveBeenCalled();
-    expect(logSpy).toHaveBeenCalled();
-    expect(groupEndSpy).toHaveBeenCalled();
+    expect(consoleSpy).toHaveBeenCalledWith();
+    expect(logSpy).toHaveBeenCalledWith();
+    expect(groupEndSpy).toHaveBeenCalledWith();
 
     consoleSpy.mockRestore();
     logSpy.mockRestore();
@@ -35,8 +35,10 @@ describe('LogSignals decorator', () => {
 
   it('should not log when disabled', () => {
     if (isDevMode()) {
-      // In dev mode logging is enabled; this test is intended to assert
-      // the disabled case, so skip when running in dev mode.
+      /*
+       * In dev mode logging is enabled; this test is intended to assert
+       * the disabled case, so skip when running in dev mode.
+       */
       return;
     }
 
@@ -44,12 +46,12 @@ describe('LogSignals decorator', () => {
       .spyOn(console, 'groupCollapsed')
       .mockImplementation(() => {});
 
-    @LogSignals()
     @Component({
       selector: 'app-test-disabled',
-      template: '',
       standalone: true,
+      template: '',
     })
+    @LogSignals()
     class TestDisabledComponent {
       readonly count$ = signal(0);
     }
@@ -68,10 +70,11 @@ describe('LogSignals decorator', () => {
     vi.spyOn(console, 'groupCollapsed').mockImplementation(() => {});
     vi.spyOn(console, 'groupEnd').mockImplementation(() => {});
 
+    @Component({ selector: 'app-test-multi', standalone: true, template: '' })
     @LogSignals()
-    @Component({ selector: 'app-test-multi', template: '', standalone: true })
     class TestMultiComponent {
       readonly count$ = signal(0);
+
       readonly name$ = signal('test');
     }
 
@@ -88,14 +91,17 @@ describe('LogSignals decorator', () => {
       .spyOn(console, 'groupCollapsed')
       .mockImplementation(() => {});
 
-    @LogSignals()
     @Component({
       selector: 'app-test-no-signals',
-      template: '',
       standalone: true,
+      template: '',
     })
+    @LogSignals()
     class TestNoSignalsComponent {
-      readonly count = 0; // Not a signal
+      /**
+       * Not a signal.
+       */
+      readonly count = 0;
     }
 
     TestBed.configureTestingModule({ imports: [TestNoSignalsComponent] });

@@ -1,23 +1,26 @@
 import { LowerCasePipe } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
 import { LogSignals } from 'src/app/utils/log-signals';
-import { Question } from '../../../models/question';
+
+import type { Question } from '../../../models/question';
+import type { VowelModel } from '../../../models/vowel';
+
 import { QuestionElement } from '../../../models/question-element';
-import { Vowel } from '../../../models/vowel';
 import { SoundPlayerComponent } from '../sound-player/sound-player.component';
 
-@LogSignals()
 @Component({
-  selector: 'app-quiz-prompt',
   imports: [LowerCasePipe, SoundPlayerComponent],
+  selector: 'app-quiz-prompt',
   templateUrl: './quiz-prompt.component.html',
 })
+@LogSignals()
 export class QuizPromptComponent {
-  /* v8 ignore next -- @preserve */
-  public readonly question$ = input.required<Question>({ alias: 'question' });
   public readonly index$ = input.required<number>({ alias: 'index' });
 
-  public readonly nextSound$ = output<Vowel>({ alias: 'nextSound' });
+  public readonly nextSound$ = output<VowelModel>({ alias: 'nextSound' });
+
+  /* v8 ignore next -- @preserve */
+  public readonly question$ = input.required<Question>({ alias: 'question' });
 
   protected readonly isLetterQuestion$ = computed(
     () => this.question$().type === QuestionElement.Letter,
@@ -37,7 +40,7 @@ export class QuizPromptComponent {
       .join(', '),
   );
 
-  protected onNextSound(vowel: Vowel): void {
+  protected onNextSound(vowel: VowelModel): void {
     this.nextSound$.emit(vowel);
   }
 }

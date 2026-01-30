@@ -1,10 +1,12 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+
+import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { QuizControlsComponent } from './quiz-controls.component';
 
-describe('QuizControlsComponent', () => {
+describe(QuizControlsComponent, () => {
   let fixture: ComponentFixture<QuizControlsComponent>;
   let component: QuizControlsComponent;
 
@@ -34,6 +36,7 @@ describe('QuizControlsComponent', () => {
 
   it('renders Previous and disables it when index is 0', () => {
     const previousButton = fixture.debugElement.queryAll(By.css('button'))[0];
+
     expect(previousButton.nativeElement.textContent).toContain('Previous');
     expect(previousButton.nativeElement.disabled).toBe(true);
   });
@@ -71,9 +74,11 @@ describe('QuizControlsComponent', () => {
       String(btn.nativeElement.textContent).includes('Verify'),
     );
 
-    expect(verifyButton).toBeTruthy();
+    expect(verifyButton).toBe(true);
     expect(verifyButton!.nativeElement.disabled).toBe(false);
+
     verifyButton!.nativeElement.click();
+
     expect(verifySpy).toHaveBeenCalledTimes(1);
   });
 
@@ -88,7 +93,7 @@ describe('QuizControlsComponent', () => {
       String(btn.nativeElement.textContent).includes('Next'),
     );
 
-    expect(nextButton).toBeTruthy();
+    expect(nextButton).toBe(true);
     expect(nextButton!.nativeElement.disabled).toBe(false);
   });
 
@@ -110,9 +115,11 @@ describe('QuizControlsComponent', () => {
       String(btn.nativeElement.textContent).includes('Next'),
     );
 
-    expect(nextButton).toBeTruthy();
+    expect(nextButton).toBe(true);
     expect(nextButton!.nativeElement.disabled).toBe(false);
+
     nextButton!.nativeElement.click();
+
     expect(nextSpy).toHaveBeenCalledTimes(1);
   });
 
@@ -127,7 +134,7 @@ describe('QuizControlsComponent', () => {
       String(btn.nativeElement.textContent).includes('Verify'),
     );
 
-    expect(verifyButton).toBeTruthy();
+    expect(verifyButton).toBe(true);
     expect(verifyButton!.nativeElement.disabled).toBe(false);
   });
 
@@ -147,7 +154,7 @@ describe('QuizControlsComponent', () => {
       String(btn.nativeElement.textContent).includes('Next'),
     );
 
-    expect(nextButton).toBeTruthy();
+    expect(nextButton).toBe(true);
     expect(nextButton!.nativeElement.disabled).toBe(true);
   });
 
@@ -155,6 +162,8 @@ describe('QuizControlsComponent', () => {
     const newSessionSpy = vi.fn();
     component.newSession$.subscribe(newSessionSpy);
 
+    // Set to last question and finished
+    fixture.componentRef.setInput('index', 4);
     fixture.componentRef.setInput('finished', true);
     fixture.detectChanges();
 
@@ -165,8 +174,10 @@ describe('QuizControlsComponent', () => {
       String(btn.nativeElement.textContent).includes('New Session'),
     );
 
-    expect(newSessionButton).toBeTruthy();
+    expect(newSessionButton).toBe(true);
+
     newSessionButton!.nativeElement.click();
+
     expect(newSessionSpy).toHaveBeenCalledTimes(1);
 
     const verifyButton = buttons.find(btn =>
@@ -176,7 +187,7 @@ describe('QuizControlsComponent', () => {
       String(btn.nativeElement.textContent).includes('Next'),
     );
 
-    expect(verifyButton).toBeFalsy();
-    expect(nextButton).toBeFalsy();
+    expect(verifyButton).toBe(false);
+    expect(nextButton).toBe(false);
   });
 });

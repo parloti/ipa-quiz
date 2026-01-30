@@ -5,6 +5,9 @@ const icon = String.fromCharCode(10021);
 
 /**
  * Enables tracing of activated routes.
+ * @example
+ * ```typescript
+ * ```
  */
 export function routerDebugTracing(): void {
   if (typeof ngDevMode === 'undefined' || Boolean(ngDevMode)) {
@@ -15,7 +18,7 @@ export function routerDebugTracing(): void {
       error: (err: unknown) => {
         console.error(err);
       },
-      next: (e) => {
+      next: e => {
         // eslint-disable-next-line @typescript-eslint/no-base-to-string -- TODO: Testar regra
         const description = e.toString();
         console.groupCollapsed(

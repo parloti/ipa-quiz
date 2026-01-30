@@ -1,59 +1,94 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
 
+import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { Store, StoreModule } from '@ngrx/store';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
 import type { ISODate } from '../models/iso-date';
-import type { Question } from '../models/question';
-import { QuestionElement } from '../models/question-element';
+import type { Option, OptionId } from '../models/option';
+import type { Question, QuestionId } from '../models/question';
 import type { QuizId } from '../models/quiz';
 import type { Session, SessionId } from '../models/session';
+import type { VowelModel } from '../models/vowel';
+
+import { QuestionElement } from '../models/question-element';
 import { QuizService } from '../services/quiz.service';
-import { actions, quizFeature } from '../state';
+import {
+  actions,
+  featureNames,
+  questionsReducer,
+  quizzesReducer,
+  rootActions,
+  rootReducer,
+  sessionsReducer,
+} from '../state';
 import { vowels } from '../vowels';
 import { QuizHomeComponent } from './quiz-home.component';
 
-const vowelsList: Vowel[] = Object.values(vowels);
+const vowelsList: VowelModel[] = Object.values(vowels);
 
-describe('QuizResultComponent', () => {
+describe('quizResultComponent', () => {
   let component: QuizHomeComponent;
   let fixture: ComponentFixture<QuizHomeComponent>;
 
   const createQuestions = (params: {
-    total: number;
     answered: number;
     correct: number;
-  }): Record<number, Question> => {
-    const { total, answered, correct } = params;
-    const questions: Record<number, Question> = {};
+    sessionId: SessionId;
+    total: number;
+  }): Question[] => {
+    const { answered, correct, sessionId, total } = params;
+    const questions: Question[] = [];
 
     for (let i = 0; i < total; i++) {
       const vowel = vowelsList[i % vowelsList.length];
+      const wrongVowel = vowelsList[(i + 1) % vowelsList.length];
 
       const isAnswered = i < answered;
       const isCorrect = i < correct;
 
-      if (isAnswered) {
-        questions[i] = {
-          vowel,
+      // Create options keyed by vowelId
+      const options: Record<string, Option> = {
+        [vowel.id]: {
+          id: `option-${sessionId}-${i}-correct` as OptionId,
+          letter: vowel.letter,
+          name: vowel.name,
           type: QuestionElement.Name,
-          index: i,
-          options: {} as any,
+          vowelId: vowel.id,
+        },
+        [wrongVowel.id]: {
+          id: `option-${sessionId}-${i}-wrong` as OptionId,
+          letter: wrongVowel.letter,
+          name: wrongVowel.name,
+          type: QuestionElement.Name,
+          vowelId: wrongVowel.id,
+        },
+      };
+
+      if (isAnswered) {
+        questions.push({
           answered: true,
           answeredDate: '2026-01-03' as ISODate,
-          selectedAnswer: isCorrect
-            ? vowel.id
-            : vowelsList[(i + 1) % vowelsList.length].id,
-        } as unknown as Question;
-      } else {
-        questions[i] = {
-          vowel,
-          type: QuestionElement.Name,
+          id: `question-${sessionId}-${i}` as QuestionId,
           index: i,
-          options: {} as any,
+          options,
+          selectedAnswer: isCorrect ? vowel.id : wrongVowel.id,
+          sessionId,
+          type: QuestionElement.Name,
+          vowel,
+        } as unknown as Question);
+      } else {
+        questions.push({
           answered: false,
+          id: `question-${sessionId}-${i}` as QuestionId,
+          index: i,
+          options,
           selectedAnswer: undefined,
-        } as unknown as Question;
+          sessionId,
+          type: QuestionElement.Name,
+          vowel,
+        } as unknown as Question);
       }
     }
 
@@ -61,24 +96,25 @@ describe('QuizResultComponent', () => {
   };
 
   const createSession = (params: {
-    quizId: QuizId;
-    id: SessionId;
     answered: number;
+    id: SessionId;
+    quizId: QuizId;
     total: number;
-  }): Session => {
-    return {
-      id: params.id,
-      quizId: params.quizId,
-      creationDate: '2026-01-03' as ISODate,
-      currentQuestionIndex: 0,
-    };
-  };
+  }): Session => ({
+    creationDate: '2026-01-03' as ISODate,
+    currentQuestionIndex: 0,
+    id: params.id,
+    quizId: params.quizId,
+  });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         QuizHomeComponent,
-        StoreModule.forRoot({ quiz: quizFeature.reducer }),
+        StoreModule.forRoot({ root: rootReducer }),
+        StoreModule.forFeature(featureNames.quizzes, quizzesReducer),
+        StoreModule.forFeature(featureNames.sessions, sessionsReducer),
+        StoreModule.forFeature(featureNames.questions, questionsReducer),
       ],
     }).compileComponents();
 
@@ -88,7 +124,7 @@ describe('QuizResultComponent', () => {
   });
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(component).toBe(true);
   });
 
   describe('practice', () => {
@@ -127,19 +163,20 @@ describe('QuizResultComponent', () => {
       store.dispatch(
         actions.addQuiz({
           quiz: {
+            description: 'Test',
             id: quizId,
             name: 'Test Quiz',
-            description: 'Test',
             vowels: [],
           },
         }),
       );
-      store.dispatch(actions.openQuiz({ quizId }));
+      store.dispatch(rootActions.setCurrentQuizId({ quizId }));
 
       fixture.detectChanges();
       await fixture.whenStable();
 
       const compiled = fixture.nativeElement as HTMLElement;
+
       expect(compiled.textContent).toContain('Total');
     });
 
@@ -150,19 +187,20 @@ describe('QuizResultComponent', () => {
       store.dispatch(
         actions.addQuiz({
           quiz: {
+            description: 'Test',
             id: quizId,
             name: 'Test Quiz',
-            description: 'Test',
             vowels: [],
           },
         }),
       );
-      store.dispatch(actions.openQuiz({ quizId }));
+      store.dispatch(rootActions.setCurrentQuizId({ quizId }));
 
       fixture.detectChanges();
       await fixture.whenStable();
 
       const compiled = fixture.nativeElement as HTMLElement;
+
       expect(compiled.textContent).toContain('Sessions');
     });
 
@@ -173,21 +211,22 @@ describe('QuizResultComponent', () => {
       store.dispatch(
         actions.addQuiz({
           quiz: {
+            description: 'Test',
             id: quizId,
             name: 'Test Quiz',
-            description: 'Test',
             vowels: [],
           },
         }),
       );
-      store.dispatch(actions.openQuiz({ quizId }));
+      store.dispatch(rootActions.setCurrentQuizId({ quizId }));
 
       fixture.detectChanges();
       await fixture.whenStable();
 
       // The component should render even if no moving averages are available
       const compiled = fixture.nativeElement as HTMLElement;
-      expect(compiled).toBeTruthy();
+
+      expect(compiled).toBe(true);
     });
 
     it('should call practice when practice button is clicked', async () => {
@@ -213,35 +252,59 @@ describe('QuizResultComponent', () => {
       store.dispatch(
         actions.addQuiz({
           quiz: {
+            description: 'Test',
             id: quizId,
             name: 'Test Quiz',
-            description: 'Test',
             vowels: [],
           },
         }),
       );
-      store.dispatch(actions.openQuiz({ quizId }));
+      store.dispatch(rootActions.setCurrentQuizId({ quizId }));
 
       // Add 10 completed sessions first...
       for (let i = 0; i < 10; i++) {
+        const sessionId = `session-${i}` as SessionId;
         store.dispatch(
           actions.addSession({
             session: createSession({
-              quizId,
-              id: `session-${i}` as SessionId,
               answered: 10,
+              id: sessionId,
+              quizId,
+              total: 10,
+            }),
+          }),
+        );
+        // Add questions for each session (10 answered, all correct)
+        store.dispatch(
+          actions.addMany({
+            questions: createQuestions({
+              answered: 10,
+              correct: 10,
+              sessionId,
               total: 10,
             }),
           }),
         );
       }
       // ...then an incomplete session last, so it becomes first after reverse() in component.
+      const incompleteSessionId = 'session-incomplete' as SessionId;
       store.dispatch(
         actions.addSession({
           session: createSession({
-            quizId,
-            id: 'session-incomplete' as SessionId,
             answered: 5,
+            id: incompleteSessionId,
+            quizId,
+            total: 10,
+          }),
+        }),
+      );
+      // Add questions for incomplete session (only 5 answered)
+      store.dispatch(
+        actions.addMany({
+          questions: createQuestions({
+            answered: 5,
+            correct: 5,
+            sessionId: incompleteSessionId,
             total: 10,
           }),
         }),
@@ -251,6 +314,7 @@ describe('QuizResultComponent', () => {
       await fixture.whenStable();
 
       const compiled = fixture.nativeElement as HTMLElement;
+
       expect(compiled.textContent).toContain('Incomplete');
       expect(compiled.textContent).toContain('SMA10');
       expect(compiled.textContent).toContain('SMA-10');
@@ -263,23 +327,35 @@ describe('QuizResultComponent', () => {
       store.dispatch(
         actions.addQuiz({
           quiz: {
+            description: 'Test',
             id: quizId,
             name: 'Test Quiz 2',
-            description: 'Test',
             vowels: [],
           },
         }),
       );
-      store.dispatch(actions.openQuiz({ quizId }));
+      store.dispatch(rootActions.setCurrentQuizId({ quizId }));
 
       // 10 completed sessions, no incomplete => firstIncompleted=false
       for (let i = 0; i < 10; i++) {
+        const sessionId = `session-2-${i}` as SessionId;
         store.dispatch(
           actions.addSession({
             session: createSession({
-              quizId,
-              id: `session-2-${i}` as SessionId,
               answered: 10,
+              id: sessionId,
+              quizId,
+              total: 10,
+            }),
+          }),
+        );
+        // Add questions for each session (10 answered, all correct)
+        store.dispatch(
+          actions.addMany({
+            questions: createQuestions({
+              answered: 10,
+              correct: 10,
+              sessionId,
               total: 10,
             }),
           }),
@@ -290,6 +366,7 @@ describe('QuizResultComponent', () => {
       await fixture.whenStable();
 
       const compiled = fixture.nativeElement as HTMLElement;
+
       expect(compiled.textContent).not.toContain('Incomplete');
       expect(compiled.textContent).toContain('SMA10');
       expect(compiled.textContent).toContain('SMA-10');
@@ -302,19 +379,20 @@ describe('QuizResultComponent', () => {
       store.dispatch(
         actions.addQuiz({
           quiz: {
+            description: 'Test',
             id: quizId,
             name: 'Empty Quiz',
-            description: 'Test',
             vowels: [],
           },
         }),
       );
-      store.dispatch(actions.openQuiz({ quizId }));
+      store.dispatch(rootActions.setCurrentQuizId({ quizId }));
 
       fixture.detectChanges();
       await fixture.whenStable();
 
       const compiled = fixture.nativeElement as HTMLElement;
+
       expect(compiled.textContent).toContain('Sessions');
     });
   });
@@ -322,16 +400,19 @@ describe('QuizResultComponent', () => {
   describe('getters', () => {
     it('should return statsBySession$', () => {
       const signal = component.statsBySession$;
+
       expect(signal).toBeDefined();
     });
 
     it('should return movingAverages$', () => {
       const signal = component.movingAverages$;
+
       expect(signal).toBeDefined();
     });
 
     it('should return totalStats$', () => {
       const signal = component.totalStats$;
+
       expect(signal).toBeDefined();
     });
   });

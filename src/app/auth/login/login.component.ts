@@ -9,13 +9,11 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTabsModule } from '@angular/material/tabs';
 import { Router } from '@angular/router';
-import { FirebaseAuthService } from '../../services/firebase-auth.service';
 import { LogSignals } from 'src/app/utils/log-signals';
 
-@LogSignals()
+import { FirebaseAuthService } from '../../services/firebase-auth.service';
+
 @Component({
-  selector: 'app-login',
-  standalone: true,
   imports: [
     CommonModule,
     ReactiveFormsModule,
@@ -27,16 +25,14 @@ import { LogSignals } from 'src/app/utils/log-signals';
     MatIconModule,
     MatSnackBarModule,
   ],
-  templateUrl: './login.component.html',
+  selector: 'app-login',
+  standalone: true,
   styleUrl: './login.component.scss',
+  templateUrl: './login.component.html',
 })
+@LogSignals()
 export class LoginComponent {
-  private auth = inject(FirebaseAuthService);
-  private fb = inject(FormBuilder);
-  private snackBar = inject(MatSnackBar);
-  private router = inject(Router);
-
-  user$ = this.auth.user$;
+  private readonly fb = inject(FormBuilder);
 
   loginForm = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
@@ -48,6 +44,23 @@ export class LoginComponent {
     password: ['', [Validators.required, Validators.minLength(6)]],
   });
 
+  private readonly auth = inject(FirebaseAuthService);
+
+  user$ = this.auth.user$;
+
+  private readonly router = inject(Router);
+
+  private readonly snackBar = inject(MatSnackBar);
+
+  async continueAnonymous() {
+    try {
+      await this.auth.signInAnonymously();
+      this.router.navigate(['/']);
+    } catch (e: any) {
+      this.snackBar.open(e.message, 'Close', { duration: 3000 });
+    }
+  }
+
   async googleLogin() {
     try {
       await this.auth.signInWithGoogle();
@@ -57,13 +70,8 @@ export class LoginComponent {
     }
   }
 
-  async continueAnonymous() {
-    try {
-      await this.auth.signInAnonymously();
-      this.router.navigate(['/']);
-    } catch (e: any) {
-      this.snackBar.open(e.message, 'Close', { duration: 3000 });
-    }
+  async logout() {
+    await this.auth.signOut();
   }
 
   async onLogin() {
@@ -90,9 +98,5 @@ export class LoginComponent {
     } catch (e: any) {
       this.snackBar.open(e.message, 'Close', { duration: 3000 });
     }
-  }
-
-  async logout() {
-    await this.auth.signOut();
   }
 }

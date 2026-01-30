@@ -1,14 +1,13 @@
 import { inject, Injectable } from '@angular/core';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { State } from '../models/state';
+
+import type { State } from '../models/state';
+import type { INormalizedState } from './state-normalization';
+
 import { logCloudDiff } from './cloud-logger';
 import { FirebaseService } from './firebase.service';
 import { PhonemeSoundsService } from './phoneme-sounds.service';
-import {
-  denormalizeState,
-  INormalizedState,
-  normalizeState,
-} from './state-normalization';
+import { denormalizeState, normalizeState } from './state-normalization';
 
 /**
  * Minimal cloud sync service.
@@ -17,29 +16,27 @@ import {
  * - Normalizes state before syncing (strips static IVowel/IQuiz data)
  * - Keeps a copy of the last-sent normalized state and computes a deep diff
  * - Sends only the changed keys as a partial object to the server
- * - Static data (quiz metadata, vowel definitions) stays local and is never synced
+ * - Static data (quiz metadata, vowel definitions) stays local and is never synced.
  */
 @Injectable({ providedIn: 'root' })
 export class CloudSyncService {
-  private lastSentState: INormalizedState | undefined;
-  private uid: string | undefined;
-  private idToken: string | undefined;
-  private firebaseService = inject(FirebaseService);
-  private phonemeService = inject(PhonemeSoundsService);
+  private readonly firebaseService = inject(FirebaseService);
 
-  /**
-   * Set the current user context for cloud sync.
-   * @param uid Firebase user id (uid)
-   * @param idToken Optional Firebase ID token for authenticated requests
-   */
-  public setUser(uid: string, idToken?: string) {
-    this.uid = uid;
-    this.idToken = idToken;
-  }
+  private idToken: string | undefined;
+
+  private lastSentState: INormalizedState | undefined;
+
+  private readonly phonemeService = inject(PhonemeSoundsService);
+
+  private uid: string | undefined;
 
   /**
    * Fetch the user's remote normalized state from Firestore and return a
    * denormalized `IState` suitable for restoring into the store.
+   * @param uid
+   * @example
+   * ```typescript
+   * ```
    */
   public async fetchRemoteState(
     uid?: string,
@@ -54,95 +51,71 @@ export class CloudSyncService {
     }
 
     try {
-      const userDocRef = doc(db, 'users', useUid);
-      const snap = await getDoc(userDocRef);
-      console.info('[CloudSync] fetched user doc', {
-        uid: useUid,
-        exists: snap.exists(),
-      });
-      if (!snap.exists()) {
-        return undefined;
-      }
-      const data = snap.data() as INormalizedState;
-      console.info('[CloudSync] user doc data keys', Object.keys(data ?? {}));
-      if (!data) {
-        return undefined;
-      }
-      // Set lastSentState so we don't immediately resend the same data back
-      try {
-        this.lastSentState = this.clone(data) as INormalizedState;
-      } catch {
-        // ignore clone errors
-      }
-
-      try {
-        return denormalizeState(data);
-      } catch (e) {
-        console.warn('Failed to denormalize remote state', e);
-        return undefined;
-      }
-    } catch (e) {
-      console.warn('Failed to fetch remote state', e);
+      return await this.fetchAndDenormalizeUserDoc(db, useUid);
+    } catch (error) {
+      console.warn('Failed to fetch remote state', error);
       return undefined;
     }
   }
 
+  /**
+   * Set the current user context for cloud sync.
+   * @param uid Firebase user id (uid).
+   * @param idToken Optional Firebase ID token for authenticated requests.
+   * @example
+   * ```typescript
+   * ```
+   */
+  public setUser(uid: string, idToken?: string) {
+    this.uid = uid;
+    this.idToken = idToken;
+  }
+
   async sync(state: State): Promise<void> {
+    if (!this.uid) {
+      return;
+    }
+
+    console.info('[CloudSync] preparing sync for', this.uid);
+
+    const normalizedState = normalizeState(state);
+    const changes = this.computeDiff(this.lastSentState, normalizedState);
+
+    if (!this.hasChanges(changes)) {
+      return;
+    }
+
+    this.logChanges(changes, normalizedState);
+    await this.writeChangesToFirestore(changes);
+    this.lastSentState = this.clone(normalizedState);
+  }
+
+  private arraysAreEqual(arr1: unknown[], arr2: unknown[]): boolean {
+    return (
+      arr1.length === arr2.length &&
+      JSON.stringify(arr1) === JSON.stringify(arr2)
+    );
+  }
+
+  private cacheLastSentState(data: INormalizedState): void {
     try {
-      if (!this.uid) {
-        return;
-      }
+      this.lastSentState = this.clone(data);
+    } catch {
+      // ignore clone errors
+    }
+  }
 
-      console.info('[CloudSync] preparing sync for', this.uid);
-
-      // Normalize state - strip static data, keep only user-specific fields
-      const normalizedState = normalizeState(state);
-
-      const changes = this.computeDiff(this.lastSentState, normalizedState);
-      if (
-        !changes ||
-        Object.keys(changes as Record<string, unknown>).length === 0
-      ) {
-        return;
-      }
-
-      // Log changes in a readable, colorful group for debugging
-      try {
-        logCloudDiff(
-          this.constructor.name,
-          changes as Record<string, unknown>,
-          this.lastSentState as any,
-          normalizedState as any,
-        );
-      } catch {
-        // ignore logger errors
-      }
-
-      const db = this.firebaseService.getFirestore();
-      if (db) {
-        const userDoc = doc(db, 'users', this.uid);
-        console.info(
-          '[CloudSync] writing changes for',
-          this.uid,
-          Object.keys(changes),
-        );
-        await setDoc(userDoc, changes, { merge: true });
-        console.info('[CloudSync] write complete for', this.uid);
-      }
-
-      // Update lastSentState on successful send
-      this.lastSentState = this.clone(normalizedState);
-    } catch (error) {
-      // Network failures or other errors are ignored here; you may want to
-      // queue and retry later in a production implementation.
-      console.warn('Cloud sync failed:', error);
+  private clone<T>(value: T): T {
+    try {
+      return JSON.parse(JSON.stringify(value));
+    } catch {
+      return value;
     }
   }
 
   private computeDiff(prev: any, next: any): any {
     if (prev === undefined) {
-      // First time: send a shallow copy of the whole state (or keep empty to avoid sending everything)
-      // We'll send a shallow copy so the server can bootstrap the user's cloud state.
+      // First time: send a shallow copy of the whole state
       return this.clone(next) ?? {};
     }
 
@@ -151,41 +124,127 @@ export class CloudSyncService {
     }
 
     if (!this.isObject(prev) || !this.isObject(next)) {
-      // Primitive replaced — send the new value
       return this.clone(next);
     }
 
-    const out: any = {};
-    const keys = new Set([...Object.keys(prev), ...Object.keys(next)]);
+    return this.computeObjectDiff(prev, next);
+  }
+
+  private computeKeyDiff(prevVal: unknown, nextVal: unknown): unknown {
+    if (this.isObject(prevVal) && this.isObject(nextVal)) {
+      const child = this.computeDiff(prevVal, nextVal);
+      return child && Object.keys(child).length > 0 ? child : undefined;
+    }
+    if (Array.isArray(prevVal) && Array.isArray(nextVal)) {
+      return this.arraysAreEqual(prevVal, nextVal)
+        ? undefined
+        : this.clone(nextVal);
+    }
+    return prevVal !== nextVal ? this.clone(nextVal) : undefined;
+  }
+
+  private computeObjectDiff(
+    prev: Record<string, unknown>,
+    next: Record<string, unknown>,
+  ): Record<string, unknown> {
+    const out: Record<string, unknown> = {};
+    const keys = new Set([...Object.keys(next), ...Object.keys(prev)]);
+
     for (const key of keys) {
-      const p = prev?.[key];
-      const n = next?.[key];
-      if (this.isObject(p) && this.isObject(n)) {
-        const child = this.computeDiff(p, n);
-        if (child && Object.keys(child).length > 0) {
-          out[key] = child;
-        }
-      } else if (Array.isArray(p) && Array.isArray(n)) {
-        if (p.length !== n.length || JSON.stringify(p) !== JSON.stringify(n)) {
-          out[key] = this.clone(n);
-        }
-      } else if (p !== n) {
-        out[key] = this.clone(n);
+      const diffValue = this.computeKeyDiff(prev[key], next[key]);
+      if (diffValue !== undefined) {
+        out[key] = diffValue;
       }
     }
-
     return out;
+  }
+
+  private denormalizeSafe(data: INormalizedState): State | undefined {
+    try {
+      return denormalizeState(data);
+    } catch (error) {
+      console.warn('Failed to denormalize remote state', error);
+      return undefined;
+    }
+  }
+
+  private async fetchAndDenormalizeUserDoc(
+    db: object & ReturnType<FirebaseService['getFirestore']>,
+    uid: string,
+  ): Promise<State | undefined> {
+    const userDocRef = doc(db, 'users', uid);
+    const snap = await getDoc(userDocRef);
+    this.logFetchResult(uid, snap.exists());
+
+    if (!snap.exists()) {
+      return undefined;
+    }
+    return this.processUserDocData(snap.data() as INormalizedState);
+  }
+
+  private hasChanges(changes: unknown): boolean {
+    return (
+      changes !== null &&
+      changes !== undefined &&
+      Object.keys(changes as Record<string, unknown>).length > 0
+    );
   }
 
   private isObject(value: unknown): value is Record<string, unknown> {
     return value !== null && typeof value === 'object' && !Array.isArray(value);
   }
 
-  private clone<T>(v: T): T {
+  private logChanges(
+    changes: Record<string, unknown>,
+    normalizedState: INormalizedState,
+  ): void {
     try {
-      return JSON.parse(JSON.stringify(v));
+      logCloudDiff(
+        this.constructor.name,
+        changes,
+        this.lastSentState,
+        normalizedState,
+      );
     } catch {
-      return v;
+      // ignore logger errors
+    }
+  }
+
+  private logFetchResult(uid: string, exists: boolean): void {
+    console.info('[CloudSync] fetched user doc', { exists, uid });
+  }
+
+  private async persistChanges(
+    db: object & ReturnType<FirebaseService['getFirestore']>,
+    uid: string,
+    changes: Record<string, unknown>,
+  ): Promise<void> {
+    const userDoc = doc(db, 'users', uid);
+    console.info('[CloudSync] writing changes for', uid, Object.keys(changes));
+    await setDoc(userDoc, changes, { merge: true });
+    console.info('[CloudSync] write complete for', uid);
+  }
+
+  private processUserDocData(data: INormalizedState): State | undefined {
+    console.info('[CloudSync] user doc data keys', Object.keys(data ?? {}));
+    if (!data) {
+      return undefined;
+    }
+    this.cacheLastSentState(data);
+    return this.denormalizeSafe(data);
+  }
+
+  private async writeChangesToFirestore(
+    changes: Record<string, unknown>,
+  ): Promise<void> {
+    const db = this.uid ? this.firebaseService.getFirestore() : undefined;
+    if (!db || !this.uid) {
+      return;
+    }
+    try {
+      await this.persistChanges(db, this.uid, changes);
+    } catch (error) {
+      console.warn('Cloud sync failed:', error);
     }
   }
 }

@@ -1,20 +1,25 @@
-import { Brand } from 'ts-brand';
-import { SessionId } from './session';
-import { UUID } from './uuid';
-import { VowelId } from './vowel';
+import type { Brand } from 'ts-brand';
 
-/** The unique identifier of a quiz. */
-export type QuizId = Brand<`quiz-${1 | 2 | UUID}`, 'quiz-id'>;
+import type { ISODate } from './iso-date';
+import type { SessionId } from './session';
+import type { UUID } from './uuid';
+import type { VowelId } from './vowel';
 
 export interface Quiz {
-  /** The friendly name of the quiz to display. */
-  name: string;
+  /** The date and time when this quiz was created. */
+  creationDate: ISODate;
+  /** The unique identifier of the current session, if any. */
+  currentSessionId?: SessionId;
   /** A brief description of the quiz. */
   description: string;
   /** The unique identifier of the quiz. */
   id: QuizId;
-  /** The unique identifier of the current session, if any. */
-  currentSessionId?: SessionId;
+  /** The friendly name of the quiz to display. */
+  name: string;
+
   /** The list of vowel IDs included in this quiz. */
   vowels: VowelId[];
 }
+
+/** The unique identifier of a quiz. */
+export type QuizId = Brand<`quiz-${1 | 2 | UUID}`, 'quiz-id'>;

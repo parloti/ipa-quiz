@@ -1,5 +1,5 @@
 export interface IMovingAverage {
   length: number;
-  type: `${'S' | 'E'}MA`;
+  type: `${'E' | 'S'}MA`;
   value: number;
 }

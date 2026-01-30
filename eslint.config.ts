@@ -1,3 +1,11 @@
-import { tsConfig } from './eslint-config';
+import { config } from '@codeperfect/eslint-config';
+import { defineConfig } from 'eslint/config';
 
-export default tsConfig;
+const codeperfectConfig = await config({
+  disabledPlugins: ['jasmine', 'jest'],
+  rules: {
+    'new-cap': ['error', { capIsNewExceptionPattern: '^@' }],
+  },
+});
+
+export default defineConfig(codeperfectConfig);
