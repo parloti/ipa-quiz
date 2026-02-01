@@ -21,7 +21,6 @@ import { routes } from './app.routes';
 import { CustomReuseStrategy } from './reuse-strategy';
 import { routerDebugTracing } from './router-debug-tracing';
 import { serviceWorkerUpdateInitializer } from './service-worker-update';
-import { provideAppStore } from './state';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -37,6 +36,6 @@ export const appConfig: ApplicationConfig = {
       registrationStrategy: 'registerWhenStable:30000',
     }),
     { provide: RouteReuseStrategy, useClass: CustomReuseStrategy },
-    provideAppStore(),
+    // Signal stores are providedIn: 'root', no explicit providers needed
   ],
 };

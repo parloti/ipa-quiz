@@ -1,4 +1,4 @@
-import type { Transcription } from '../models/transcription';
+import type { Transcription } from '../models';
 
 export const enUS: Transcription[] = [
   {

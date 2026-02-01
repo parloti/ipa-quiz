@@ -1,45 +1,27 @@
 // Common exports
 export * from './common';
 
-// Effects exports
+// Effects exports (for compatibility during migration)
 export {
-  AppEffects,
   createQuestionsWithSounds,
   enrichQuestionsWithSounds,
 } from './effects';
-// Provider exports
-export { provideFeatureStates } from './feature-states';
 
-// Feature exports
+// Legacy exports for test compatibility (deprecated)
 export {
-  // Questions
   questionsActions,
-  QuestionsFacade,
   questionsReducer,
   questionsSelectors,
-  // Quizzes
   quizzesActions,
-  QuizzesFacade,
   quizzesReducer,
   quizzesSelectors,
-  // Sessions
   sessionsActions,
-  SessionsFacade,
   sessionsReducer,
   sessionsSelectors,
 } from './features';
 
 export type { QuestionsState, QuizzesState, SessionsState } from './features';
-export { provideAppStore } from './provide-app-store';
-
-// Root store exports
-export {
-  provideMetaReducer,
-  rootActions,
-  RootFacade,
-  rootReducer,
-  rootSelectors,
-} from './root-store';
+export { rootActions, rootReducer, rootSelectors } from './root-store';
 
 // Router exports
 export {
@@ -48,6 +30,12 @@ export {
   RouterSerializer,
 } from './router';
 export type { AppRouterState } from './router';
-
-// Testing compatibility exports (deprecated)
-export { actions, quizFeature } from './testing';
+// Signal stores (new architecture)
+export {
+  AppStore,
+  QuestionsStore,
+  QuizzesStore,
+  SessionMethods,
+  SessionsStore,
+} from './stores';
+export { actions } from './testing';

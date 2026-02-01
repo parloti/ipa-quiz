@@ -1,8 +1,10 @@
+import type { Signal } from '@angular/core';
 import type { Observable } from 'rxjs';
 
-import { inject, Injectable } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { filter, map, take, withLatestFrom } from 'rxjs';
+import { computed, inject, Injectable } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
+import { map } from 'rxjs';
 
 import type { IMovingAverage } from '../models/imoving-average';
 import type { ISODate } from '../models/iso-date';
@@ -13,21 +15,118 @@ import type { QuestionElement } from '../models/question-element';
 import type { Quiz, QuizId } from '../models/quiz';
 import type { Session } from '../models/session';
 import type { State } from '../models/state';
-import type { VowelEntity, VowelId } from '../models/vowel';
+import type { VowelEntity, VowelId, VowelModel } from '../models/vowel';
 
 import {
-  questionsActions,
-  quizzesActions,
-  quizzesSelectors,
-  rootActions,
-  rootSelectors,
-  sessionsActions,
+  AppStore,
+  QuestionsStore,
+  QuizzesStore,
+  SessionMethods,
+  SessionsStore,
 } from '../state';
 
+/**
+ * Service for quiz-related operations.
+ * Bridges components with signal stores.
+ */
 @Injectable({
   providedIn: 'root',
 })
 export class QuizService {
+  private readonly appStore = inject(AppStore);
+
+  /**
+   * All answered questions for analytics.
+   */
+  readonly allAnsweredQuestions = this.appStore.allAnsweredQuestions;
+
+  /**
+   * Whether the current question has been answered.
+   */
+  readonly answered: Signal<boolean | undefined> =
+    this.appStore.currentQuestionAnswered;
+
+  /**
+   * The current question index.
+   */
+  readonly currentQuestionIndex: Signal<number | undefined> =
+    this.appStore.currentQuestionIndex;
+
+  /**
+   * The current session.
+   */
+  readonly currentSession: Signal<Session | undefined> =
+    this.appStore.currentSession;
+
+  /**
+   * Whether the current session is finished.
+   */
+  readonly finished: Signal<boolean | undefined> = this.appStore.finished;
+
+  // ==================== Signals (preferred) ====================
+
+  /**
+   * Moving averages for completed sessions.
+   */
+  readonly movingAverages: Signal<IMovingAverage[]> =
+    this.appStore.movingAverages;
+
+  private readonly quizzesStore = inject(QuizzesStore);
+
+  /**
+   * The currently opened quiz.
+   */
+  readonly openedQuiz: Signal<Quiz | undefined> = this.quizzesStore.currentQuiz;
+
+  /**
+   * The current question.
+   */
+  readonly question: Signal<Question | undefined> =
+    this.appStore.currentQuestion;
+
+  /**
+   * Questions for the current session as array.
+   */
+  readonly questions: Signal<Question[] | undefined> = computed(() => {
+    const questionsRecord = this.appStore.currentSessionQuestions();
+    return questionsRecord ? Object.values(questionsRecord) : undefined;
+  });
+
+  /**
+   * Number of questions in the current session.
+   */
+  readonly questionsLength: Signal<number | undefined> =
+    this.appStore.questionsLength;
+
+  /**
+   * All quizzes sorted by creation date.
+   */
+  readonly quizzes: Signal<Quiz[]> = this.quizzesStore.sortedQuizzes;
+
+  /**
+   * The selected answer for the current question.
+   */
+  readonly selectedAnswer: Signal<undefined | VowelId> =
+    this.appStore.currentQuestionSelectedAnswer;
+
+  /**
+   * The full application state (for cloud sync).
+   */
+  readonly state: Signal<State> = this.appStore.appState;
+
+  /**
+   * Statistics by session.
+   */
+  readonly statsBySession: Signal<IStatistics[]> = this.appStore.statsBySession;
+
+  /**
+   * Total stats across all sessions.
+   */
+  readonly totalStats: Signal<IStatistics> = this.appStore.totalStats;
+
+  /**
+   * @deprecated Use `allAnsweredQuestions` signal instead.
+   */
   public get allAnsweredQuestions$(): Observable<
     {
       answeredDate: ISODate;
@@ -36,276 +135,266 @@ export class QuizService {
       type: QuestionElement;
     }[]
   > {
-    return this._allAnsweredQuestions$;
+    return toObservable(this.allAnsweredQuestions);
   }
 
+  /**
+   * @deprecated Use `answered` signal instead.
+   */
   public get answered$(): Observable<boolean | undefined> {
-    return this._answered$;
+    return toObservable(this.answered);
   }
 
+  /**
+   * @deprecated Use `currentQuestionIndex` signal instead.
+   */
   public get currentQuestionIndex$(): Observable<number | undefined> {
-    return this._currentQuestionIndex$;
+    return toObservable(this.currentQuestionIndex);
   }
 
+  /**
+   * @deprecated Use `currentSession` signal instead.
+   */
   public get currentSession$(): Observable<Session | undefined> {
-    return this._currentSession$;
+    return toObservable(this.currentSession);
   }
 
+  // ==================== Observable compatibility (for legacy) ====================
+
+  /**
+   * @deprecated Use `finished` signal instead.
+   */
   public get finished$(): Observable<boolean | undefined> {
-    return this._finished$;
+    return toObservable(this.finished);
   }
 
-  public get movingAverages$(): Observable<IMovingAverage[] | undefined> {
-    return this._movingAverages$;
+  /**
+   * @deprecated Use `movingAverages` signal instead.
+   */
+  public get movingAverages$(): Observable<IMovingAverage[]> {
+    return toObservable(this.movingAverages);
   }
 
+  /**
+   * @deprecated Use `openedQuiz` signal instead.
+   */
   public get openedQuiz$(): Observable<Quiz | undefined> {
-    return this._openedQuiz$;
+    return toObservable(this.openedQuiz);
   }
 
+  /**
+   * @deprecated Use `question` signal instead.
+   */
   public get question$(): Observable<Question | undefined> {
-    return this._question$;
+    return toObservable(this.question);
   }
 
+  /**
+   * @deprecated Use `questions` signal instead.
+   */
   public get questions$(): Observable<Question[] | undefined> {
-    return this._questions$;
+    return toObservable(this.questions);
   }
 
+  /**
+   * @deprecated Use `questionsLength` signal instead.
+   */
   public get questionsLength$(): Observable<number | undefined> {
-    return this._questionsLength$;
+    return toObservable(this.questionsLength);
   }
 
+  /**
+   * @deprecated Use `quizzes` signal instead.
+   */
   public get quizzes$(): Observable<Quiz[]> {
-    return this._quizzes$;
+    return toObservable(this.quizzes);
   }
 
+  /**
+   * @deprecated Use `selectedAnswer` signal instead.
+   */
   public get selectedAnswer$(): Observable<undefined | VowelId> {
-    return this._selectedAnswer$;
+    return toObservable(this.selectedAnswer);
   }
 
-  public get state$(): Observable<State | undefined> {
-    return this._state$;
+  /**
+   * @deprecated Use `state` signal instead.
+   */
+  public get state$(): Observable<State> {
+    return toObservable(this.state);
   }
 
-  public get statsBySession$(): Observable<IStatistics[] | undefined> {
-    return this._statsBySession$;
+  /**
+   * @deprecated Use `statsBySession` signal instead.
+   */
+  public get statsBySession$(): Observable<IStatistics[]> {
+    return toObservable(this.statsBySession);
   }
 
-  public get totalStats$(): Observable<IStatistics | undefined> {
-    return this._totalStats$;
+  /**
+   * @deprecated Use `totalStats` signal instead.
+   */
+  public get totalStats$(): Observable<IStatistics> {
+    return toObservable(this.totalStats);
   }
 
-  private readonly _allAnsweredQuestions$: Observable<
-    {
-      answeredDate: ISODate;
-      chosen: Option;
-      correct: VowelEntity;
-      type: QuestionElement;
-    }[]
-  >;
+  private readonly questionsStore = inject(QuestionsStore);
 
-  private readonly _answered$: Observable<boolean | undefined>;
+  private readonly router = inject(Router);
 
-  private readonly _currentQuestionIndex$: Observable<number | undefined>;
+  private readonly sessionMethods = inject(SessionMethods);
 
-  private readonly _currentSession$: Observable<Session | undefined>;
+  private readonly sessionsStore = inject(SessionsStore);
 
-  private readonly _finished$: Observable<boolean | undefined>;
+  // ==================== Actions ====================
 
-  private readonly store$ = inject(Store);
-
-  private readonly _movingAverages$: Observable<IMovingAverage[] | undefined> =
-    this.store$.select(rootSelectors.selectMovingAverages);
-
-  private readonly _openedQuiz$: Observable<Quiz | undefined>;
-
-  private readonly _question$: Observable<Question | undefined>;
-
-  private readonly _questions$: Observable<Question[] | undefined>;
-
-  private readonly _questionsLength$: Observable<number | undefined>;
-
-  private readonly _quizzes$: Observable<Quiz[]>;
-
-  private readonly _selectedAnswer$: Observable<undefined | VowelId>;
-
-  private readonly _state$: Observable<State | undefined>;
-
-  private readonly _statsBySession$: Observable<IStatistics[] | undefined> =
-    this.store$.select(rootSelectors.selectStatsBySession);
-
-  private readonly _totalStats$: Observable<IStatistics | undefined> =
-    this.store$.select(rootSelectors.selectTotalStats);
-
-  constructor() {
-    this._finished$ = this.store$.select(rootSelectors.selectFinished);
-
-    this._quizzes$ = this.store$.select(quizzesSelectors.selectAllQuizzes);
-    this._openedQuiz$ = this.store$.select(rootSelectors.selectCurrentQuiz);
-    this._selectedAnswer$ = this.store$.select(
-      rootSelectors.selectCurrentQuestionSelectedAnswer,
-    );
-    this._state$ = this.store$.select(rootSelectors.selectAppState);
-    this._currentSession$ = this.store$.select(
-      rootSelectors.selectCurrentSession,
-    );
-    this._questions$ = this.store$
-      .select(rootSelectors.selectCurrentSessionQuestions)
-      .pipe(map(q => (q ? Object.values(q) : undefined)));
-    this._question$ = this.store$.select(rootSelectors.selectCurrentQuestion);
-    this._currentQuestionIndex$ = this.store$.select(
-      rootSelectors.selectCurrentQuestionIndex,
-    );
-
-    this._answered$ = this.store$.select(
-      rootSelectors.selectCurrentQuestionAnswered,
-    );
-    this._questionsLength$ = this.store$.select(
-      rootSelectors.selectQuestionsLength,
-    );
-
-    this._allAnsweredQuestions$ = this.store$.select(
-      rootSelectors.selectAllAnsweredQuestions,
-    );
-  }
-
-  public answerCurrent() {
-    // Get current question to dispatch with questionId
-    this.store$
-      .select(rootSelectors.selectCurrentQuestion)
-      .pipe(
-        take(1),
-        filter((q): q is Question => q !== undefined),
-      )
-      .subscribe(question => {
-        this.store$.dispatch(
-          questionsActions.answerQuestion({
-            date: new Date().toISOString(),
-            questionId: question.id,
-          }),
-        );
-      });
-  }
-
-  goBack() {
-    this.store$.dispatch(rootActions.goBack());
-  }
-
-  public goToNewSession() {
-    this.store$.dispatch(sessionsActions.goToNewSession());
-  }
-
-  public next() {
-    // Get current session and questions length
-    this.store$
-      .select(rootSelectors.selectCurrentSession)
-      .pipe(
-        take(1),
-        filter((s): s is Session => s !== undefined),
-        withLatestFrom(this.store$.select(rootSelectors.selectQuestionsLength)),
-      )
-      .subscribe(([session, questionsLength]) => {
-        this.store$.dispatch(
-          sessionsActions.nextQuestion({
-            questionsLength: questionsLength ?? 0,
-            sessionId: session.id,
-          }),
-        );
-      });
-  }
-
-  nextOptionSound(option: Option) {
-    const sounds = option.sounds ?? [];
-    if (sounds.length === 0) {
-      return;
+  /**
+   * Answer the current question.
+   * @example
+   * ```typescript
+   * ```
+   */
+  public answerCurrent(): void {
+    const question = this.question();
+    if (question) {
+      this.questionsStore.answerQuestion(
+        question.id,
+        new Date().toISOString() as ISODate,
+      );
     }
+  }
+
+  /**
+   * Navigate back to the home screen.
+   * @example
+   * ```typescript
+   * ```
+   */
+  public goBack(): void {
+    this.appStore.goBack();
+  }
+
+  /**
+   * Go to a new session (creates a new session for the current quiz).
+   * @example
+   * ```typescript
+   * ```
+   */
+  public goToNewSession(): void {
+    this.sessionMethods.goToNewSession(undefined);
+  }
+
+  /**
+   * Go to the next question.
+   * @example
+   * ```typescript
+   * ```
+   */
+  public next(): void {
+    const session = this.currentSession();
+    const length = this.questionsLength();
+    if (session && length !== undefined) {
+      this.sessionsStore.nextQuestion(session.id, length);
+    }
+  }
+
+  /**
+   * Cycle to the next sound for an option.
+   * @param option
+   * @example
+   * ```typescript
+   * ```
+   */
+  public nextOptionSound(option: Option): void {
+    const sounds = option.sounds ?? [];
+    if (sounds.length === 0) return;
 
     const currentIndex = option.soundIndex ?? 0;
     const soundIndex = (currentIndex + 1) % sounds.length;
 
-    // Get current question to dispatch with questionId
-    this.store$
-      .select(rootSelectors.selectCurrentQuestion)
-      .pipe(
-        take(1),
-        filter((q): q is Question => q !== undefined),
-      )
-      .subscribe(question => {
-        this.store$.dispatch(
-          questionsActions.updateOptionSoundIndex({
-            optionId: option.id,
-            questionId: question.id,
-            soundIndex,
-          }),
-        );
-      });
+    const question = this.question();
+    if (question) {
+      this.questionsStore.updateOptionSoundIndex(
+        question.id,
+        option.id,
+        soundIndex,
+      );
+    }
   }
 
-  nextQuestionSound(vowel: VowelEntity) {
+  /**
+   * Cycle to the next sound for the question vowel.
+   * @param vowel
+   * @example
+   * ```typescript
+   * ```
+   */
+  public nextQuestionSound(vowel: VowelEntity | VowelModel): void {
     const currentForType = vowel as VowelEntity & { soundIndex?: number };
     const sounds = vowel.sounds ?? [];
-    if (sounds.length === 0) {
-      return;
-    }
+    if (sounds.length === 0) return;
 
     const currentIndex = currentForType.soundIndex ?? 0;
     const soundIndex = (currentIndex + 1) % sounds.length;
 
-    // Get current question to dispatch with questionId
-    this.store$
-      .select(rootSelectors.selectCurrentQuestion)
-      .pipe(
-        take(1),
-        filter((q): q is Question => q !== undefined),
-      )
-      .subscribe(question => {
-        this.store$.dispatch(
-          questionsActions.updateQuestionSoundIndex({
-            questionId: question.id,
-            soundIndex,
-          }),
-        );
-      });
+    const question = this.question();
+    if (question) {
+      this.questionsStore.updateQuestionSoundIndex(question.id, soundIndex);
+    }
   }
 
-  public openQuiz(quizId: QuizId) {
-    this.store$.dispatch(quizzesActions.openQuiz({ quizId }));
+  /**
+   * Open a quiz (navigate to quiz home).
+   * @param quizId
+   * @example
+   * ```typescript
+   * ```
+   */
+  public openQuiz(quizId: QuizId): void {
+    this.quizzesStore.openQuiz(quizId);
   }
 
-  practiceOpened(quizId: QuizId) {
-    this.store$.dispatch(quizzesActions.practiceOpened({ quizId }));
+  /**
+   * Handle practice opened - either resume or start a new session.
+   * @param quizId
+   * @example
+   * ```typescript
+   * ```
+   */
+  public practiceOpened(quizId: QuizId): void {
+    // Set current quiz ID
+    this.quizzesStore.setCurrentQuizId(quizId);
+
+    const quiz = this.quizzesStore.getById(quizId);
+    if (quiz) {
+      this.sessionMethods.practiceOpened(quiz);
+    }
   }
 
-  public previousQuestion() {
-    // Get current session to dispatch with sessionId
-    this.store$
-      .select(rootSelectors.selectCurrentSession)
-      .pipe(
-        take(1),
-        filter((s): s is Session => s !== undefined),
-      )
-      .subscribe(session => {
-        this.store$.dispatch(
-          sessionsActions.previousQuestion({ sessionId: session.id }),
-        );
-      });
+  /**
+   * Go to the previous question.
+   * @example
+   * ```typescript
+   * ```
+   */
+  public previousQuestion(): void {
+    const session = this.currentSession();
+    if (session) {
+      this.sessionsStore.previousQuestion(session.id);
+    }
   }
 
+  /**
+   * Select an answer for the current question.
+   * @param selectedAnswer
+   * @example
+   * ```typescript
+   * ```
+   */
   public selectAnswer(selectedAnswer: VowelId): void {
-    // Get current question to dispatch with questionId
-    this.store$
-      .select(rootSelectors.selectCurrentQuestion)
-      .pipe(
-        take(1),
-        filter((q): q is Question => q !== undefined),
-      )
-      .subscribe(question => {
-        this.store$.dispatch(
-          questionsActions.selectAnswer({
-            questionId: question.id,
-            selectedAnswer,
-          }),
-        );
-      });
+    const question = this.question();
+    if (question) {
+      this.questionsStore.selectAnswer(question.id, selectedAnswer);
+    }
   }
 }

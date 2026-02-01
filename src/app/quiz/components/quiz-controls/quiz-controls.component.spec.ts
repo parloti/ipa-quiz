@@ -74,7 +74,7 @@ describe(QuizControlsComponent, () => {
       String(btn.nativeElement.textContent).includes('Verify'),
     );
 
-    expect(verifyButton).toBe(true);
+    expect(verifyButton).toBeDefined();
     expect(verifyButton!.nativeElement.disabled).toBe(false);
 
     verifyButton!.nativeElement.click();
@@ -93,7 +93,7 @@ describe(QuizControlsComponent, () => {
       String(btn.nativeElement.textContent).includes('Next'),
     );
 
-    expect(nextButton).toBe(true);
+    expect(nextButton).toBeDefined();
     expect(nextButton!.nativeElement.disabled).toBe(false);
   });
 
@@ -115,7 +115,7 @@ describe(QuizControlsComponent, () => {
       String(btn.nativeElement.textContent).includes('Next'),
     );
 
-    expect(nextButton).toBe(true);
+    expect(nextButton).toBeDefined();
     expect(nextButton!.nativeElement.disabled).toBe(false);
 
     nextButton!.nativeElement.click();
@@ -134,7 +134,7 @@ describe(QuizControlsComponent, () => {
       String(btn.nativeElement.textContent).includes('Verify'),
     );
 
-    expect(verifyButton).toBe(true);
+    expect(verifyButton).toBeDefined();
     expect(verifyButton!.nativeElement.disabled).toBe(false);
   });
 
@@ -154,7 +154,7 @@ describe(QuizControlsComponent, () => {
       String(btn.nativeElement.textContent).includes('Next'),
     );
 
-    expect(nextButton).toBe(true);
+    expect(nextButton).toBeDefined();
     expect(nextButton!.nativeElement.disabled).toBe(true);
   });
 
@@ -174,7 +174,7 @@ describe(QuizControlsComponent, () => {
       String(btn.nativeElement.textContent).includes('New Session'),
     );
 
-    expect(newSessionButton).toBe(true);
+    expect(newSessionButton).toBeDefined();
 
     newSessionButton!.nativeElement.click();
 
@@ -187,7 +187,7 @@ describe(QuizControlsComponent, () => {
       String(btn.nativeElement.textContent).includes('Next'),
     );
 
-    expect(verifyButton).toBe(false);
-    expect(nextButton).toBe(false);
+    expect(verifyButton).toBeUndefined();
+    expect(nextButton).toBeUndefined();
   });
 });

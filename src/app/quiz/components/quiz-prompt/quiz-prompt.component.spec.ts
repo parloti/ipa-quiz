@@ -101,7 +101,7 @@ describe(QuizPromptComponent, () => {
 
     const nextButton = buttons[1];
 
-    expect(nextButton).toBe(true);
+    expect(nextButton).toBeDefined();
 
     nextButton.nativeElement.click();
 
@@ -109,7 +109,7 @@ describe(QuizPromptComponent, () => {
 
     const img = fixture.debugElement.query(By.css('img'));
 
-    expect(img).toBe(true);
+    expect(img).toBeDefined();
     expect(fixture.nativeElement.textContent).toContain('jill_house');
   });
 

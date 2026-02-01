@@ -1,4 +1,3 @@
-/* eslint-disable max-lines-per-function */
 import type { Signal } from '@angular/core';
 
 import { effect, isDevMode, isSignal } from '@angular/core';

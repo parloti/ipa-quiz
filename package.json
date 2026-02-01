@@ -26,7 +26,8 @@
     "prettier:write": "npm run prettier --- --write",
     "stylelint": "npx stylelint --max-warnings=0 \"**/*.{css,scss,sass}\"",
     "stylelint:fix": "npm run stylelint -- --fix",
-    "eslint:inspect": "npx @eslint/config-inspector"
+    "eslint:inspect": "npx @eslint/config-inspector",
+    "prepare": "husky"
   },
   "private": true,
   "dependencies": {
@@ -46,6 +47,7 @@
     "@ngrx/effects": "21.0.1",
     "@ngrx/entity": "21.0.1",
     "@ngrx/router-store": "21.0.1",
+    "@ngrx/signals": "^21.0.1",
     "@ngrx/store": "21.0.1",
     "bootstrap": "5.3.8",
     "chart.js": "^4.5.1",
@@ -101,6 +103,7 @@
     "eslint-plugin-prettier": "^5.5.4",
     "eslint-plugin-rxjs-x": "0.8.4",
     "eslint-plugin-testing-library": "^7.15.4",
+    "husky": "^9.1.7",
     "jiti": "^2.6.1",
     "jsdom": "^27.4.0",
     "lint-staged": "^16.2.7",

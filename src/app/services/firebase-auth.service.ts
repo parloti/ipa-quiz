@@ -15,7 +15,13 @@ import { BehaviorSubject } from 'rxjs';
 
 import type { Question } from '../models/question';
 
-import { enrichQuestionsWithSounds, RootFacade } from '../state';
+import {
+  AppStore,
+  enrichQuestionsWithSounds,
+  QuestionsStore,
+  QuizzesStore,
+  SessionsStore,
+} from '../state';
 import { CloudSyncService } from './cloud-sync.service';
 import { FirebaseService } from './firebase.service';
 import { PhonemeSoundsService } from './phoneme-sounds.service';
@@ -30,6 +36,8 @@ import { PhonemeSoundsService } from './phoneme-sounds.service';
 export class FirebaseAuthService {
   public readonly user$ = new BehaviorSubject<null | User>(null);
 
+  private readonly appStore = inject(AppStore);
+
   private authInitialized = false;
 
   private readonly cloudSync = inject(CloudSyncService);
@@ -37,8 +45,6 @@ export class FirebaseAuthService {
   private readonly firebaseService = inject(FirebaseService);
 
   private readonly phonemeSoundsService = inject(PhonemeSoundsService);
-
-  private readonly rootFacade = inject(RootFacade);
 
   init(): void {
     if (this.authInitialized) {
@@ -120,7 +126,7 @@ export class FirebaseAuthService {
     console.info(
       '[FirebaseAuth] remote state fetched, dispatching restoreState',
     );
-    this.rootFacade.restoreState(remote);
+    this.appStore.restoreState(remote);
   }
 
   private async getIdTokenSafe(user: User): Promise<string | undefined> {

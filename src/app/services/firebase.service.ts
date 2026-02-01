@@ -1,12 +1,8 @@
-import type {
-  FirebaseApp,
-  type FirebaseOptions,
-  getApp,
-  initializeApp,
-} from 'firebase/app';
+import type { FirebaseApp, FirebaseOptions } from 'firebase/app';
 import type { Firestore } from 'firebase/firestore';
 
 import { Injectable } from '@angular/core';
+import { getApp, initializeApp } from 'firebase/app';
 import { enableIndexedDbPersistence, getFirestore } from 'firebase/firestore';
 
 import { environment } from '../../environments/environment';

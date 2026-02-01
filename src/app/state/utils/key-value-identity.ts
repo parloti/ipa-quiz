@@ -1,6 +1,7 @@
 /**
  * Returns the input object as-is but with a narrowed type.
  * Useful for creating type-safe constant objects.
+ * @template T The record type to preserve as a literal type.
  * @param obj The object to return with narrowed type.
  * @returns The same object with its literal type preserved.
  * @example

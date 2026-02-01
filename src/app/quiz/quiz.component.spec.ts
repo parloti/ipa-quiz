@@ -1,11 +1,12 @@
+import type { WritableSignal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import type { MatRadioChange } from '@angular/material/radio';
 
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { StoreModule } from '@ngrx/store';
-import { BehaviorSubject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ISODate } from '../models/iso-date';
@@ -34,18 +35,18 @@ describe(QuizComponent, () => {
   let fixture: ComponentFixture<QuizComponent>;
   let mockQuizService: {
     answerCurrent: ReturnType<typeof vi.fn>;
-    answered$: BehaviorSubject<boolean | undefined>;
-    currentQuestionIndex$: BehaviorSubject<number | undefined>;
-    finished$: BehaviorSubject<boolean | undefined>;
+    answered: WritableSignal<boolean | undefined>;
+    currentQuestionIndex: WritableSignal<number | undefined>;
+    currentSession: WritableSignal<Session | undefined>;
+    finished: WritableSignal<boolean | undefined>;
     goToNewSession: ReturnType<typeof vi.fn>;
     next: ReturnType<typeof vi.fn>;
-    openedQuiz$: BehaviorSubject<Quiz | undefined>;
+    openedQuiz: WritableSignal<Quiz | undefined>;
     previousQuestion: ReturnType<typeof vi.fn>;
-    question$: BehaviorSubject<Question | undefined>;
-    questionsLength$: BehaviorSubject<number | undefined>;
+    question: WritableSignal<Question | undefined>;
+    questionsLength: WritableSignal<number | undefined>;
     selectAnswer: ReturnType<typeof vi.fn>;
-    selectedAnswer$: BehaviorSubject<undefined | VowelId>;
-    session$: BehaviorSubject<Session | undefined>;
+    selectedAnswer: WritableSignal<undefined | VowelId>;
   };
 
   let mockPhonemeSoundsService: {
@@ -57,6 +58,7 @@ describe(QuizComponent, () => {
   const testVowel2 = vowelsList[1];
 
   const createTestQuiz = (): Quiz => ({
+    creationDate: '2024-01-01T00:00:00.000Z' as ISODate,
     description: 'A test quiz',
     id: 'quiz-1' as QuizId,
     name: 'Test Quiz',
@@ -96,20 +98,18 @@ describe(QuizComponent, () => {
   beforeEach(async () => {
     mockQuizService = {
       answerCurrent: vi.fn(),
-      answered$: new BehaviorSubject<boolean | undefined>(false),
-      currentQuestionIndex$: new BehaviorSubject<number | undefined>(0),
-      finished$: new BehaviorSubject<boolean | undefined>(false),
+      answered: signal<boolean | undefined>(false),
+      currentQuestionIndex: signal<number | undefined>(0),
+      currentSession: signal<Session | undefined>(createTestSession()),
+      finished: signal<boolean | undefined>(false),
       goToNewSession: vi.fn(),
       next: vi.fn(),
-      openedQuiz$: new BehaviorSubject<Quiz | undefined>(createTestQuiz()),
+      openedQuiz: signal<Quiz | undefined>(createTestQuiz()),
       previousQuestion: vi.fn(),
-      question$: new BehaviorSubject<Question | undefined>(
-        createTestQuestion(),
-      ),
-      questionsLength$: new BehaviorSubject<number | undefined>(5),
+      question: signal<Question | undefined>(createTestQuestion()),
+      questionsLength: signal<number | undefined>(5),
       selectAnswer: vi.fn(),
-      selectedAnswer$: new BehaviorSubject<undefined | VowelId>(undefined),
-      session$: new BehaviorSubject<Session | undefined>(createTestSession()),
+      selectedAnswer: signal<undefined | VowelId>(undefined),
     };
 
     mockPhonemeSoundsService = {
@@ -143,7 +143,7 @@ describe(QuizComponent, () => {
   });
 
   it('should create', () => {
-    expect(component).toBe(true);
+    expect(component).toBeDefined();
   });
 
   describe('signal getters', () => {
@@ -151,7 +151,7 @@ describe(QuizComponent, () => {
       expect((component as any).selectedAnswer$).toBeDefined();
       expect((component as any).selectedAnswer$()).toBeUndefined();
 
-      mockQuizService.selectedAnswer$.next(testVowel.id);
+      mockQuizService.selectedAnswer.set(testVowel.id);
 
       expect((component as any).selectedAnswer$()).toBe(testVowel.id);
     });
@@ -166,7 +166,7 @@ describe(QuizComponent, () => {
       expect((component as any).finished$).toBeDefined();
       expect((component as any).finished$()).toBe(false);
 
-      mockQuizService.finished$.next(true);
+      mockQuizService.finished.set(true);
 
       expect((component as any).finished$()).toBe(true);
     });
@@ -180,7 +180,7 @@ describe(QuizComponent, () => {
       expect((component as any).index$).toBeDefined();
       expect((component as any).index$()).toBe(0);
 
-      mockQuizService.currentQuestionIndex$.next(2);
+      mockQuizService.currentQuestionIndex.set(2);
 
       expect((component as any).index$()).toBe(2);
     });
@@ -194,7 +194,7 @@ describe(QuizComponent, () => {
       expect((component as any).answered$).toBeDefined();
       expect((component as any).answered$()).toBe(false);
 
-      mockQuizService.answered$.next(true);
+      mockQuizService.answered.set(true);
 
       expect((component as any).answered$()).toBe(true);
     });
@@ -257,9 +257,7 @@ describe(QuizComponent, () => {
     });
 
     it('should display vowel letter for Letter type questions', () => {
-      mockQuizService.question$.next(
-        createTestQuestion(QuestionElement.Letter),
-      );
+      mockQuizService.question.set(createTestQuestion(QuestionElement.Letter));
       fixture.detectChanges();
 
       const content = fixture.nativeElement.textContent;
@@ -268,7 +266,7 @@ describe(QuizComponent, () => {
     });
 
     it('should display vowel name for Name type questions', () => {
-      mockQuizService.question$.next(createTestQuestion(QuestionElement.Name));
+      mockQuizService.question.set(createTestQuestion(QuestionElement.Name));
       fixture.detectChanges();
 
       const content = fixture.nativeElement.textContent;
@@ -293,7 +291,7 @@ describe(QuizComponent, () => {
         ],
       };
 
-      mockQuizService.question$.next({
+      mockQuizService.question.set({
         ...createTestQuestion(QuestionElement.Sound),
         soundIndex: 0, // soundIndex belongs on the question, not the vowel
         vowel: vowelWithSounds,
@@ -304,7 +302,7 @@ describe(QuizComponent, () => {
         'button[mat-icon-button]',
       );
 
-      expect(audioButton).toBe(true);
+      expect(audioButton).toBeDefined();
 
       audioButton.click();
 
@@ -320,7 +318,7 @@ describe(QuizComponent, () => {
     });
 
     it('should render error block for unknown question type', () => {
-      mockQuizService.question$.next({
+      mockQuizService.question.set({
         ...createTestQuestion(QuestionElement.Letter),
         type: 999,
       } as unknown as Question);
@@ -332,7 +330,7 @@ describe(QuizComponent, () => {
     });
 
     it('should render safely when question is undefined (optional chaining)', () => {
-      mockQuizService.question$.next(undefined);
+      mockQuizService.question.set(undefined);
       fixture.detectChanges();
 
       const content = fixture.nativeElement.textContent;
@@ -374,14 +372,14 @@ describe(QuizComponent, () => {
         } as any,
       } satisfies Question;
 
-      mockQuizService.question$.next(question);
+      mockQuizService.question.set(question);
       fixture.detectChanges();
 
       const optionAudioButton = fixture.nativeElement.querySelector(
         'mat-radio-button button[mat-icon-button]',
       ) as HTMLButtonElement | null;
 
-      expect(optionAudioButton).toBe(true);
+      expect(optionAudioButton).toBeDefined();
 
       optionAudioButton?.click();
 
@@ -410,7 +408,7 @@ describe(QuizComponent, () => {
         } as any,
       } satisfies Question;
 
-      mockQuizService.question$.next(question);
+      mockQuizService.question.set(question);
       fixture.detectChanges();
 
       const content = fixture.nativeElement.textContent;
@@ -438,7 +436,7 @@ describe(QuizComponent, () => {
     });
 
     it('should disable radio buttons when answered', () => {
-      mockQuizService.answered$.next(true);
+      mockQuizService.answered.set(true);
       fixture.detectChanges();
 
       const radioButtons =
@@ -451,7 +449,7 @@ describe(QuizComponent, () => {
 
   describe('button states', () => {
     it('should disable Previous button when index is 0', () => {
-      mockQuizService.currentQuestionIndex$.next(0);
+      mockQuizService.currentQuestionIndex.set(0);
       fixture.detectChanges();
 
       const buttons = fixture.nativeElement.querySelectorAll('button');
@@ -463,7 +461,7 @@ describe(QuizComponent, () => {
     });
 
     it('should enable Previous button when index > 0', () => {
-      mockQuizService.currentQuestionIndex$.next(1);
+      mockQuizService.currentQuestionIndex.set(1);
       fixture.detectChanges();
 
       const buttons = fixture.nativeElement.querySelectorAll('button');
@@ -475,8 +473,8 @@ describe(QuizComponent, () => {
     });
 
     it('should show Verify button when not answered', () => {
-      mockQuizService.answered$.next(false);
-      mockQuizService.selectedAnswer$.next(testVowel.id);
+      mockQuizService.answered.set(false);
+      mockQuizService.selectedAnswer.set(testVowel.id);
       fixture.detectChanges();
 
       const content = fixture.nativeElement.textContent;
@@ -485,7 +483,7 @@ describe(QuizComponent, () => {
     });
 
     it('should show Next button when answered', () => {
-      mockQuizService.answered$.next(true);
+      mockQuizService.answered.set(true);
       fixture.detectChanges();
 
       const content = fixture.nativeElement.textContent;
@@ -494,8 +492,8 @@ describe(QuizComponent, () => {
     });
 
     it('should disable Verify button when no answer selected', () => {
-      mockQuizService.selectedAnswer$.next(undefined);
-      mockQuizService.answered$.next(false);
+      mockQuizService.selectedAnswer.set(undefined);
+      mockQuizService.answered.set(false);
       fixture.detectChanges();
 
       const buttons = fixture.nativeElement.querySelectorAll('button');
@@ -507,8 +505,8 @@ describe(QuizComponent, () => {
     });
 
     it('should enable Verify button when answer is selected', () => {
-      mockQuizService.selectedAnswer$.next(testVowel.id);
-      mockQuizService.answered$.next(false);
+      mockQuizService.selectedAnswer.set(testVowel.id);
+      mockQuizService.answered.set(false);
       fixture.detectChanges();
 
       const buttons = fixture.nativeElement.querySelectorAll('button');
@@ -520,9 +518,9 @@ describe(QuizComponent, () => {
     });
 
     it('should disable Next button on last question when answered', () => {
-      mockQuizService.answered$.next(true);
-      mockQuizService.currentQuestionIndex$.next(4);
-      mockQuizService.questionsLength$.next(5);
+      mockQuizService.answered.set(true);
+      mockQuizService.currentQuestionIndex.set(4);
+      mockQuizService.questionsLength.set(5);
       fixture.detectChanges();
 
       const buttons = fixture.nativeElement.querySelectorAll('button');
@@ -535,9 +533,9 @@ describe(QuizComponent, () => {
 
     it('should show New Session button when finished', () => {
       // Need to be on last question (index 4 when questionsLength is 5)
-      mockQuizService.currentQuestionIndex$.next(4);
-      mockQuizService.question$.next({ ...createTestQuestion(), index: 4 });
-      mockQuizService.finished$.next(true);
+      mockQuizService.currentQuestionIndex.set(4);
+      mockQuizService.question.set({ ...createTestQuestion(), index: 4 });
+      mockQuizService.finished.set(true);
       fixture.detectChanges();
 
       const content = fixture.nativeElement.textContent;
@@ -547,9 +545,9 @@ describe(QuizComponent, () => {
 
     it('should not show Verify/Next button when finished', () => {
       // Need to be on last question for New Session to replace Verify/Next
-      mockQuizService.currentQuestionIndex$.next(4);
-      mockQuizService.question$.next({ ...createTestQuestion(), index: 4 });
-      mockQuizService.finished$.next(true);
+      mockQuizService.currentQuestionIndex.set(4);
+      mockQuizService.question.set({ ...createTestQuestion(), index: 4 });
+      mockQuizService.finished.set(true);
       fixture.detectChanges();
 
       const buttons = fixture.nativeElement.querySelectorAll('button');
@@ -559,14 +557,14 @@ describe(QuizComponent, () => {
           (btn as HTMLElement).textContent?.includes('Next'),
       );
 
-      expect(verifyNextButton).toBe(false);
+      expect(verifyNextButton).toBeUndefined();
     });
   });
 
   describe('answer styling', () => {
     it('should apply border-success to correct answer when answered', () => {
-      mockQuizService.answered$.next(true);
-      mockQuizService.selectedAnswer$.next(testVowel.id);
+      mockQuizService.answered.set(true);
+      mockQuizService.selectedAnswer.set(testVowel.id);
       fixture.detectChanges();
 
       const radioButtons =
@@ -577,8 +575,8 @@ describe(QuizComponent, () => {
     });
 
     it('should apply border-danger to wrong selected answer', () => {
-      mockQuizService.answered$.next(true);
-      mockQuizService.selectedAnswer$.next(testVowel2.id);
+      mockQuizService.answered.set(true);
+      mockQuizService.selectedAnswer.set(testVowel2.id);
       fixture.detectChanges();
 
       const radioButtons =
@@ -591,10 +589,10 @@ describe(QuizComponent, () => {
 
   describe('button click handlers', () => {
     it('should call next() when Next button is clicked', () => {
-      mockQuizService.answered$.next(true);
-      mockQuizService.selectedAnswer$.next(testVowel.id);
-      mockQuizService.currentQuestionIndex$.next(0);
-      mockQuizService.questionsLength$.next(5);
+      mockQuizService.answered.set(true);
+      mockQuizService.selectedAnswer.set(testVowel.id);
+      mockQuizService.currentQuestionIndex.set(0);
+      mockQuizService.questionsLength.set(5);
       fixture.detectChanges();
 
       const buttons = fixture.nativeElement.querySelectorAll('button');
@@ -607,8 +605,8 @@ describe(QuizComponent, () => {
     });
 
     it('should call verify() when Verify button is clicked', () => {
-      mockQuizService.answered$.next(false);
-      mockQuizService.selectedAnswer$.next(testVowel.id);
+      mockQuizService.answered.set(false);
+      mockQuizService.selectedAnswer.set(testVowel.id);
       fixture.detectChanges();
 
       const buttons = fixture.nativeElement.querySelectorAll('button');
@@ -621,7 +619,7 @@ describe(QuizComponent, () => {
     });
 
     it('should call previous() when Previous button is clicked', () => {
-      mockQuizService.currentQuestionIndex$.next(1);
+      mockQuizService.currentQuestionIndex.set(1);
       fixture.detectChanges();
 
       const buttons = fixture.nativeElement.querySelectorAll('button');
@@ -636,9 +634,9 @@ describe(QuizComponent, () => {
     it('should call newSession() when New Session button is clicked', () => {
       // Set to last question (index 4 when questionsLength is 5)
       const lastQuestion = { ...createTestQuestion(), index: 4 };
-      mockQuizService.currentQuestionIndex$.next(4);
-      mockQuizService.question$.next(lastQuestion);
-      mockQuizService.finished$.next(true);
+      mockQuizService.currentQuestionIndex.set(4);
+      mockQuizService.question.set(lastQuestion);
+      mockQuizService.finished.set(true);
       fixture.detectChanges();
 
       const buttons = fixture.nativeElement.querySelectorAll('button');
@@ -655,7 +653,7 @@ describe(QuizComponent, () => {
     it('should render ChartComponent', () => {
       const chart = fixture.nativeElement.querySelector('app-chart');
 
-      expect(chart).toBe(true);
+      expect(chart).toBeDefined();
     });
   });
 
@@ -674,7 +672,7 @@ describe(QuizComponent, () => {
           vowelId: testVowel.id,
         },
       } as any;
-      mockQuizService.question$.next(question);
+      mockQuizService.question.set(question);
       fixture.detectChanges();
 
       const content = fixture.nativeElement.textContent;
@@ -697,7 +695,7 @@ describe(QuizComponent, () => {
           vowelId: testVowel.id,
         },
       } as any;
-      mockQuizService.question$.next(question);
+      mockQuizService.question.set(question);
       fixture.detectChanges();
 
       const content = fixture.nativeElement.textContent;
@@ -744,7 +742,7 @@ describe(QuizComponent, () => {
           vowelId: vowelWithSounds.id,
         },
       } as any;
-      mockQuizService.question$.next(question);
+      mockQuizService.question.set(question);
       fixture.detectChanges();
 
       const audioElements = fixture.nativeElement.querySelectorAll('audio');
@@ -761,7 +759,7 @@ describe(QuizComponent, () => {
           vowelId: testVowel.id,
         },
       } as any;
-      mockQuizService.question$.next(question);
+      mockQuizService.question.set(question);
       fixture.detectChanges();
 
       const radioButtons =
@@ -773,7 +771,7 @@ describe(QuizComponent, () => {
     it('should render ERROR for unknown question type', () => {
       const question = createTestQuestion();
       question.type = 'unknown' as unknown as QuestionElement;
-      mockQuizService.question$.next(question);
+      mockQuizService.question.set(question);
       fixture.detectChanges();
 
       const content = fixture.nativeElement.textContent;
@@ -784,21 +782,21 @@ describe(QuizComponent, () => {
 
   describe('edge cases', () => {
     it('should handle undefined quiz gracefully', () => {
-      mockQuizService.openedQuiz$.next(undefined);
+      mockQuizService.openedQuiz.set(undefined);
       fixture.detectChanges();
 
       expect((component as any).openedQuiz$()).toBeUndefined();
     });
 
     it('should handle undefined question gracefully', () => {
-      mockQuizService.question$.next(undefined);
+      mockQuizService.question.set(undefined);
       fixture.detectChanges();
 
       expect((component as any).question$()).toBeUndefined();
     });
 
     it('should handle undefined index gracefully', () => {
-      mockQuizService.currentQuestionIndex$.next(undefined);
+      mockQuizService.currentQuestionIndex.set(undefined);
       fixture.detectChanges();
 
       // Component should still render without crashing
@@ -806,7 +804,7 @@ describe(QuizComponent, () => {
     });
 
     it('should handle undefined questionsLength gracefully', () => {
-      mockQuizService.questionsLength$.next(undefined);
+      mockQuizService.questionsLength.set(undefined);
       fixture.detectChanges();
 
       // Component should still render without crashing

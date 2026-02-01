@@ -54,7 +54,7 @@ describe(QuizOptionsComponent, () => {
     fixture.componentRef.setInput('answered', false);
     fixture.detectChanges();
 
-    expect(fixture.componentInstance).toBe(true);
+    expect(fixture.componentInstance).toBeDefined();
     expect(fixture.componentInstance.questionElement).toBe(QuestionElement);
     expect(fixture.componentInstance.selectedAnswer$()).toBeUndefined();
     expect(fixture.componentInstance.answered$()).toBe(false);

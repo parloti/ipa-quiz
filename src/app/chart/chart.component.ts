@@ -1,6 +1,5 @@
 import { NgClass } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatRadioModule } from '@angular/material/radio';
@@ -9,7 +8,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import type { Question } from '../models/question';
 import type { VowelId, VowelModel } from '../models/vowel';
 
-import { QuizzesFacade } from '../state/features/quizzes';
+import { QuizzesStore } from '../state';
 import { LogSignals } from '../utils/log-signals';
 import { vowels } from '../vowels';
 
@@ -31,6 +30,8 @@ const CONSTRICTIONS = [
 ];
 
 const PLACEMENTS = ['Front', 'Near-front', 'Central', 'Near-back', 'Back'];
+
+  const PADDING = 60;
 
 @Component({
   imports: [
@@ -79,16 +80,14 @@ export class ChartComponent {
   protected readonly svgWidth = 600;
 
   /**
-   * Quiz vowel IDs from the current quiz (derived from router state via facade).
+   * Quiz vowel IDs from the current quiz.
    */
-  private readonly currentQuizVowelIds$ = toSignal(
-    inject(QuizzesFacade).currentQuizVowelIds$,
-  );
+  private readonly currentQuizVowelIds$ =
+    inject(QuizzesStore).currentQuizVowelIds;
 
   protected readonly vowelNodes = computed(() => {
     const quizVowelIds = this.currentQuizVowelIds$();
 
-    // Filter vowels to only those in the quiz, or show all if no quiz specified
     const vowelList = quizVowelIds
       ? Object.values(vowels).filter(v => quizVowelIds.includes(v.id))
       : Object.values(vowels);
@@ -183,9 +182,8 @@ export class ChartComponent {
       .filter(x => x !== null);
   });
 
-  protected readonly gridLines = this.calculateGridLines();
 
-  protected readonly padding = 60;
+  protected readonly gridLines = this.calculateGridLines();
 
   protected getHeatmapColor(score: number | undefined): string {
     if (score === undefined) {
@@ -345,9 +343,9 @@ export class ChartComponent {
   }
 
   private getChartDimensions() {
-    const topY = this.padding;
-    const bottomY = this.svgHeight - this.padding;
-    const paddingX = this.padding + 50;
+    const topY = PADDING;
+    const bottomY = this.svgHeight - PADDING;
+    const paddingX = PADDING + 50;
     const topRightX = this.svgWidth - paddingX;
     const topLeftX = paddingX;
 
