@@ -1,36 +1,23 @@
+import type { Question } from '@app/models';
 import type { EntityAdapter, EntityState } from '@ngrx/entity';
 
 import { createReducer, on } from '@ngrx/store';
 import { immerOn } from 'ngrx-immer/store';
 
-import type { Question } from '../../../models/question';
-
 import { createStandardEntityAdapter } from '../../utils';
 import { questionsActions } from './questions.actions';
 
-/**
- * Entity adapter for questions.
- */
-export const questionsAdapter: EntityAdapter<Question> =
+const questionsAdapter: EntityAdapter<Question> =
   createStandardEntityAdapter<Question>({
     sortComparer: (question1, question2) => question1.index - question2.index,
   });
 
-/**
- * The state for the questions feature.
- */
-export type QuestionsState = EntityState<Question>;
+type QuestionsState = EntityState<Question>;
 
-/**
- * The initial state for the questions feature.
- */
-export const initialQuestionsState: QuestionsState =
+const initialQuestionsState: QuestionsState =
   questionsAdapter.getInitialState();
 
-/**
- * The reducer for the questions feature.
- */
-export const questionsReducer = createReducer(
+const questionsReducer = createReducer(
   initialQuestionsState,
   on(questionsActions.addMany, (state, { questions }) =>
     questionsAdapter.addMany(questions, state),
@@ -39,7 +26,7 @@ export const questionsReducer = createReducer(
     questionsActions.selectAnswer,
     (state, { questionId, selectedAnswer }) => {
       const question = state.entities[questionId];
-      if (question) {
+      if (question !== void 0) {
         question.selectedAnswer = selectedAnswer;
       }
       return state;
@@ -47,7 +34,7 @@ export const questionsReducer = createReducer(
   ),
   immerOn(questionsActions.answerQuestion, (state, { date, questionId }) => {
     const question = state.entities[questionId];
-    if (question) {
+    if (question !== void 0) {
       question.answered = true;
       question.answeredDate = date as Question['answeredDate'];
     }
@@ -57,7 +44,7 @@ export const questionsReducer = createReducer(
     questionsActions.updateQuestionSoundIndex,
     (state, { questionId, soundIndex }) => {
       const question = state.entities[questionId];
-      if (question) {
+      if (question !== void 0) {
         (question as { soundIndex?: number }).soundIndex = soundIndex;
       }
       return state;
@@ -67,10 +54,17 @@ export const questionsReducer = createReducer(
     questionsActions.updateOptionSoundIndex,
     (state, { optionId, questionId, soundIndex }) => {
       const question = state.entities[questionId];
-      if (question?.options[optionId]) {
+      if (question !== void 0) {
         question.options[optionId].soundIndex = soundIndex;
       }
       return state;
     },
   ),
 );
+
+export {
+  initialQuestionsState,
+  questionsAdapter,
+  questionsReducer,
+  type QuestionsState,
+};

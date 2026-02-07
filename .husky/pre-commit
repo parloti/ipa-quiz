@@ -1,1 +1,2 @@
 npm test
+npx --yes tsx scripts/lint-staged.ts

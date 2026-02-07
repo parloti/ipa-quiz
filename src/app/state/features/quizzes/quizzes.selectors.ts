@@ -1,8 +1,8 @@
-import { createFeatureSelector, createSelector } from '@ngrx/store';
-
-import type { QuizId } from '../../../models/quiz';
-import type { VowelId } from '../../../models/vowel';
+import type { Quiz, QuizId, VowelId } from '@app/models';
+import type { MemoizedSelector } from '@ngrx/store';
 import type { QuizzesState } from './quizzes.reducer';
+
+import { createFeatureSelector, createSelector } from '@ngrx/store';
 
 import { featureNames } from '../../common';
 import { quizzesAdapter } from './quizzes.reducer';
@@ -13,14 +13,14 @@ const { selectAll, selectEntities } = quizzesAdapter.getSelectors();
 /**
  * Select the quizzes feature state.
  */
-export const selectQuizzesState = createFeatureSelector<QuizzesState>(
+const selectQuizzesState = createFeatureSelector<QuizzesState>(
   featureNames.quizzes,
 );
 
 /**
  * Select all quizzes entities.
  */
-export const selectQuizzesEntities = createSelector(
+const selectQuizzesEntities = createSelector(
   selectQuizzesState,
   selectEntities,
 );
@@ -28,7 +28,7 @@ export const selectQuizzesEntities = createSelector(
 /**
  * Select all quizzes as an array (already sorted by adapter).
  */
-export const selectAllQuizzes = createSelector(selectQuizzesState, selectAll);
+const selectAllQuizzes = createSelector(selectQuizzesState, selectAll);
 
 /**
  * Select a quiz by its ID.
@@ -38,7 +38,9 @@ export const selectAllQuizzes = createSelector(selectQuizzesState, selectAll);
  * ```typescript
  * ```
  */
-export const selectQuizById = (quizId: QuizId) =>
+const selectQuizById = (
+  quizId: QuizId,
+): MemoizedSelector<object, Quiz | undefined> =>
   createSelector(selectQuizzesEntities, entities => entities[quizId]);
 
 /**
@@ -49,18 +51,33 @@ export const selectQuizById = (quizId: QuizId) =>
  * ```typescript
  * ```
  */
-export const selectQuizVowelIds = (quizId: QuizId | undefined) =>
-  createSelector(selectQuizzesEntities, (entities): undefined | VowelId[] =>
-    quizId ? entities[quizId]?.vowels : undefined,
-  );
+const selectQuizVowelIds = (
+  quizId: QuizId | undefined,
+): MemoizedSelector<object, undefined | VowelId[]> =>
+  createSelector(selectQuizzesEntities, (entities): undefined | VowelId[] => {
+    if (quizId === void 0) {
+      return void 0;
+    }
+
+    return entities[quizId]?.vowels;
+  });
 
 /**
  * All quizzes selectors.
  */
-export const quizzesSelectors = {
+const quizzesSelectors = {
   selectAllQuizzes,
   selectQuizById,
   selectQuizVowelIds,
   selectQuizzesEntities,
   selectQuizzesState,
 } as const;
+
+export {
+  quizzesSelectors,
+  selectAllQuizzes,
+  selectQuizById,
+  selectQuizVowelIds,
+  selectQuizzesEntities,
+  selectQuizzesState,
+};

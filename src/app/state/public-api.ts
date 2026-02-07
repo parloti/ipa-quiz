@@ -1,5 +1,7 @@
 // Common exports
 export * from './common';
+export { formatType } from './factory/creators';
+export type { CreatorFactory, CreatorType } from './factory/creators';
 
 // Effects exports (for compatibility during migration)
 export {
@@ -38,4 +40,3 @@ export {
   SessionMethods,
   SessionsStore,
 } from './stores';
-export { actions } from './testing';

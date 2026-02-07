@@ -52,7 +52,7 @@ describe(QuizPromptComponent, () => {
     fixture.componentRef.setInput('index', 0);
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.question$()).toEqual(question);
+    expect(fixture.componentInstance.question$()).toStrictEqual(question);
 
     expect(fixture.nativeElement.textContent).toContain(baseVowel.letter);
   });
@@ -63,7 +63,7 @@ describe(QuizPromptComponent, () => {
     fixture.componentRef.setInput('index', 0);
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.question$()).toEqual(question);
+    expect(fixture.componentInstance.question$()).toStrictEqual(question);
 
     expect(fixture.nativeElement.textContent).toContain(baseVowel.name);
   });
@@ -90,7 +90,7 @@ describe(QuizPromptComponent, () => {
     fixture.componentRef.setInput('index', 0);
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.question$()).toEqual(question);
+    expect(fixture.componentInstance.question$()).toStrictEqual(question);
 
     fixture.componentInstance.nextSound$.subscribe(playSpy);
 
@@ -119,7 +119,7 @@ describe(QuizPromptComponent, () => {
     fixture.componentRef.setInput('index', 0);
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.question$()).toEqual(question);
+    expect(fixture.componentInstance.question$()).toStrictEqual(question);
 
     expect(fixture.nativeElement.textContent).toContain('ERROR');
   });
@@ -130,7 +130,7 @@ describe(QuizPromptComponent, () => {
     fixture.componentRef.setInput('index', 0);
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.question$()).toEqual(question);
+    expect(fixture.componentInstance.question$()).toStrictEqual(question);
 
     expect(fixture.nativeElement.textContent).toContain('ERROR');
   });

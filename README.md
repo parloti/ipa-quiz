@@ -18,6 +18,9 @@
 - Histórico Temporal (Rastro de Aprendizagem)
   Permita que o usuário veja a evolução do gráfico ao longo do tempo.
   Um botão de "Play" que mostra o gráfico mudando de vermelho para verde conforme as sessões de quiz avançam, servindo como um reforço positivo visual.
+-4. Histórico Temporal (Rastro de Aprendizagem)
+Permita que o usuário veja a evolução do gráfico ao longo do tempo.
+Um botão de "Play" que mostra o gráfico mudando de vermelho para verde conforme as sessões de quiz avançam, servindo como um reforço positivo visual.
 
 # IpaQuiz
 

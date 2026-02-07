@@ -3,339 +3,310 @@
  * This file is intentionally above the max-lines limit because it serves as
  * the central location for cross-cutting selectors and computed state.
  */
-/* eslint-disable max-lines */
+/* eslint-disable max-lines -- central selector hub */
+import type {
+  IMovingAverage,
+  IStatistics,
+  Question,
+  Quiz,
+  Session,
+  SessionId,
+  State,
+  VowelId,
+} from '@app/models';
 import type { Dictionary } from '@ngrx/entity';
-
-import { createFeatureSelector, createSelector } from '@ngrx/store';
-
-import type { IMovingAverage } from '../../models/imoving-average';
-import type { IStatistics } from '../../models/istatistics';
-import type { Question } from '../../models/question';
-import type { State } from '../../models/state';
-import type { VowelId } from '../../models/vowel';
 import type { RootState } from '../common';
 
+import { createFeatureSelector, createSelector } from '@ngrx/store';
+import {
+  questionsSelectors,
+  quizzesSelectors,
+  sessionsSelectors,
+} from '../features';
+
 import { vowels } from '../../vowels';
-// Import selectors directly to avoid circular dependency through index files
-import { questionsSelectors } from '../features/questions/questions.selectors';
-import { quizzesSelectors } from '../features/quizzes/quizzes.selectors';
-import { sessionsSelectors } from '../features/sessions/sessions.selectors';
 
-/**
- * Select the root state.
- */
-export const selectRootState = createFeatureSelector<RootState>('root');
+const selectRootState = createFeatureSelector<RootState>('root');
 
-/**
- * Select the current quiz ID.
- */
-export const selectCurrentQuizId = createSelector(
+const selectCurrentQuizId = createSelector(
   selectRootState,
   state => state.currentQuizId,
 );
 
-/**
- * Select the current quiz.
- */
-export const selectCurrentQuiz = createSelector(
+const selectCurrentQuiz = createSelector(
   quizzesSelectors.selectQuizzesEntities,
   selectCurrentQuizId,
-
-  (quizzes, quizId) =>
-    quizId !== undefined ? (quizzes as any)[quizId] : undefined,
+  (quizzes: Dictionary<Quiz>, quizId) =>
+    quizId === void 0 ? void 0 : quizzes[quizId],
 );
 
-/**
- * Select the vowel IDs for the current quiz.
- */
-export const selectCurrentQuizVowelIds = createSelector(
+const selectCurrentQuizVowelIds = createSelector(
   selectCurrentQuiz,
   quiz => quiz?.vowels,
 );
 
-/**
- * Select sessions for the current quiz.
- */
-export const selectCurrentQuizSessions = createSelector(
+const getQuizSessions = (
+  quiz: Quiz,
+  sessions: Dictionary<Session>,
+): Session[] => {
+  const quizSessions: Session[] = [];
+  for (const session of Object.values(sessions)) {
+    if (session !== void 0 && session.quizId === quiz.id) {
+      quizSessions.push(session);
+    }
+  }
+  return quizSessions;
+};
+
+const hasUnansweredQuestions = (
+  session: Session,
+  questions: Dictionary<Question>,
+): boolean => {
+  for (const question of Object.values(questions)) {
+    if (question !== void 0 && question.sessionId === session.id) {
+      if (!question.answered) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+};
+
+const findNotFinishedSession = (
+  sessions: Session[],
+  questions: Dictionary<Question>,
+): Session | undefined => {
+  for (const session of sessions) {
+    if (hasUnansweredQuestions(session, questions)) {
+      return session;
+    }
+  }
+
+  return void 0;
+};
+
+const resolveCurrentSession = (
+  quiz: Quiz | undefined,
+  sessions: Dictionary<Session>,
+  questions: Dictionary<Question>,
+): Session | undefined => {
+  if (quiz === void 0) {
+    return void 0;
+  }
+
+  if (quiz.currentSessionId !== void 0) {
+    return sessions[quiz.currentSessionId];
+  }
+
+  const quizSessions = getQuizSessions(quiz, sessions);
+  const notFinished = findNotFinishedSession(quizSessions, questions);
+  if (notFinished !== void 0) {
+    return notFinished;
+  }
+
+  return quizSessions.at(-1);
+};
+
+const selectCurrentQuizSessions = createSelector(
   selectCurrentQuiz,
   sessionsSelectors.selectSessionsEntities,
-  (quiz, sessions) => {
-    if (!quiz) {
+  (quiz, sessions): Session[] => {
+    if (quiz === void 0) {
       return [];
     }
-    return Object.values(sessions)
-      .filter(
-        (session): session is NonNullable<typeof session> =>
-          session !== undefined && session.quizId === quiz.id,
-      )
-      .sort((session1, session2) =>
-        session1.creationDate.localeCompare(session2.creationDate),
-      );
+
+    return getQuizSessions(quiz, sessions).toSorted((session1, session2) =>
+      session1.creationDate.localeCompare(session2.creationDate),
+    );
+  },
+);
+
+const selectCurrentQuizSessionsRecord = createSelector(
+  selectCurrentQuizSessions,
+  sessions => {
+    const record: Record<string, Session> = {};
+    for (const session of sessions) {
+      record[session.id] = session;
+    }
+    return record;
   },
 );
 
 /**
- * Select sessions for the current quiz as a record.
+ * Gets questions for a session from the questions entity map.
+ * @param sessionId The session identifier to match.
+ * @param questions The questions entity map.
+ * @returns The questions belonging to the session.
  */
-export const selectCurrentQuizSessionsRecord = createSelector(
-  selectCurrentQuizSessions,
-  sessions =>
-    sessions.reduce<Record<string, (typeof sessions)[number]>>(
-      (acc, session) => {
-        acc[session.id] = session;
-        return acc;
-      },
-      {},
-    ),
-);
+function getQuestionsForSession(
+  sessionId: SessionId,
+  questions: Dictionary<Question>,
+): Question[] {
+  const sessionQuestions: Question[] = [];
+  for (const question of Object.values(questions)) {
+    if (question !== void 0 && question.sessionId === sessionId) {
+      sessionQuestions.push(question);
+    }
+  }
+  return sessionQuestions;
+}
 
-/**
- * Select the current session for the current quiz.
- */
-export const selectCurrentSession = createSelector(
+const selectCurrentSession = createSelector(
   selectCurrentQuiz,
   sessionsSelectors.selectSessionsEntities,
   questionsSelectors.selectQuestionsEntities,
-  (quiz, sessions, questions) => {
-    if (!quiz) {
-      return undefined;
-    }
-
-    if (quiz.currentSessionId) {
-      return sessions[quiz.currentSessionId];
-    }
-
-    // Find a session that's not finished
-    const quizSessions = Object.values(sessions).filter(
-      (session): session is NonNullable<typeof session> =>
-        session !== undefined && session.quizId === quiz.id,
-    );
-    const notFinished = quizSessions.find(session => {
-      const sessionQuestions = Object.values(questions).filter(
-        (question): question is NonNullable<typeof question> =>
-          question?.sessionId === session.id,
-      );
-      return sessionQuestions.some(question => !question.answered);
-    });
-    if (notFinished) {
-      return notFinished;
-    }
-    return quizSessions.at(-1);
-  },
+  (quiz, sessions, questions): Session | undefined =>
+    resolveCurrentSession(quiz, sessions, questions),
 );
 
-/**
- * Select the current question index.
- */
-export const selectCurrentQuestionIndex = createSelector(
+const selectCurrentQuestionIndex = createSelector(
   selectCurrentSession,
   session => session?.currentQuestionIndex,
 );
 
-/**
- * Select questions for the current session.
- */
-export const selectCurrentSessionQuestions = createSelector(
+const selectCurrentSessionQuestions = createSelector(
   selectCurrentSession,
   questionsSelectors.selectQuestionsEntities,
-  (session, questions) => {
-    if (!session) {
-      return undefined;
+  (session, questions): Record<number, Question> | undefined => {
+    if (session === void 0) {
+      return void 0;
     }
-    return Object.values(questions)
-      .filter(
-        (question): question is NonNullable<typeof question> =>
-          question?.sessionId === session.id,
-      )
-      .sort((question1, question2) => question1.index - question2.index)
-      .reduce<Record<number, Question>>((acc, question) => {
-        acc[question.index] = question;
-        return acc;
-      }, {});
+
+    const sessionQuestions = getQuestionsForSession(
+      session.id,
+      questions,
+    ).toSorted((question1, question2) => question1.index - question2.index);
+
+    const record: Record<number, Question> = {};
+    for (const question of sessionQuestions) {
+      record[question.index] = question;
+    }
+    return record;
   },
 );
 
-/**
- * Select the number of questions in the current session.
- */
-export const selectQuestionsLength = createSelector(
+const selectQuestionsLength = createSelector(
   selectCurrentSessionQuestions,
-  questions => (questions ? Object.keys(questions).length : undefined),
+  questions => (questions !== void 0 ? Object.keys(questions).length : void 0),
 );
 
-/**
- * Select the current question.
- */
-export const selectCurrentQuestion = createSelector(
+const selectCurrentQuestion = createSelector(
   selectCurrentSessionQuestions,
   selectCurrentQuestionIndex,
   (questions, index) =>
-    index !== undefined && questions ? questions[index] : undefined,
+    index !== void 0 && questions !== void 0 ? questions[index] : void 0,
 );
 
-/**
- * Select the current question's selected answer.
- */
-export const selectCurrentQuestionSelectedAnswer = createSelector(
+const selectCurrentQuestionSelectedAnswer = createSelector(
   selectCurrentQuestion,
   question => question?.selectedAnswer,
 );
 
-/**
- * Select whether the current question is answered.
- */
-export const selectCurrentQuestionAnswered = createSelector(
+const selectCurrentQuestionAnswered = createSelector(
   selectCurrentQuestion,
   question => question?.answered,
 );
 
-/**
- * Select whether the current session is finished.
- */
-export const selectFinished = createSelector(
+const selectFinished = createSelector(
   selectCurrentSessionQuestions,
-  questions =>
-    questions !== undefined &&
-    !Object.values(questions ?? {}).some(
-      question => question && !question.answered,
-    ),
+  questions => {
+    if (questions === void 0) {
+      return false;
+    }
+
+    return Object.values(questions).every(question => question.answered);
+  },
 );
 
 /**
- * Helper to get questions for a session.
- * @param sessionId
- * @param questions
- * @example
- * ```typescript
- * ```
+ * Computes statistics for a set of questions.
+ * @param questions The questions to summarize.
+ * @param totalItems The total number of items in the quiz.
+ * @returns The aggregated statistics.
  */
-const getQuestionsForSession = (
-  sessionId: string,
-  questions: Dictionary<Question>,
-) =>
-  Object.values(questions).filter(
-    (question): question is Question => question?.sessionId === sessionId,
-  );
+function computeStatistics(
+  questions: Question[],
+  totalItems: number,
+): IStatistics {
+  let answered = 0;
+  let correct = 0;
+  let currentStreak = 0;
+  let longestStreak = 0;
+  let wrong = 0;
+  const seen = new Set<VowelId>();
 
-/**
- * Select statistics by session.
- */
-export const selectStatsBySession = createSelector(
-  selectCurrentQuizSessions,
-  questionsSelectors.selectQuestionsEntities,
-  (sessions, questions) =>
-    sessions
-      .map(session => {
-        const sessionQuestions = getQuestionsForSession(session.id, questions);
-        const stat = sessionQuestions.reduce(
-          (acc, curr) => {
-            acc.seen.add(curr.vowel.id);
+  for (const question of questions) {
+    seen.add(question.vowel.id);
 
-            if (curr.answered) {
-              acc.answered++;
+    if (question.answered) {
+      answered += 1;
 
-              if (curr.selectedAnswer === curr.vowel.id) {
-                acc.correct++;
-                acc.currentStreak++;
-                acc.longestStreak = Math.max(
-                  acc.longestStreak,
-                  acc.currentStreak,
-                );
-              } else if (curr.selectedAnswer !== undefined) {
-                acc.wrong++;
-                acc.currentStreak = 0;
-              }
-            }
+      if (question.selectedAnswer === question.vowel.id) {
+        correct += 1;
+        currentStreak += 1;
+        if (currentStreak > longestStreak) {
+          longestStreak = currentStreak;
+        }
+      } else if (question.selectedAnswer !== void 0) {
+        wrong += 1;
+        currentStreak = 0;
+      }
+    }
+  }
 
-            return acc;
-          },
-          {
-            answered: 0,
-            correct: 0,
-            currentStreak: 0,
-            longestStreak: 0,
-            seen: new Set<VowelId>(),
-            wrong: 0,
-          },
-        );
+  const seenLength = seen.size;
+  return {
+    answered,
+    correct,
+    currentStreak,
+    itens: totalItems,
+    longestStreak,
+    seen,
+    seenLength,
+    unSeen: totalItems - seenLength,
+    wrong,
+  };
+}
 
-        const itens = sessionQuestions.length;
-        const seenLength = stat.seen.size;
-        return {
-          ...stat,
-          itens,
-          seenLength,
-          unSeen: itens - seenLength,
-        } satisfies IStatistics;
-      })
-      .reverse(),
-);
-
-/**
- * Select total stats across all sessions.
- */
-export const selectTotalStats = createSelector(
+const selectStatsBySession = createSelector(
   selectCurrentQuizSessions,
   questionsSelectors.selectQuestionsEntities,
   (sessions, questions) => {
-    const stats = sessions
-      .flatMap(session => getQuestionsForSession(session.id, questions))
-      .reduce(
-        (acc, curr) => {
-          acc.seen.add(curr.vowel.id);
+    const stats = sessions.map(session => {
+      const sessionQuestions = getQuestionsForSession(session.id, questions);
+      return computeStatistics(sessionQuestions, sessionQuestions.length);
+    });
 
-          if (curr.answered) {
-            acc.answered++;
+    return stats.toReversed();
+  },
+);
 
-            if (curr.selectedAnswer === curr.vowel.id) {
-              acc.correct++;
-              acc.currentStreak++;
-              acc.longestStreak = Math.max(
-                acc.longestStreak,
-                acc.currentStreak,
-              );
-            } else if (curr.selectedAnswer !== undefined) {
-              acc.wrong++;
-              acc.currentStreak = 0;
-            }
-          }
-
-          return acc;
-        },
-        {
-          answered: 0,
-          correct: 0,
-          currentStreak: 0,
-          longestStreak: 0,
-          seen: new Set<VowelId>(),
-          wrong: 0,
-        },
-      );
-
-    const itens = Object.keys(vowels).length;
-    const seenLength = stats.seen.size;
-    return {
-      ...stats,
-      itens,
-      seenLength,
-      unSeen: itens - seenLength,
-    } satisfies IStatistics;
+const selectTotalStats = createSelector(
+  selectCurrentQuizSessions,
+  questionsSelectors.selectQuestionsEntities,
+  (sessions, questions) => {
+    const allQuestions: Question[] = [];
+    for (const session of sessions) {
+      allQuestions.push(...getQuestionsForSession(session.id, questions));
+    }
+    return computeStatistics(allQuestions, Object.keys(vowels).length);
   },
 );
 
 const defaultPeriods = [10, 25, 50, 100];
 
-/**
- * Select moving averages for completed sessions.
- */
-export const selectMovingAverages = createSelector(
+const selectMovingAverages = createSelector(
   selectCurrentQuizSessions,
   questionsSelectors.selectQuestionsEntities,
-  (sessions, questions) => {
-    const completed = sessions.filter(session => {
+  (sessions, questions): IMovingAverage[] => {
+    const completed: Session[] = [];
+    for (const session of sessions) {
       const sessionQuestions = getQuestionsForSession(session.id, questions);
-      return !sessionQuestions.some(question => !question.answered);
-    });
+      if (!sessionQuestions.some(question => question.answered === false)) {
+        completed.push(session);
+      }
+    }
 
     const { length } = completed;
     if (length === 0) {
@@ -347,34 +318,37 @@ export const selectMovingAverages = createSelector(
       const corrects = sessionQuestions.filter(
         question => question.selectedAnswer === question.vowel.id,
       ).length;
-      const questionsLength = sessionQuestions.length;
-      return corrects / questionsLength;
+      return corrects / sessionQuestions.length;
     });
 
-    const periods = Array.from(
-      new Set([length, ...defaultPeriods.filter(period => period <= length)]),
-    )
+    const periods = [
+      ...new Set([
+        length,
+        ...defaultPeriods.filter(period => period <= length),
+      ]),
+    ]
       .filter(period => period > 0 && period <= length)
-      .sort((period1, period2) => period1 - period2);
+      .toSorted((period1, period2) => period1 - period2);
 
-    const averages = periods.map(
-      period =>
-        ({
-          length: period,
-          type: 'SMA',
-          value:
-            rates.slice(-period).reduce((sum, rate) => sum + rate, 0) / period,
-        }) as IMovingAverage,
-    );
+    const averages: IMovingAverage[] = [];
+    for (const period of periods) {
+      let sum = 0;
+      const windowRates = rates.slice(-period);
+      for (const rate of windowRates) {
+        sum += rate;
+      }
+      averages.push({
+        length: period,
+        type: 'SMA',
+        value: sum / period,
+      });
+    }
 
     return averages;
   },
 );
 
-/**
- * Select all answered questions.
- */
-export const selectAllAnsweredQuestions = createSelector(
+const selectAllAnsweredQuestions = createSelector(
   selectCurrentQuizSessions,
   questionsSelectors.selectQuestionsEntities,
   (sessions, questions) =>
@@ -389,28 +363,26 @@ export const selectAllAnsweredQuestions = createSelector(
       })),
 );
 
-/**
- * Select the full application state (for compatibility).
- */
-export const selectAppState = createSelector(
-  selectRootState,
+const selectEntityMaps = createSelector(
   quizzesSelectors.selectQuizzesEntities,
   sessionsSelectors.selectSessionsEntities,
   questionsSelectors.selectQuestionsEntities,
+  (quizzes, sessions, questions) => ({ quizzes, sessions, questions }),
+);
 
-  (root, quizzes, sessions, questions): State => ({
+const selectAppState = createSelector(
+  selectRootState,
+  selectEntityMaps,
+  (root, entities): State => ({
     currentQuizId: root.currentQuizId,
-    questions,
-    quizzes,
-    sessions,
+    questions: entities.questions,
+    quizzes: entities.quizzes,
+    sessions: entities.sessions,
     version: root.version,
   }),
 );
 
-/**
- * All root selectors.
- */
-export const rootSelectors = {
+const rootSelectors = {
   selectAllAnsweredQuestions,
   selectAppState,
   selectCurrentQuestion,
@@ -431,3 +403,27 @@ export const rootSelectors = {
   selectStatsBySession,
   selectTotalStats,
 } as const;
+
+export {
+  rootSelectors,
+  selectAllAnsweredQuestions,
+  selectAppState,
+  selectCurrentQuestion,
+  selectCurrentQuestionAnswered,
+  selectCurrentQuestionIndex,
+  selectCurrentQuestionSelectedAnswer,
+  selectCurrentQuiz,
+  selectCurrentQuizId,
+  selectCurrentQuizSessions,
+  selectCurrentQuizSessionsRecord,
+  selectCurrentQuizVowelIds,
+  selectCurrentSession,
+  selectCurrentSessionQuestions,
+  selectEntityMaps,
+  selectFinished,
+  selectMovingAverages,
+  selectQuestionsLength,
+  selectRootState,
+  selectStatsBySession,
+  selectTotalStats,
+};

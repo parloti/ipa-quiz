@@ -1,3 +1,5 @@
+import type { EnvironmentProviders, Provider } from '@angular/core';
+
 import {
   DEFAULT_ROUTER_FEATURENAME,
   provideRouterStore,
@@ -17,7 +19,7 @@ import { RouterSerializer } from './router';
  * ```typescript
  * ```
  */
-export function provideAppStore() {
+export function provideAppStore(): (EnvironmentProviders | Provider)[] {
   return [
     provideStore(
       { [DEFAULT_ROUTER_FEATURENAME]: routerReducer, root: rootReducer },

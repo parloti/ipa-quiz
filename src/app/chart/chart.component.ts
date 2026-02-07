@@ -31,7 +31,7 @@ const CONSTRICTIONS = [
 
 const PLACEMENTS = ['Front', 'Near-front', 'Central', 'Near-back', 'Back'];
 
-  const PADDING = 60;
+const PADDING = 60;
 
 @Component({
   imports: [
@@ -181,7 +181,6 @@ export class ChartComponent {
       })
       .filter(x => x !== null);
   });
-
 
   protected readonly gridLines = this.calculateGridLines();
 

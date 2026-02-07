@@ -1,0 +1,9 @@
+{
+  "hasGit": true,
+  "hasHtml": true,
+  "hasStyles": true,
+  "isAngularApp": true,
+  "isNpmPublishable": false,
+  "isWebBrowserApp": true,
+  "usesTypeScript": true
+}

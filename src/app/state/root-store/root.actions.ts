@@ -1,14 +1,13 @@
-import { createAction, props } from '@ngrx/store';
+import type { QuizId, State } from '@app/models';
 
-import type { QuizId } from '../../models/quiz';
-import type { State } from '../../models/state';
+import { createAction, props } from '@ngrx/store';
 
 const SOURCE = '[Root]';
 
 /**
  * Action to set the current quiz ID.
  */
-export const setCurrentQuizId = createAction(
+const setCurrentQuizId = createAction(
   `${SOURCE} Set Current Quiz ID`,
   props<{ quizId: QuizId | undefined }>(),
 );
@@ -16,7 +15,7 @@ export const setCurrentQuizId = createAction(
 /**
  * Action to restore the state from storage.
  */
-export const restoreState = createAction(
+const restoreState = createAction(
   `${SOURCE} Restore State`,
   props<{ restoring: State }>(),
 );
@@ -24,13 +23,15 @@ export const restoreState = createAction(
 /**
  * Action to go back.
  */
-export const goBack = createAction(`${SOURCE} Go Back`);
+const goBack = createAction(`${SOURCE} Go Back`);
 
 /**
  * All root actions.
  */
-export const rootActions = {
+const rootActions = {
   goBack,
   restoreState,
   setCurrentQuizId,
 } as const;
+
+export { goBack, restoreState, rootActions, setCurrentQuizId };

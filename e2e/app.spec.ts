@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { test } from 'vitest';
 
 test('homepage lists quizzes and opens quiz practice', async ({ page }) => {
   await page.goto('/');

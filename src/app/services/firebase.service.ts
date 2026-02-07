@@ -2,53 +2,43 @@ import type { FirebaseApp, FirebaseOptions } from 'firebase/app';
 import type { Firestore } from 'firebase/firestore';
 
 import { Injectable } from '@angular/core';
+import { environment } from '@app/environments';
 import { getApp, initializeApp } from 'firebase/app';
-import { enableIndexedDbPersistence, getFirestore } from 'firebase/firestore';
+import {
+  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+} from 'firebase/firestore';
 
-import { environment } from '../../environments/environment';
-
+// eslint-disable-next-line new-cap -- Angular decorators are factory calls.
 @Injectable({ providedIn: 'root' })
 export class FirebaseService {
   private app: FirebaseApp | undefined;
 
   private db: Firestore | undefined;
 
-  getFirestore(): Firestore | undefined {
-    if (this.db) {
+  public getFirestore(): Firestore | undefined {
+    if (this.db !== void 0) {
       return this.db;
     }
     const app = this.init();
-    if (!app) {
-      return undefined;
+    if (app === void 0) {
+      return void 0;
     }
-    try {
-      this.db = getFirestore(app);
-      return this.db;
-    } catch {
-      return undefined;
-    }
+    this.initializeFirestore();
+    return this.db;
   }
 
-  init(): FirebaseApp | undefined {
-    if (this.app) {
+  public init(): FirebaseApp | undefined {
+    if (this.app !== void 0) {
       return this.app;
     }
     const cfg = environment.firebaseConfig as FirebaseOptions | undefined;
-    if (!cfg) {
-      return undefined;
+    if (cfg === void 0) {
+      return void 0;
     }
     return this.initializeFirebaseApp(cfg);
-  }
-
-  private enablePersistence(): void {
-    if (!this.db) {
-      return;
-    }
-    try {
-      enableIndexedDbPersistence(this.db).catch(() => {});
-    } catch {
-      // ignore
-    }
   }
 
   private initializeFirebaseApp(cfg: FirebaseOptions): FirebaseApp | undefined {
@@ -56,27 +46,36 @@ export class FirebaseService {
       this.app = initializeApp(cfg);
       this.initializeFirestore();
       return this.app;
-    } catch (error) {
-      return this.tryGetExistingApp(error);
+    } catch {
+      return this.tryGetExistingApp();
     }
   }
 
   private initializeFirestore(): void {
+    if (this.app === void 0) {
+      return;
+    }
     try {
-      this.db = getFirestore(this.app!);
-      this.enablePersistence();
+      this.db = initializeFirestore(this.app, {
+        localCache: persistentLocalCache({
+          tabManager: persistentMultipleTabManager(),
+        }),
+      });
     } catch {
-      // ignore
+      try {
+        this.db = getFirestore(this.app);
+      } catch {
+        // ignore
+      }
     }
   }
 
-  private tryGetExistingApp(error: unknown): FirebaseApp | undefined {
+  private tryGetExistingApp(): FirebaseApp | undefined {
     try {
       this.app = getApp();
       return this.app;
     } catch {
-      console.warn('Firebase init failed', error);
-      return undefined;
+      return void 0;
     }
   }
 }

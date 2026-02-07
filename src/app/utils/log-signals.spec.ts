@@ -25,9 +25,9 @@ describe('logSignals decorator', () => {
     fixture.detectChanges();
 
     // Check that console methods were called (without checking arguments)
-    expect(consoleSpy).toHaveBeenCalled();
-    expect(logSpy).toHaveBeenCalled();
-    expect(groupEndSpy).toHaveBeenCalled();
+    expect(consoleSpy).toHaveBeenCalledWith();
+    expect(logSpy).toHaveBeenCalledWith();
+    expect(groupEndSpy).toHaveBeenCalledWith();
 
     consoleSpy.mockRestore();
     logSpy.mockRestore();

@@ -167,7 +167,9 @@ describe(ChartComponent, () => {
 
       // Should only show the 3 vowels from the quiz
       expect(vowelNodes).toHaveLength(3);
-      expect(vowelNodes.map(node => node.vowel.id)).toEqual(subsetVowelIds);
+      expect(vowelNodes.map(node => node.vowel.id)).toStrictEqual(
+        subsetVowelIds,
+      );
     });
   });
 
@@ -187,7 +189,7 @@ describe(ChartComponent, () => {
       const verticalLines = gridLines.filter(line => line.type === 'vertical');
 
       expect(verticalLines).toHaveLength(5);
-      expect(verticalLines.map(line => line.label)).toEqual([
+      expect(verticalLines.map(line => line.label)).toStrictEqual([
         'Front',
         'Near-front',
         'Central',
@@ -203,7 +205,7 @@ describe(ChartComponent, () => {
       );
 
       expect(horizontalLines).toHaveLength(7);
-      expect(horizontalLines.map(line => line.label)).toEqual([
+      expect(horizontalLines.map(line => line.label)).toStrictEqual([
         'Close',
         'Near-close',
         'Close-mid',
@@ -281,7 +283,7 @@ describe(ChartComponent, () => {
 
       const vectors = component.confusionVectors();
 
-      expect(vectors).toEqual([]);
+      expect(vectors).toStrictEqual([]);
     });
 
     it('should return empty array when confusionData is empty', () => {
@@ -290,7 +292,7 @@ describe(ChartComponent, () => {
 
       const vectors = component.confusionVectors();
 
-      expect(vectors).toEqual([]);
+      expect(vectors).toStrictEqual([]);
     });
 
     it('should generate vectors for valid confusion data', () => {

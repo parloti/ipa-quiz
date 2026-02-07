@@ -1,4 +1,5 @@
-import type { User } from 'firebase/auth';
+import type { Auth, User } from 'firebase/auth';
+import type { Subscription } from 'rxjs';
 
 import { inject, Injectable } from '@angular/core';
 import {
@@ -11,17 +12,12 @@ import {
   signInWithPopup,
   signOut,
 } from 'firebase/auth';
-import { BehaviorSubject } from 'rxjs';
+import { defer, Observable, of, shareReplay, tap } from 'rxjs';
 
 import type { Question } from '../models/question';
+import type { State } from '../models/state';
 
-import {
-  AppStore,
-  enrichQuestionsWithSounds,
-  QuestionsStore,
-  QuizzesStore,
-  SessionsStore,
-} from '../state';
+import { AppStore, enrichQuestionsWithSounds } from '../state';
 import { CloudSyncService } from './cloud-sync.service';
 import { FirebaseService } from './firebase.service';
 import { PhonemeSoundsService } from './phoneme-sounds.service';
@@ -34,11 +30,13 @@ import { PhonemeSoundsService } from './phoneme-sounds.service';
  */
 @Injectable({ providedIn: 'root' })
 export class FirebaseAuthService {
-  public readonly user$ = new BehaviorSubject<null | User>(null);
+  public readonly user$ = this.createAuthStateStream();
 
   private readonly appStore = inject(AppStore);
 
-  private authInitialized = false;
+  private auth: Auth | undefined;
+
+  private authStateSubscription: Subscription | undefined;
 
   private readonly cloudSync = inject(CloudSyncService);
 
@@ -46,117 +44,119 @@ export class FirebaseAuthService {
 
   private readonly phonemeSoundsService = inject(PhonemeSoundsService);
 
-  init(): void {
-    if (this.authInitialized) {
+  public init(): void {
+    if (this.authStateSubscription !== void 0) {
       return;
     }
-    const app = this.firebaseService.init();
-    if (!app) {
+    if (this.getAuthInstance() === void 0) {
       return;
     }
-    const auth = getAuth(app);
-    onAuthStateChanged(auth, user => {
-      void this.handleUser(user);
-    });
-    this.authInitialized = true;
+    this.authStateSubscription = this.user$.subscribe();
   }
 
-  async signInAnonymously(): Promise<void> {
+  public async signInAnonymously(): Promise<void> {
     this.init();
-    const app = this.firebaseService.init();
-    if (!app) {
+    const auth = this.getAuthInstance();
+    if (auth === void 0) {
       return;
     }
-    const auth = getAuth(app);
     await signInAnonymously(auth);
   }
 
-  async signInWithEmail(email: string, pass: string): Promise<void> {
+  public async signInWithEmail(email: string, pass: string): Promise<void> {
     this.init();
-    const app = this.firebaseService.init();
-    if (!app) {
+    const auth = this.getAuthInstance();
+    if (auth === void 0) {
       return;
     }
-    const auth = getAuth(app);
     await signInWithEmailAndPassword(auth, email, pass);
   }
 
-  async signInWithGoogle(): Promise<void> {
+  public async signInWithGoogle(): Promise<void> {
     this.init();
-    const app = this.firebaseService.init();
-    if (!app) {
+    const auth = this.getAuthInstance();
+    if (auth === void 0) {
       return;
     }
-    const auth = getAuth(app);
     await signInWithPopup(auth, new GoogleAuthProvider());
   }
 
-  async signOut(): Promise<void> {
-    const app = this.firebaseService.init();
-    if (!app) {
+  public async signOut(): Promise<void> {
+    const auth = this.getAuthInstance();
+    if (auth === void 0) {
       return;
     }
-    const auth = getAuth(app);
     await signOut(auth);
-    this.cloudSync.setUser(undefined as any, undefined);
+    this.cloudSync.clearUser();
   }
 
-  async signUpWithEmail(email: string, pass: string): Promise<void> {
+  public async signUpWithEmail(email: string, pass: string): Promise<void> {
     this.init();
-    const app = this.firebaseService.init();
-    if (!app) {
+    const auth = this.getAuthInstance();
+    if (auth === void 0) {
       return;
     }
-    const auth = getAuth(app);
     await createUserWithEmailAndPassword(auth, email, pass);
   }
 
-  private async enrichAndRestoreState(
-    remote: import('../models/state').State,
-  ): Promise<void> {
-    const allQuestions: Question[] = Object.values(
-      remote.questions ?? {},
-    ).filter(
-      (question): question is NonNullable<typeof question> =>
-        question !== undefined,
+  private createAuthStateStream(): Observable<null | User> {
+    return defer(() => {
+      const auth = this.getAuthInstance();
+      if (auth === void 0) {
+        return of(null);
+      }
+      return new Observable<null | User>(subscriber => {
+        const unsubscribe = onAuthStateChanged(
+          auth,
+          user => {
+            subscriber.next(user);
+          },
+          error => {
+            subscriber.error(error);
+          },
+        );
+        return unsubscribe;
+      });
+    }).pipe(
+      tap(user => {
+        void this.handleUser(user);
+      }),
+      shareReplay({ bufferSize: 1, refCount: true }),
+    );
+  }
+
+  private async enrichAndRestoreState(const allQues    (question): question is NonNullable<typeof question> =>
+        question !== void 0,
     );
     if (allQuestions.length > 0) {
       await enrichQuestionsWithSounds(allQuestions, this.phonemeSoundsService);
     }
-    console.info(
-      '[FirebaseAuth] remote state fetched, dispatching restoreState',
-    );
     this.appStore.restoreState(remote);
   }
 
-  private async getIdTokenSafe(user: User): Promise<string | undefined> {
-    try {
-      return await user.getIdToken();
-    } catch (error) {
-      console.warn('Failed to obtain ID token for cloud sync', error);
-      return undefined;
+  private getAuthInstance(): Auth | undefined {
+    if (this.auth !== void 0) {
+      return this.auth;
     }
+    const app = this.firebaseService.init();
+    if (app === void 0) {
+      return void 0;
+    }
+    this.auth = getAuth(app);
+    return this.auth;
   }
 
-  private async handleUser(user: null | User) {
-    this.user$.next(user);
-    if (!user) {
-      this.cloudSync.setUser(undefined as any, undefined);
+  private async handleUser(user: null | User): Promise<void> {
+    if (user === null) {
+      this.cloudSync.clearUser();
       return;
     }
-
-    const idToken = await this.getIdTokenSafe(user);
-
-    console.info('[FirebaseAuth] detected user', {
-      anonymous: user.isAnonymous,
-      uid: user.uid,
-    });
 
     await this.restoreRemoteStateIfExists(user.uid);
 
     // Now that we've attempted to restore remote state, enable cloud sync for this user
     try {
-      this.cloudSync.setUser(user.uid, idToken);
+      this.cloudSync.setUser(user.uid);
     } catch {
       // setUser is simple, but ignore errors just in case
     }
@@ -164,15 +164,13 @@ export class FirebaseAuthService {
 
   private async restoreRemoteStateIfExists(uid: string): Promise<void> {
     try {
-      console.info('[FirebaseAuth] attempting to fetch remote state for', uid);
       const remote = await this.cloudSync.fetchRemoteState(uid);
-      if (!remote) {
-        console.info('[FirebaseAuth] no remote state found for', uid);
+      if (remote === void 0) {
         return;
       }
       await this.enrichAndRestoreState(remote);
-    } catch (error) {
-      console.warn('Failed to restore remote state', error);
+    } catch {
+      // ignore restore failures
     }
   }
 }

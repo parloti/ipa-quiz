@@ -1,6 +1,8 @@
-import type { Action } from '@ngrx/store';
+import type { ISODate, Question, Quiz, Session, SessionId } from '@app/models';
+import type { Dictionary } from '@ngrx/entity';
+import type { Store } from '@ngrx/store';
 
-import { inject, Injectable } from '@angular/core';
+import { Injectable as injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   Actions,
@@ -8,7 +10,6 @@ import {
   ofType,
   ROOT_EFFECTS_INIT,
 } from '@ngrx/effects';
-import { Store } from '@ngrx/store';
 import {
   combineLatest,
   concatMap,
@@ -22,69 +23,87 @@ import {
   withLatestFrom,
 } from 'rxjs';
 
-import type { ISODate } from '../../models/iso-date';
-import type { Quiz } from '../../models/quiz';
-import type { SessionId } from '../../models/session';
-
-import { CloudSyncService } from '../../services/cloud-sync.service';
-import { FirebaseAuthService } from '../../services/firebase-auth.service';
-import { PhonemeSoundsService } from '../../services/phoneme-sounds.service';
+import {
+  CloudSyncService,
+  FirebaseAuthService,
+  PhonemeSoundsService,
+} from '@app/root/services';
 import { createQuestionsWithSounds } from '../create-questions';
-import { questionsActions } from '../features/questions';
-import { quizzesActions, QuizzesFacade } from '../features/quizzes';
+import { questionsActions, questionsSelectors } from '../features/questions';
+import { quizzesActions } from '../features/quizzes';
 import { sessionsActions } from '../features/sessions';
 import { rootActions, RootFacade, rootSelectors } from '../root-store';
 
-@Injectable({
-  providedIn: 'root',
-})
-export class AppEffects {
-  private readonly actions$ = inject<Actions>(Actions);
+const isDefined = <T>(value: T | undefined): value is T => value !== void 0;
 
-  private readonly cloudSyncService = inject(CloudSyncService);
+const hasUnansweredQuestions = (
+  session: Session,
+  questions: Dictionary<Question>,
+): boolean => {
+  for (const question of Object.values(questions)) {
+    if (question !== void 0 && question.sessionId === session.id) {
+      if (!question.answered) {
+        return true;
+      }
+    }
+  }
 
-  private readonly rootFacade = inject(RootFacade);
+  return false;
+};
 
-  /**
-   * Debounced cloud sync: batches rapid changes and sends only diffs.
-   */
-  cloudSync$ = createEffect(
+const createSessionPayload = async (
+  quiz: Quiz,
+  phonemeSoundsService: PhonemeSoundsService,
+): Promise<{
+  creationDate: ISODate;
+  questions: Question[];
+  quizId: Quiz['id'];
+  sessionId: SessionId;
+}> => {
+  const date = new Date();
+  const sessionId = `session-${crypto.randomUUID()}` as SessionId;
+  const creationDate = date.toISOString() as ISODate;
+  const questions = await createQuestionsWithSounds(
+    sessionId,
+    phonemeSoundsService,
+  );
+
+  return {
+    creationDate,
+    questions,
+    quizId: quiz.id,
+    sessionId,
+  };
+};
+
+const createCloudSyncEffect = (
+  actions$: Actions,
+  rootFacade: RootFacade,
+  cloudSyncService: CloudSyncService,
+) =>
+  createEffect(
     () =>
-      this.actions$.pipe(
+      actions$.pipe(
         ofType(ROOT_EFFECTS_INIT),
-        // Wait for the local state stream to emit the current state
         exhaustMap(() =>
-          this.rootFacade.state$.pipe(
-            rxFilter(state => state !== undefined),
-            // Debounce to avoid sending too frequently (3s)
+          rootFacade.state$.pipe(
+            rxFilter(isDefined),
             debounceTime(3000),
-            // call cloud sync but don't dispatch actions
-            mergeMap(async state => this.cloudSyncService.sync(state)),
+            mergeMap(state => cloudSyncService.sync(state)),
           ),
         ),
       ),
     { dispatch: false },
   );
 
-  private readonly phonemeSoundsService = inject(PhonemeSoundsService);
-
-  createQuizSession$ = createEffect(() =>
-    this.actions$.pipe(
+const createQuizSessionEffect = (
+  actions$: Actions,
+  phonemeSoundsService: PhonemeSoundsService,
+) =>
+  createEffect(() =>
+    actions$.pipe(
       ofType(quizzesActions.createQuizSession),
-      mergeMap(async ({ quiz }) => {
-        const date = new Date();
-        const sessionId = `session-${crypto.randomUUID()}` as SessionId;
-        const creationDate = date.toISOString() as ISODate;
-        return createQuestionsWithSounds(
-          sessionId,
-          this.phonemeSoundsService,
-        ).then(questions => ({
-          creationDate,
-          questions,
-          quizId: quiz.id,
-          sessionId,
-        }));
-      }),
+      mergeMap(({ quiz }) => createSessionPayload(quiz, phonemeSoundsService)),
       mergeMap(({ creationDate, questions, quizId, sessionId }) => [
         sessionsActions.addSession({
           session: {
@@ -94,52 +113,34 @@ export class AppEffects {
             quizId,
           },
         }),
-        questionsActions.addMany({
-          questions,
-        }),
-        quizzesActions.openSession({
-          quizId,
-          sessionId,
-        }),
+        questionsActions.addMany({ questions }),
+        quizzesActions.openSession({ quizId, sessionId }),
       ]),
     ),
   );
 
-  private readonly router = inject(Router);
-
-  goBack$ = createEffect(
+const createGoBackEffect = (actions$: Actions, router: Router) =>
+  createEffect(
     () =>
-      this.actions$.pipe(
+      actions$.pipe(
         ofType(rootActions.goBack),
-        tap(() => void this.router.navigate(['/'])),
+        tap(() => void router.navigate(['/'])),
       ),
     { dispatch: false },
   );
 
-  private readonly store$ = inject(Store);
-
-  goToNewSession$ = createEffect(() =>
-    this.actions$.pipe(
+const createGoToNewSessionEffect = (
+  actions$: Actions,
+  store$: Store,
+  phonemeSoundsService: PhonemeSoundsService,
+) =>
+  createEffect(() =>
+    actions$.pipe(
       ofType(sessionsActions.goToNewSession),
       withLatestFrom(
-        this.store$
-          .select(rootSelectors.selectCurrentQuiz)
-          .pipe(filter((quiz): quiz is Quiz => quiz !== undefined)),
+        store$.select(rootSelectors.selectCurrentQuiz).pipe(filter(isDefined)),
       ),
-      mergeMap(async ([, quiz]) => {
-        const date = new Date();
-        const sessionId = `session-${crypto.randomUUID()}` as SessionId;
-        const creationDate = date.toISOString() as ISODate;
-        return createQuestionsWithSounds(
-          sessionId,
-          this.phonemeSoundsService,
-        ).then(questions => ({
-          creationDate,
-          questions,
-          quizId: quiz.id,
-          sessionId,
-        }));
-      }),
+      mergeMap(([, quiz]) => createSessionPayload(quiz, phonemeSoundsService)),
       mergeMap(({ creationDate, questions, quizId, sessionId }) => [
         sessionsActions.addSession({
           session: {
@@ -149,29 +150,24 @@ export class AppEffects {
             quizId,
           },
         }),
-        questionsActions.addMany({
-          questions,
-        }),
-        quizzesActions.openSession({
-          quizId,
-          sessionId,
-        }),
+        questionsActions.addMany({ questions }),
+        quizzesActions.openSession({ quizId, sessionId }),
       ]),
     ),
   );
 
-  loadState$ = createEffect(
+const createLoadStateEffect = (
+  actions$: Actions,
+  firebaseAuth: FirebaseAuthService,
+) =>
+  createEffect(
     () =>
-      this.actions$.pipe(
+      actions$.pipe(
         ofType(ROOT_EFFECTS_INIT),
         tap(() => {
           try {
-            /*
-             * Initialize Firebase auth. Do NOT auto-sign-in anonymously here;
-             * allow the user to choose anonymous sign-in from the login UI.
-             */
-            this.firebaseAuth.init();
-          } catch (_e) {
+            firebaseAuth.init();
+          } catch {
             // ignore initialization errors
           }
         }),
@@ -179,52 +175,43 @@ export class AppEffects {
     { dispatch: false },
   );
 
-  openQuiz$ = createEffect(
+const createOpenQuizEffect = (actions$: Actions, router: Router) =>
+  createEffect(
     () =>
-      this.actions$.pipe(
+      actions$.pipe(
         ofType(quizzesActions.openQuiz),
-        concatMap(async ({ quizId }) =>
-          this.router.navigate([`/quiz-home/${quizId}`]),
-        ),
+        concatMap(({ quizId }) => router.navigate([`/quiz-home/${quizId}`])),
       ),
     { dispatch: false },
   );
 
-  practiceOpened$ = createEffect(() =>
-    this.actions$.pipe(
+const createPracticeOpenedEffect = (actions$: Actions, store$: Store) =>
+  createEffect(() =>
+    actions$.pipe(
       ofType(quizzesActions.practiceOpened),
       withLatestFrom(
         combineLatest({
-          currentSession: this.store$.select(
-            rootSelectors.selectCurrentSession,
-          ),
-          notFinished: this.store$.select(rootSelectors.selectCurrentQuiz).pipe(
-            filter((quiz): quiz is Quiz => quiz !== undefined),
+          currentSession: store$.select(rootSelectors.selectCurrentSession),
+          notFinished: store$.select(rootSelectors.selectCurrentQuiz).pipe(
+            filter(isDefined),
             withLatestFrom(
-              this.store$.select(rootSelectors.selectCurrentQuizSessions),
-              this.store$.select(
-                (state: any) => state.questions?.entities ?? {},
-              ),
+              store$.select(rootSelectors.selectCurrentQuizSessions),
+              store$.select(questionsSelectors.selectQuestionsEntities),
             ),
-            map(([_quiz, sessions, questions]) =>
-              sessions.find(session => {
-                const sessionQuestions = Object.values(questions).filter(
-                  (question: any) => question.sessionId === session.id,
-                );
-                return sessionQuestions.some(
-                  (question: any) => !question.answered,
-                );
-              }),
+            map(([, sessions, questions]) =>
+              sessions.find(session =>
+                hasUnansweredQuestions(session, questions),
+              ),
             ),
           ),
         }),
       ),
       filter(
         ([, { currentSession, notFinished }]) =>
-          currentSession === undefined || notFinished !== undefined,
+          currentSession === void 0 || notFinished !== void 0,
       ),
       map(([, { notFinished }]) =>
-        notFinished === undefined
+        notFinished === void 0
           ? sessionsActions.goToNewSession()
           : quizzesActions.openSession({
               quizId: notFinished.quizId,
@@ -234,7 +221,42 @@ export class AppEffects {
     ),
   );
 
-  private readonly firebaseAuth = inject(FirebaseAuthService);
+@injectable({
+  providedIn: 'root',
+})
+export class AppEffects {
+  public readonly cloudSync$ = createCloudSyncEffect(
+    this.actions$,
+    this.rootFacade,
+    this.cloudSyncService,
+  );
+  public readonly createQuizSession$ = createQuizSessionEffect(
+    this.actions$,
+    this.phonemeSoundsService,
+  );
+  public readonly goBack$ = createGoBackEffect(this.actions$, this.router);
+  public readonly goToNewSession$ = createGoToNewSessionEffect(
+    this.actions$,
+    this.store$,
+    this.phonemeSoundsService,
+  );
+  public readonly loadState$ = createLoadStateEffect(
+    this.actions$,
+    this.firebaseAuth,
+  );
+  public readonly openQuiz$ = createOpenQuizEffect(this.actions$, this.router);
+  public readonly practiceOpened$ = createPracticeOpenedEffect(
+    this.actions$,
+    this.store$,
+  );
 
-  private readonly quizzesFacade = inject(QuizzesFacade);
+  public constructor(
+    private readonly actions$: Actions,
+    private readonly cloudSyncService: CloudSyncService,
+    private readonly rootFacade: RootFacade,
+    private readonly phonemeSoundsService: PhonemeSoundsService,
+    private readonly router: Router,
+    private readonly store$: Store,
+    private readonly firebaseAuth: FirebaseAuthService,
+  ) {}
 }

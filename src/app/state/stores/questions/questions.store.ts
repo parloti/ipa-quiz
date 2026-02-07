@@ -1,3 +1,12 @@
+import type {
+  ISODate,
+  OptionId,
+  Question,
+  QuestionId,
+  SessionId,
+  VowelId,
+} from '@app/models';
+
 import { computed } from '@angular/core';
 import {
   patchState,
@@ -10,12 +19,6 @@ import {
   updateEntity,
   withEntities,
 } from '@ngrx/signals/entities';
-
-import type { ISODate } from '../../../models/iso-date';
-import type { OptionId } from '../../../models/option';
-import type { Question, QuestionId } from '../../../models/question';
-import type { SessionId } from '../../../models/session';
-import type { VowelId } from '../../../models/vowel';
 
 /**
  * Signal store for managing questions.
@@ -80,7 +83,9 @@ export const QuestionsStore = signalStore(
      * ```
      */
     getBySessionId(sessionId: SessionId): Question[] {
-      return store.entities().filter(q => q.sessionId === sessionId);
+      return store
+        .entities()
+        .filter(question => question.sessionId === sessionId);
     },
 
     /**

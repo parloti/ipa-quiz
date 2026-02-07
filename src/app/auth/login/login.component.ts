@@ -1,3 +1,5 @@
+import type { ValidatorFn } from '@angular/forms';
+
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -9,6 +11,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTabsModule } from '@angular/material/tabs';
 import { Router } from '@angular/router';
+import { FirebaseError } from 'firebase/app';
 import { LogSignals } from 'src/app/utils/log-signals';
 
 import { FirebaseAuthService } from '../../services/firebase-auth.service';
@@ -32,71 +35,96 @@ import { FirebaseAuthService } from '../../services/firebase-auth.service';
 })
 @LogSignals()
 export class LoginComponent {
-  private readonly fb = inject(FormBuilder);
+  private readonly fb = inject(FormBuilder).nonNullable;
 
-  loginForm = this.fb.group({
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(6)]],
+  private readonly minLength6Validator: ValidatorFn = Validators.minLength(6);
+
+  private readonly emailValidator: ValidatorFn = control =>
+    Validators.email(control);
+
+  private readonly requiredValidator: ValidatorFn = control => Validators.minLength(6);
+requrd(corol
+  public readonly loginForm = this.fb.group({
+    email: ['', [this.requiredValidator, this.emailValidator]],
+    password: ['', [this.requiredValidator, this.minLength6Validator]],
   });
 
-  registerForm = this.fb.group({
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(6)]],
+  public readonly registerForm = this.fb.group({
+    email: ['', [this.requiredValidator, this.emailValidator]],
+    password: ['', [this.requiredValidator, this.minLength6Validator]],
   });
 
   private readonly auth = inject(FirebaseAuthService);
 
-  user$ = this.auth.user$;
+  public readonly user$ = this.auth.user$;
 
   private readonly router = inject(Router);
 
   private readonly snackBar = inject(MatSnackBar);
 
-  async continueAnonymous() {
-    try {
+eturn 'Something went wrong. Please try again.';
+  try {
       await this.auth.signInAnonymously();
       this.router.navigate(['/']);
-    } catch (e: any) {
-      this.snackBar.open(e.message, 'Close', { duration: 3000 });
+    } catch (error: unknown) {
+      this.snackBar.open(this.getErrorMessage(error), 'Close', {
+        duration: 3000,
+      });
     }
   }
 
-  async googleLogin() {
+  public async googleLogin(): Promise<void> {
     try {
       await this.auth.signInWithGoogle();
       this.router.navigate(['/']);
-    } catch (e: any) {
-      this.snackBar.open(e.message, 'Close', { duration: 3000 });
+    } catch (error: unknown) {
+      this.snackBar.open(this.getErrorMessage(error), 'Close', {
+        duration: 3000,
+      });
     }
   }
 
-  async logout() {
+  public async logout(): Promise<void> {
     await this.auth.signOut();
   }
 
-  async onLogin() {
+  public async onLogin(): Promise<void> {
     if (this.loginForm.invalid) {
       return;
     }
-    const { email, password } = this.loginForm.value;
+    const { email, password } = this.loginForm.getRawValue();
     try {
-      await this.auth.signInWithEmail(email!, password!);
+      await this.auth.signInWithEmail(email, password);
       this.router.navigate(['/']);
-    } catch (e: any) {
-      this.snackBar.open(e.message, 'Close', { duration: 3000 });
+    } catch (error: unknown) {
+      this.snackBar.open(this.getErrorMessage(error), 'Close', {
+        duration: 3000,
+      });
     }
   }
 
-  async onRegister() {
+  public async onRegister(): Promise<void> {
     if (this.registerForm.invalid) {
       return;
     }
-    const { email, password } = this.registerForm.value;
+    const { email, password } = this.registerForm.getRawValue();
     try {
-      await this.auth.signUpWithEmail(email!, password!);
+      await this.auth.signUpWithEmail(email, password);
       this.router.navigate(['/']);
-    } catch (e: any) {
-      this.snackBar.open(e.message, 'Close', { duration: 3000 });
+    } catch (error: unknown) {
+      this.snackBar.open(this.getErrorMessage(error), 'Close', {
+        duration: 3000,
+      });
     }
-  }
+   }}
+ 
+
+  private getErrorMessage(error: unknown): string {
+    if (error instanceof FirebaseError) {
+      return error.message;
+    }
+    if (error instanceof Error) {
+      return error.message;
+    }
+    return 'Something went wrong. Please try again.';
 }
