@@ -1,22 +1,45 @@
 import type { ComponentFixture } from '@angular/core/testing';
+import type { ISODate, Quiz, QuizId } from '@app/models';
 
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+
+import { QuizService } from '@app/root';
+
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ISODate } from '../models/iso-date';
-import type { Quiz, QuizId } from '../models/quiz';
-
-import { QuizService } from '../services/quiz.service';
-import { QuizzesStore } from '../state';
 import { QuizzesHomeComponent } from './quizzes-home.component';
+
+const buildQuiz = (overrides: Partial<Quiz> = {}): Quiz => ({
+  creationDate: '2024-01-01T00:00:00.000Z' as ISODate,
+  description: 'Test Description',
+  id: 'quiz-1' as QuizId,
+  name: 'Test Quiz',
+  vowels: [],
+  ...overrides,
+});
 
 describe(QuizzesHomeComponent, () => {
   let component: QuizzesHomeComponent;
   let fixture: ComponentFixture<QuizzesHomeComponent>;
+  let quizzesSignal: ReturnType<typeof signal<Quiz[]>>;
+  let quizServiceMock: {
+    openQuiz: ReturnType<typeof vi.fn>;
+    quizzes: ReturnType<typeof signal<Quiz[]>>;
+  };
+  const renderWithQuiz = async (quiz: Quiz): Promise<void> => {
+    quizzesSignal.set([quiz]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+  };
 
   beforeEach(async () => {
+    quizzesSignal = signal<Quiz[]>([]);
+    quizServiceMock = { openQuiz: vi.fn(), quizzes: quizzesSignal };
+
     await TestBed.configureTestingModule({
       imports: [QuizzesHomeComponent],
+      providers: [{ provide: QuizService, useValue: quizServiceMock }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(QuizzesHomeComponent);
@@ -33,13 +56,7 @@ describe(QuizzesHomeComponent, () => {
       const quizService = TestBed.inject(QuizService);
       vi.spyOn(quizService, 'openQuiz');
 
-      const quiz: Quiz = {
-        creationDate: '2024-01-01T00:00:00.000Z' as ISODate,
-        description: 'Test',
-        id: 'quiz-1' as QuizId,
-        name: 'Test Quiz',
-        vowels: [],
-      };
+      const quiz = buildQuiz({ description: 'Test' });
       component.selectQuiz(quiz);
 
       expect(quizService.openQuiz).toHaveBeenCalledWith('quiz-1');
@@ -50,50 +67,37 @@ describe(QuizzesHomeComponent, () => {
       vi.spyOn(quizService, 'openQuiz');
 
       // Add a quiz to the store
-      const quiz: Quiz = {
-        creationDate: '2024-01-01T00:00:00.000Z' as ISODate,
-        description: 'Test Description',
-        id: 'quiz-1' as QuizId,
-        name: 'Quiz 1',
-        vowels: [],
-      };
-      // Add quiz to signal store
-      const quizzesStore = TestBed.inject(QuizzesStore);
-      quizzesStore.addQuiz(quiz);
+      const quiz = buildQuiz({ name: 'Quiz 1' });
 
-      fixture.detectChanges();
-      await fixture.whenStable();
+      await renderWithQuiz(quiz);
 
-      const listItem = fixture.nativeElement.querySelector('li');
-      listItem?.click();
+      const host = fixture.nativeElement as HTMLElement;
+      const listItem = host.querySelector('li');
+
+      expect(listItem).not.toBeNull();
+      listItem!.click();
 
       expect(quizService.openQuiz).toHaveBeenCalledWith('quiz-1');
     });
   });
 
-  describe('quizzes$ getter', () => {
+  describe('quizzes signal', () => {
     it('should return quizzes signal', () => {
-      const signal = component.quizzes$;
+      const signalValue = component.quizzes;
 
-      expect(signal).toBeDefined();
+      expect(signalValue).toBeDefined();
     });
   });
 
   describe('template rendering', () => {
     it('should display quizzes when available', async () => {
-      const quizzesStore = TestBed.inject(QuizzesStore);
-
-      const quiz: Quiz = {
-        creationDate: '2024-01-01T00:00:00.000Z' as ISODate,
+      const quiz = buildQuiz({
         description: 'New Test Description',
         id: 'quiz-new-test' as QuizId,
         name: 'New Test Quiz',
-        vowels: [],
-      };
-      quizzesStore.addQuiz(quiz);
+      });
 
-      fixture.detectChanges();
-      await fixture.whenStable();
+      await renderWithQuiz(quiz);
 
       const compiled = fixture.nativeElement as HTMLElement;
 

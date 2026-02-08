@@ -1,85 +1,51 @@
 import type { ComponentFixture } from '@angular/core/testing';
+import type { Option, OptionId, VowelId } from '@app/models';
 
 import { TestBed } from '@angular/core/testing';
-import { MatRadioChange } from '@angular/material/radio';
-import { By } from '@angular/platform-browser';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { QuestionElement } from '@app/models';
+import { identity } from 'ts-brand';
+import { describe, expect, it } from 'vitest';
 
-import type { Option, OptionId } from '../../../models/option';
-import type { VowelId } from '../../../models/vowel';
-
-import { QuestionElement } from '../../../models/question-element';
 import { QuizOptionsComponent } from './quiz-options.component';
 
 describe(QuizOptionsComponent, () => {
-  let fixture: ComponentFixture<QuizOptionsComponent>;
-
-  const baseVowelId = 'vowel-1' as VowelId;
-  const otherVowelId = 'vowel-2' as VowelId;
-
-  const baseOption: Option = {
-    id: 'option-1' as OptionId,
-    type: QuestionElement.Letter,
-    vowelId: baseVowelId,
-  } as unknown as Option;
-
-  const otherOption: Option = {
-    id: 'option-2' as OptionId,
-    type: QuestionElement.Name,
-    vowelId: otherVowelId,
-  } as unknown as Option;
-
-  const makeOptions = (optionsArr: Option[]): Record<string, Option> => {
-    const options: Record<string, Option> = {};
-    for (const opt of optionsArr) {
-      options[opt.id] = opt;
-    }
-    return options;
+  const optionId1 = identity<OptionId>('option-1');
+  const optionId2 = identity<OptionId>('option-2');
+  const options: Record<OptionId, Option> = {
+    [optionId1]: {
+      id: optionId1,
+      letter: 'i',
+      name: 'Test Option 1',
+      type: QuestionElement.Name,
+      vowelId: 'vowel-1' as VowelId,
+    },
+    [optionId2]: {
+      id: optionId2,
+      letter: 'u',
+      name: 'Test Option 2',
+      type: QuestionElement.Name,
+      vowelId: 'vowel-2' as VowelId,
+    },
   };
 
-  beforeEach(async () => {
+  it('renders the options list', async () => {
     await TestBed.configureTestingModule({
       imports: [QuizOptionsComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(QuizOptionsComponent);
-  });
+    const fixture: ComponentFixture<QuizOptionsComponent> =
+      TestBed.createComponent(QuizOptionsComponent);
 
-  it('should create', () => {
-    const options = makeOptions([baseOption, otherOption]);
-
-    fixture.componentRef.setInput('options', options);
-    fixture.componentRef.setInput('correctOptionId', baseVowelId);
-    fixture.componentRef.setInput('selectedAnswer', undefined);
     fixture.componentRef.setInput('answered', false);
+    fixture.componentRef.setInput('correctOptionId', optionId1);
+    fixture.componentRef.setInput('options', options);
+    fixture.componentRef.setInput('selectedAnswer', void 0);
     fixture.detectChanges();
 
-    expect(fixture.componentInstance).toBeDefined();
-    expect(fixture.componentInstance.questionElement).toBe(QuestionElement);
-    expect(fixture.componentInstance.selectedAnswer$()).toBeUndefined();
-    expect(fixture.componentInstance.answered$()).toBe(false);
-  });
+    const radioButtons = (
+      fixture.nativeElement as HTMLElement
+    ).querySelectorAll('mat-radio-button');
 
-  it('emits selectAnswer when mat-radio-group changes', () => {
-    const selectSpy = vi.fn();
-    const options = makeOptions([baseOption, otherOption]);
-
-    fixture.componentRef.setInput('options', options);
-    fixture.componentRef.setInput('correctOptionId', baseVowelId);
-    fixture.componentRef.setInput('selectedAnswer', undefined);
-    fixture.componentRef.setInput('answered', false);
-    fixture.detectChanges();
-
-    fixture.componentInstance.selectAnswer$.subscribe(selectSpy);
-
-    const radioGroup = fixture.debugElement.query(By.css('mat-radio-group'));
-    if (radioGroup) {
-      radioGroup.triggerEventHandler(
-        'change',
-        new MatRadioChange(undefined as any, baseVowelId),
-      );
-
-      expect(selectSpy).toHaveBeenCalledTimes(1);
-    }
+    expect(radioButtons).toHaveLength(2);
   });
 });

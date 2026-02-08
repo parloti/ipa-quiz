@@ -1,5 +1,6 @@
 import type { Quiz, QuizId, VowelId } from '@app/models';
 import type { MemoizedSelector } from '@ngrx/store';
+
 import type { QuizzesState } from './quizzes.reducer';
 
 import { createFeatureSelector, createSelector } from '@ngrx/store';

@@ -9,12 +9,12 @@
  * ```
  */
 export function shuffle(array: unknown[]): void {
-  const arr = array;
+  const arrayCopy = array;
 
-  for (let idx = arr.length - 1; idx > 0; idx -= 1) {
-    const randIdx = Math.floor(Math.random() * (idx + 1));
-    const temp = arr[idx];
-    arr[idx] = arr[randIdx];
-    arr[randIdx] = temp;
+  for (let index = arrayCopy.length - 1; index > 0; index -= 1) {
+    const randIndex = Math.floor(Math.random() * (index + 1));
+    const temporary = arrayCopy[index];
+    arrayCopy[index] = arrayCopy[randIndex];
+    arrayCopy[randIndex] = temporary;
   }
 }

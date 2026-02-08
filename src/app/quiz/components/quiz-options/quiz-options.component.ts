@@ -1,19 +1,16 @@
 import type { MatRadioChange } from '@angular/material/radio';
+import type { Option, Question, VowelId } from '@app/models';
 
 import { KeyValuePipe, NgClass } from '@angular/common';
-import { Component, input, output } from '@angular/core';
+import { Component as component, input, output } from '@angular/core';
 import { MatRadioModule } from '@angular/material/radio';
+import { QuestionElement } from '@app/models';
+import { logSignals } from '@app/utils';
 import { NgIconComponent } from '@ng-icons/core';
-import { LogSignals } from 'src/app/utils/log-signals';
 
-import type { Option } from '../../../models/option';
-import type { Question } from '../../../models/question';
-import type { VowelId } from '../../../models/vowel';
+import { SoundPlayerComponent } from '../sound-player';
 
-import { QuestionElement } from '../../../models/question-element';
-import { SoundPlayerComponent } from '../sound-player/sound-player.component';
-
-@Component({
+@component({
   imports: [
     MatRadioModule,
     NgClass,
@@ -25,7 +22,7 @@ import { SoundPlayerComponent } from '../sound-player/sound-player.component';
   styleUrls: ['./quiz-options.component.scss'],
   templateUrl: './quiz-options.component.html',
 })
-@LogSignals()
+@logSignals()
 export class QuizOptionsComponent {
   /* v8 ignore next -- @preserve */
   public readonly answered$ = input.required<boolean>({ alias: 'answered' });
@@ -58,7 +55,7 @@ export class QuizOptionsComponent {
     this.nextSound$.emit({ option });
   }
 
-  protected onSelectAnswer(evt: MatRadioChange): void {
-    this.selectAnswer$.emit(evt);
+  protected onSelectAnswer(event: MatRadioChange): void {
+    this.selectAnswer$.emit(event);
   }
 }

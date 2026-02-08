@@ -1,5 +1,6 @@
 import type { QuizId, Session, SessionId } from '@app/models';
 import type { MemoizedSelector } from '@ngrx/store';
+
 import type { SessionsState } from './sessions.reducer';
 
 import { createFeatureSelector, createSelector } from '@ngrx/store';

@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { pipe, switchMap, tap } from 'rxjs';
 
-import { PhonemeSoundsService } from '@app/root/services';
+import { PhonemeSoundsService } from '@app/root';
 import { createQuestionsWithSounds } from '../../create-questions';
 import { QuestionsStore } from '../questions';
 import { QuizzesStore } from '../quizzes';
@@ -17,11 +17,14 @@ import { SessionsStore } from '../sessions';
  */
 @injectable({ providedIn: 'root' })
 export class SessionMethods {
-  private readonly phonemeSoundsService = inject(PhonemeSoundsService);
+  private readonly phonemeSoundsService: PhonemeSoundsService =
+    inject(PhonemeSoundsService);
+
   private readonly questionsStore = inject(QuestionsStore);
+
   private readonly quizzesStore = inject(QuizzesStore);
+
   private readonly sessionsStore = inject(SessionsStore);
-  private readonly router = inject(Router);
 
   public readonly createSession = rxMethod<Quiz>(
     pipe(
@@ -52,6 +55,8 @@ export class SessionMethods {
       }),
     ),
   );
+
+  private readonly router = inject(Router);
 
   public readonly goToNewSession = rxMethod<undefined>(
     pipe(
@@ -101,7 +106,12 @@ export class SessionMethods {
       const sessionQuestions = this.questionsStore
         .entities()
         .filter(question => question.sessionId === session.id);
-      return sessionQuestions.some(question => question.answered === false);
+      const answeredQuestions = sessionQuestions.filter(
+        question => question.answered,
+      );
+      const hasUnansweredQuestions =
+        answeredQuestions.length !== sessionQuestions.length;
+      return hasUnansweredQuestions;
     });
 
     if (unfinishedSession !== void 0) {

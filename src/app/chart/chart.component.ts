@@ -9,7 +9,7 @@ import type { Question } from '../models/question';
 import type { VowelId, VowelModel } from '../models/vowel';
 
 import { QuizzesStore } from '../state';
-import { LogSignals } from '../utils/log-signals';
+import { logSignals } from '../utils/log-signals';
 import { vowels } from '../vowels';
 
 export interface VowelNode {
@@ -46,7 +46,7 @@ const PADDING = 60;
   styleUrl: './chart.component.scss',
   templateUrl: './chart.component.html',
 })
-@LogSignals()
+@logSignals()
 export class ChartComponent {
   /* v8 ignore next -- @preserve */
   public readonly answered$ = input<boolean | undefined>(void 0, {

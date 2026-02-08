@@ -1,12 +1,14 @@
 /**
  * Converts a title case string literal (or snake/kebab case) to camel case.
+ * @template S The input string literal type.
+ * @returns The camel-cased string literal type.
  * @example
  * ```typescript
- *  type Result = CamelCase<"My Title Case String">;
- *  // Result is "myTitleCaseString"
+ * type Result = CamelCase<"My Title Case String">;
+ * // Result is "myTitleCaseString"
  * ```
  */
-export type CamelCase<S extends string> = Join<CamelCasify<Words<S>>>;
+type CamelCase<S extends string> = Join<CamelCasify<Words<S>>>;
 
 // 4. Applies casing logic to the words tuple (first word lowercase, rest capitalized)
 type CamelCasify<T> = T extends [infer Head, ...infer Rest]
@@ -14,12 +16,12 @@ type CamelCasify<T> = T extends [infer Head, ...infer Rest]
   : [];
 
 // 2. Joins a tuple of words into a single string
-type Join<T extends unknown[], Acc extends string = ''> = T extends [
+type Join<T extends unknown[], Accumulator extends string = ''> = T extends [
   infer Head extends string,
   ...infer Rest,
 ]
-  ? Join<Rest, `${Acc}${Head}`>
-  : Acc;
+  ? Join<Rest, `${Accumulator}${Head}`>
+  : Accumulator;
 
 // Helper for CamelCasify to capitalize subsequent words
 type PascalCasify<T> = T extends [infer Head, ...infer Rest]
@@ -42,15 +44,25 @@ type Words<S extends string> =
     : [S];
 
 /**
- * @param text
+ * Converts a string to camel case at runtime.
+ * @template Text The input string literal type.
+ * @param text The text to convert.
+ * @returns The camel-cased string.
  * @example
  * ```typescript
+ * const value = toCamelCase('Hello world');
  * ```
  */
-export function toCamelCase<Text extends string>(text: Text): CamelCase<Text> {
+function toCamelCase<Text extends string>(text: Text): CamelCase<Text> {
+  const pattern = /[^\dA-Za-z]+(?<char>.)/gu;
   return text
     .toLowerCase()
-    .replace(/[^a-zA-Z0-9]+(.)/g, (_, chr) =>
-      chr.toUpperCase(),
+    .replaceAll(
+      pattern,
+      (...arguments_: [string, string, number, string, { char?: string }?]) =>
+        (arguments_[4]?.char ?? '').toUpperCase(),
     ) as CamelCase<Text>;
 }
+
+export { toCamelCase };
+export type { CamelCase };

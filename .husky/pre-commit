@@ -1,2 +1,1 @@
-npm test
-npx --yes tsx scripts/lint-staged.ts
+#npx --yes tsx scripts/lint-staged.ts

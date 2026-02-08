@@ -15,11 +15,12 @@ export interface BaseState {
  * @returns An initial base state object.
  * @example
  * ```typescript
+ * const baseState = createInitialBaseState();
  * ```
  */
 export function createInitialBaseState(): BaseState {
   return {
-    error: undefined,
+    error: void 0,
     loaded: false,
     loading: false,
   };

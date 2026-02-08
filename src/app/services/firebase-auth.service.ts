@@ -1,7 +1,8 @@
+import type { Question, State } from '@app/models';
 import type { Auth, User } from 'firebase/auth';
 import type { Subscription } from 'rxjs';
 
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable as injectable } from '@angular/core';
 import {
   createUserWithEmailAndPassword,
   getAuth,
@@ -14,10 +15,8 @@ import {
 } from 'firebase/auth';
 import { defer, Observable, of, shareReplay, tap } from 'rxjs';
 
-import type { Question } from '../models/question';
-import type { State } from '../models/state';
+import { AppStore, enrichQuestionsWithSounds } from '@app/state';
 
-import { AppStore, enrichQuestionsWithSounds } from '../state';
 import { CloudSyncService } from './cloud-sync.service';
 import { FirebaseService } from './firebase.service';
 import { PhonemeSoundsService } from './phoneme-sounds.service';
@@ -28,7 +27,7 @@ import { PhonemeSoundsService } from './phoneme-sounds.service';
  * - Provides `signInAnonymously()` for quick setup
  * - On auth change, sets `CloudSyncService` user context with uid and ID token.
  */
-@Injectable({ providedIn: 'root' })
+@injectable({ providedIn: 'root' })
 export class FirebaseAuthService {
   public readonly user$ = this.createAuthStateStream();
 
@@ -99,13 +98,13 @@ export class FirebaseAuthService {
     await createUserWithEmailAndPassword(auth, email, pass);
   }
 
-  private createAuthStateStream(): Observable<null | User> {
+  private createAuthStateStream(): Observable<undefined | User> {
     return defer(() => {
       const auth = this.getAuthInstance();
       if (auth === void 0) {
-        return of(null);
+        return of(void 0);
       }
-      return new Observable<null | User>(subscriber => {
+      return new Observable<undefined | User>(subscriber => {
         const unsubscribe = onAuthStateChanged(
           auth,
           user => {
@@ -125,8 +124,9 @@ export class FirebaseAuthService {
     );
   }
 
-  private async enrichAndRestoreState(const allQues    (question): question is NonNullable<typeof question> =>
-        question !== void 0,
+  private async enrichAndRestoreState(remote: State): Promise<void> {
+    const allQuestions = Object.values(remote.questions).filter(
+      (question): question is Question => question !== void 0,
     );
     if (allQuestions.length > 0) {
       await enrichQuestionsWithSounds(allQuestions, this.phonemeSoundsService);
@@ -146,8 +146,8 @@ export class FirebaseAuthService {
     return this.auth;
   }
 
-  private async handleUser(user: null | User): Promise<void> {
-    if (user === null) {
+  private async handleUser(user: undefined | User): Promise<void> {
+    if (user === void 0) {
       this.cloudSync.clearUser();
       return;
     }

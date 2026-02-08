@@ -6,16 +6,18 @@
  * @returns A new object with the state data replaced by the one contained in the updates.
  * @example
  * ```typescript
+ * const next = updateState({ loaded: false }, { loaded: true });
  * ```
  */
 export const updateState = <TState>(
   state: TState,
   ...updates: (Partial<TState> | undefined)[]
-): TState =>
-  updates.reduce<TState>(
-    (prev, curr) => ({
-      ...prev,
-      ...curr,
-    }),
-    { ...state },
-  );
+): TState => {
+  const merged = { ...state };
+  for (const update of updates) {
+    if (update !== void 0) {
+      Object.assign(merged, update);
+    }
+  }
+  return merged;
+};

@@ -20,8 +20,9 @@ type DiffValue =
   | undefined
   | unknown[];
 
-const arraysAreEqual = (arr1: unknown[], arr2: unknown[]): boolean =>
-  arr1.length === arr2.length && JSON.stringify(arr1) === JSON.stringify(arr2);
+const arraysAreEqual = (array1: unknown[], array2: unknown[]): boolean =>
+  array1.length === array2.length &&
+  JSON.stringify(array1) === JSON.stringify(array2);
 
 const clone = <T>(value: T): T => {
   try {
@@ -35,44 +36,53 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
 
 const computeDiff = (
-  prev: DiffRecord | undefined,
+  previous: DiffRecord | undefined,
   next: DiffRecord,
 ): DiffRecord => {
-  if (prev === void 0) {
+  if (previous === void 0) {
     return clone(next);
   }
 
-  if (prev === next) {
+  if (previous === next) {
     return {};
   }
 
-  if (!isObject(prev) || !isObject(next)) {
+  if (!isObject(previous) || !isObject(next)) {
     return clone(next);
   }
 
-  return computeObjectDiff(prev, next);
+  return computeObjectDiff(previous, next);
 };
 
-const computeKeyDiff = (prevVal: DiffValue, nextVal: DiffValue): DiffValue => {
-  if (isObject(prevVal) && isObject(nextVal)) {
-    const child = computeDiff(prevVal as DiffRecord, nextVal as DiffRecord);
+const computeKeyDiff = (
+  previousValue: DiffValue,
+  nextValue: DiffValue,
+): DiffValue => {
+  if (isObject(previousValue) && isObject(nextValue)) {
+    const child = computeDiff(
+      previousValue as DiffRecord,
+      nextValue as DiffRecord,
+    );
     return Object.keys(child).length > 0 ? child : void 0;
   }
-  if (Array.isArray(prevVal) && Array.isArray(nextVal)) {
-    return arraysAreEqual(prevVal, nextVal) ? void 0 : clone(nextVal);
+  if (Array.isArray(previousValue) && Array.isArray(nextValue)) {
+    return arraysAreEqual(previousValue, nextValue) ? void 0 : clone(nextValue);
   }
-  if (prevVal === nextVal) {
+  if (previousValue === nextValue) {
     return void 0;
   }
-  return clone(nextVal);
+  return clone(nextValue);
 };
 
-const computeObjectDiff = (prev: DiffRecord, next: DiffRecord): DiffRecord => {
+const computeObjectDiff = (
+  previous: DiffRecord,
+  next: DiffRecord,
+): DiffRecord => {
   const out: DiffRecord = {};
-  const keys = new Set([...Object.keys(next), ...Object.keys(prev)]);
+  const keys = new Set([...Object.keys(next), ...Object.keys(previous)]);
 
   for (const key of keys) {
-    const diffValue = computeKeyDiff(prev[key], next[key]);
+    const diffValue = computeKeyDiff(previous[key], next[key]);
     if (diffValue !== void 0) {
       out[key] = diffValue;
     }
@@ -92,12 +102,12 @@ const hasChanges = (changes: DiffRecord): boolean =>
   Object.keys(changes).length > 0;
 
 const persistChanges = async (
-  db: object & ReturnType<FirebaseService['getFirestore']>,
+  database: object & ReturnType<FirebaseService['getFirestore']>,
   uid: string,
   changes: Record<string, unknown>,
 ): Promise<void> => {
-  const userDoc = doc(db, 'users', uid);
-  await setDoc(userDoc, changes, { merge: true });
+  const userDocument = doc(database, 'users', uid);
+  await setDoc(userDocument, changes, { merge: true });
 };
 
 /**
@@ -143,13 +153,13 @@ export class CloudSyncService {
     if (useUid === void 0 || useUid.length === 0) {
       return void 0;
     }
-    const db = this.firebaseService.getFirestore();
-    if (db === void 0) {
+    const database = this.firebaseService.getFirestore();
+    if (database === void 0) {
       return void 0;
     }
 
     try {
-      return await this.fetchAndDenormalizeUserDoc(db, useUid);
+      return await this.fetchAndDenormalizeUserDoc(database, useUid);
     } catch {
       return void 0;
     }
@@ -209,11 +219,11 @@ export class CloudSyncService {
   }
 
   private async fetchAndDenormalizeUserDoc(
-    db: object & ReturnType<FirebaseService['getFirestore']>,
+    database: object & ReturnType<FirebaseService['getFirestore']>,
     uid: string,
   ): Promise<AppState | undefined> {
-    const userDocRef = doc(db, 'users', uid);
-    const snap = await getDoc(userDocRef);
+    const userDocumentReference = doc(database, 'users', uid);
+    const snap = await getDoc(userDocumentReference);
     if (!snap.exists()) {
       return void 0;
     }
@@ -225,12 +235,12 @@ export class CloudSyncService {
     normalizedState: INormalizedState,
   ): void {
     try {
-      logCloudDiff(
-        this.constructor.name,
+      logCloudDiff({
         changes,
-        this.lastSentState,
-        normalizedState,
-      );
+        constructorName: this.constructor.name,
+        nextState: normalizedState,
+        previousState: this.lastSentState,
+      });
     } catch {
       // ignore logger errors
     }
@@ -244,16 +254,16 @@ export class CloudSyncService {
   private async writeChangesToFirestore(
     changes: Record<string, unknown>,
   ): Promise<void> {
-    const { uid } = this;
+    const { firebaseService, uid } = this;
     if (uid === void 0 || uid.length === 0) {
       return;
     }
-    const db = this.firebaseService.getFirestore();
-    if (db === void 0) {
+    const database = firebaseService.getFirestore();
+    if (database === void 0) {
       return;
     }
     try {
-      await persistChanges(db, uid, changes);
+      await persistChanges(database, uid, changes);
     } catch {
       // ignore write failures
     }

@@ -1,12 +1,12 @@
-import { Component, computed, input, output } from '@angular/core';
+import type { PhonemeSound } from '@app/models';
+
+import { Component as component, computed, input, output } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatRipple } from '@angular/material/core';
+import { logSignals } from '@app/utils';
 import { NgIconComponent } from '@ng-icons/core';
-import { LogSignals } from 'src/app/utils/log-signals';
 
-import type { PhonemeSound } from '../../../models/phoneme-sound';
-
-@Component({
+@component({
   imports: [MatIconButton, MatRipple, NgIconComponent],
   selector: 'app-sound-player',
   styles: `
@@ -17,7 +17,7 @@ import type { PhonemeSound } from '../../../models/phoneme-sound';
   `,
   templateUrl: './sound-player.component.html',
 })
-@LogSignals()
+@logSignals()
 export class SoundPlayerComponent {
   public readonly abbreviateAuthor = input<boolean>(false);
 
@@ -25,23 +25,25 @@ export class SoundPlayerComponent {
 
   public readonly sound = input.required<PhonemeSound>();
 
-  protected readonly authorName = computed(() => {
-    const s = this.sound();
-    if (!s.author) {
+  protected readonly authorName = computed(this.computeAuthorName.bind(this));
+
+  protected onNext(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.next.emit();
+  }
+
+  private computeAuthorName(): string {
+    const { author } = this.sound();
+    if (author === void 0 || author.length === 0) {
       return '';
     }
     if (this.abbreviateAuthor()) {
-      return s.author
+      return author
         .split(' ')
         .map(word => word[0] ?? '')
         .join('');
     }
-    return s.author;
-  });
-
-  protected onNext(evt: Event): void {
-    evt.preventDefault();
-    evt.stopPropagation();
-    this.next.emit();
+    return author;
   }
 }

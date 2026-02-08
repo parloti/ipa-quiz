@@ -1,15 +1,15 @@
-import { Component, input } from '@angular/core';
+import { Component as component, input } from '@angular/core';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { LogSignals } from 'src/app/utils/log-signals';
+import { logSignals } from '@app/utils';
 
-@Component({
+@component({
   imports: [MatBadgeModule, MatTooltipModule],
   selector: 'app-stat-badges',
   styleUrl: './stat-badges.component.scss',
   templateUrl: './stat-badges.component.html',
 })
-@LogSignals()
+@logSignals()
 export class StatBadgesComponent {
   public readonly correct = input.required<number>();
 

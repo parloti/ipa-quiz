@@ -1,13 +1,13 @@
 // Common exports
 export * from './common';
-export { formatType } from './factory/creators';
-export type { CreatorFactory, CreatorType } from './factory/creators';
+export { formatType } from './factory';
+export type { CreatorFactory, CreatorType } from './factory';
 
 // Effects exports (for compatibility during migration)
 export {
   createQuestionsWithSounds,
   enrichQuestionsWithSounds,
-} from './effects';
+} from './create-questions';
 
 // Legacy exports for test compatibility (deprecated)
 export {

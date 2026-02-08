@@ -1,5 +1,6 @@
 import type { Question, QuestionId, SessionId } from '@app/models';
 import type { MemoizedSelector } from '@ngrx/store';
+
 import type { QuestionsState } from './questions.reducer';
 
 import { createFeatureSelector, createSelector } from '@ngrx/store';

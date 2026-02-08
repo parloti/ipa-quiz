@@ -1,17 +1,18 @@
+import type { IpaSoundManifest } from '@app/models';
 import type { Observable } from 'rxjs';
 
-import { Injectable } from '@angular/core';
+import { Injectable as injectable } from '@angular/core';
 import { defer, from, shareReplay } from 'rxjs';
 
-import type { IpaSoundManifest } from '../models/ipa-sounds';
-
-@Injectable({ providedIn: 'root' })
+@injectable({ providedIn: 'root' })
 export class IpaSoundsService {
-  readonly jillHouseManifest$: Observable<IpaSoundManifest> = defer(() =>
-    from(this.fetchManifest('sounds/ipa/jill_house/manifest.json')),
+  public readonly jillHouseManifest$: Observable<IpaSoundManifest> = defer(() =>
+    from(IpaSoundsService.fetchManifest('sounds/ipa/jill_house/manifest.json')),
   ).pipe(shareReplay({ bufferSize: 1, refCount: false }));
 
-  private async fetchManifest(relativeUrl: string): Promise<IpaSoundManifest> {
+  private static async fetchManifest(
+    relativeUrl: string,
+  ): Promise<IpaSoundManifest> {
     const url = new URL(relativeUrl, document.baseURI).toString();
     const response = await fetch(url, { cache: 'force-cache' });
 

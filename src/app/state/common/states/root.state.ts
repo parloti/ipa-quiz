@@ -1,4 +1,4 @@
-import type { QuizId } from '../../../models/quiz';
+import type { QuizId } from '@app/models';
 
 /**
  * Represents the root state that doesn't belong to any feature.

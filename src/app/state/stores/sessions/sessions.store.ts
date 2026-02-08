@@ -1,3 +1,5 @@
+import type { QuizId, Session, SessionId } from '@app/models';
+
 import { computed } from '@angular/core';
 import {
   patchState,
@@ -7,8 +9,56 @@ import {
 } from '@ngrx/signals';
 import { addEntity, updateEntity, withEntities } from '@ngrx/signals/entities';
 
-import type { QuizId } from '../../../models/quiz';
-import type { Session, SessionId } from '../../../models/session';
+const createSessionQueries = (
+  entities: () => Session[],
+  entityMap: () => Record<SessionId, Session>,
+) => ({
+  getById(sessionId: SessionId): Session | undefined {
+    return entityMap()[sessionId];
+  },
+  getByQuizId(quizId: QuizId): Session[] {
+    return entities().filter(session => session.quizId === quizId);
+  },
+});
+
+const createSessionMutations = (store: {
+  entityMap: () => Record<SessionId, Session>;
+}) => {
+  const updateSession = (
+    sessionId: SessionId,
+    changes: Partial<Session>,
+  ): void => {
+    patchState(store, updateEntity({ changes, id: sessionId }));
+  };
+
+  return {
+    addSession(session: Session): void {
+      patchState(store, addEntity(session));
+    },
+    nextQuestion(sessionId: SessionId, questionsLength: number): void {
+      const session = store.entityMap()[sessionId];
+      if (
+        session !== void 0 &&
+        session.currentQuestionIndex < questionsLength - 1
+      ) {
+        updateSession(sessionId, {
+          currentQuestionIndex: session.currentQuestionIndex + 1,
+        });
+      }
+    },
+    previousQuestion(sessionId: SessionId): void {
+      const session = store.entityMap()[sessionId];
+      if (session !== void 0 && session.currentQuestionIndex > 0) {
+        updateSession(sessionId, {
+          currentQuestionIndex: session.currentQuestionIndex - 1,
+        });
+      }
+    },
+    updateQuestionIndex(sessionId: SessionId, index: number): void {
+      updateSession(sessionId, { currentQuestionIndex: index });
+    },
+  };
+};
 
 /**
  * Signal store for managing sessions.
@@ -21,102 +71,13 @@ export const SessionsStore = signalStore(
      * All sessions sorted by creation date.
      */
     sortedSessions: computed(() =>
-      [...entities()].sort((a, b) =>
-        a.creationDate.localeCompare(b.creationDate),
+      [...entities()].toSorted((first, second) =>
+        first.creationDate.localeCompare(second.creationDate),
       ),
     ),
   })),
   withMethods(store => ({
-    /**
-     * Add a session to the store.
-     * @param session The session to add.
-     * @example
-     * ```typescript
-     * ```
-     */
-    addSession(session: Session): void {
-      patchState(store, addEntity(session));
-    },
-
-    /**
-     * Get a session by its ID.
-     * @param sessionId The session ID.
-     * @example
-     * ```typescript
-     * ```
-     */
-    getById(sessionId: SessionId): Session | undefined {
-      return store.entityMap()[sessionId];
-    },
-
-    /**
-     * Get sessions for a specific quiz.
-     * @param quizId The quiz ID.
-     * @example
-     * ```typescript
-     * ```
-     */
-    getByQuizId(quizId: QuizId): Session[] {
-      return store.entities().filter(s => s.quizId === quizId);
-    },
-
-    /**
-     * Go to the next question in a session.
-     * @param sessionId The session ID.
-     * @param questionsLength The total number of questions.
-     * @example
-     * ```typescript
-     * ```
-     */
-    nextQuestion(sessionId: SessionId, questionsLength: number): void {
-      const session = store.entityMap()[sessionId];
-      if (session && session.currentQuestionIndex < questionsLength - 1) {
-        patchState(
-          store,
-          updateEntity({
-            changes: { currentQuestionIndex: session.currentQuestionIndex + 1 },
-            id: sessionId,
-          }),
-        );
-      }
-    },
-
-    /**
-     * Go to the previous question in a session.
-     * @param sessionId The session ID.
-     * @example
-     * ```typescript
-     * ```
-     */
-    previousQuestion(sessionId: SessionId): void {
-      const session = store.entityMap()[sessionId];
-      if (session && session.currentQuestionIndex > 0) {
-        patchState(
-          store,
-          updateEntity({
-            changes: { currentQuestionIndex: session.currentQuestionIndex - 1 },
-            id: sessionId,
-          }),
-        );
-      }
-    },
-
-    /**
-     * Update the current question index for a session.
-     * @param sessionId The session ID.
-     * @param index The new question index.
-     * @example
-     * ```typescript
-     * ```
-     */
-    updateQuestionIndex(sessionId: SessionId, index: number): void {
-      patchState(
-        store,
-        updateEntity({
-          changes: { currentQuestionIndex: index },
-          id: sessionId,
-        }),
-      );
-    },
+    ...createSessionMutations(store),
+    ...createSessionQueries(store.entities, store.entityMap),
   })),
 );

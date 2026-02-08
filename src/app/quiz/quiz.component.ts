@@ -1,6 +1,8 @@
-import { Component, computed, inject } from '@angular/core';
-import { MatDividerModule } from '@angular/material/divider';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import type { Option, VowelId, VowelModel } from '@app/models';
+
+import { Component as component, computed, inject } from '@angular/core';
+import { QuizService, transcriptions } from '@app/root';
+import { logSignals } from '@app/utils';
 import { provideIcons } from '@ng-icons/core';
 import {
   lucideAlertTriangle,
@@ -8,26 +10,76 @@ import {
   lucideSkipForward,
 } from '@ng-icons/lucide';
 
-import type { Option } from '../models/option';
-import type { VowelId, VowelModel } from '../models/vowel';
+import { quizImports } from './quiz.imports';
 
-import { ChartComponent } from '../chart/chart.component';
-import { QuizService } from '../services/quiz.service';
-import { transcriptions } from '../transcriptions';
-import { LogSignals } from '../utils/log-signals';
-import { QuizControlsComponent } from './components/quiz-controls/quiz-controls.component';
-import { QuizOptionsComponent } from './components/quiz-options/quiz-options.component';
-import { QuizPromptComponent } from './components/quiz-prompt/quiz-prompt.component';
+interface ExamplesByLanguage {
+  cc: string;
+  code: string;
+  examples: TranscriptionEntry['examples'];
+  title: string;
+}
 
-@Component({
-  imports: [
-    QuizPromptComponent,
-    QuizOptionsComponent,
-    QuizControlsComponent,
-    ChartComponent,
-    MatTooltipModule,
-    MatDividerModule,
-  ],
+type TranscriptionEntry = TranscriptionRepo[number];
+
+type TranscriptionRepo = (typeof transcriptions)[keyof typeof transcriptions];
+
+const shuffleComparator = (): number => Math.random() - 0.5;
+
+const formatExampleEntry = (
+  entry: TranscriptionEntry['examples'][number],
+): string => `${entry.word} ${entry.transcription}`;
+
+const formatExampleTitle = (examples: TranscriptionEntry['examples']): string =>
+  examples.map(example => formatExampleEntry(example)).join('\n');
+
+const buildExamplesByLanguage = (
+  code: string,
+  repo: TranscriptionRepo,
+  symbol: string | undefined,
+): ExamplesByLanguage | undefined => {
+  if (symbol === void 0) {
+    return void 0;
+  }
+
+  const entryCandidate = repo.find(entryItem => entryItem.symbol === symbol);
+  if (entryCandidate === void 0) {
+    return void 0;
+  }
+
+  const examples = entryCandidate.examples.toSorted(shuffleComparator);
+  if (examples.length === 0) {
+    return void 0;
+  }
+
+  const countryCode = code.split('-').pop() ?? code;
+  return {
+    cc: countryCode.toLowerCase(),
+    code,
+    examples,
+    title: formatExampleTitle(examples),
+  };
+};
+
+const buildExamplesByLangs = (
+  symbol: string | undefined,
+): ExamplesByLanguage[] => {
+  if (symbol === void 0) {
+    return [];
+  }
+
+  const entries: ExamplesByLanguage[] = [];
+  for (const [code, repo] of Object.entries(transcriptions)) {
+    const entry = buildExamplesByLanguage(code, repo, symbol);
+    if (entry !== void 0) {
+      entries.push(entry);
+    }
+  }
+
+  return entries;
+};
+
+@component({
+  imports: quizImports,
   selector: 'app-quiz',
   styleUrl: './quiz.component.scss',
   templateUrl: './quiz.component.html',
@@ -35,39 +87,17 @@ import { QuizPromptComponent } from './components/quiz-prompt/quiz-prompt.compon
     provideIcons({ lucideAlertTriangle, lucideCirclePlay, lucideSkipForward }),
   ],
 })
-@LogSignals()
+@logSignals()
 export class QuizComponent {
   private readonly quizService = inject(QuizService);
 
-  protected readonly answered$ = computed(
-    () => this.quizService.answered() ?? false,
+  protected readonly answered$ = computed(this.computeAnswered.bind(this));
+
+  protected readonly examplesByLangs$ = computed(
+    this.computeExamplesByLangs.bind(this),
   );
 
-  protected readonly examplesByLangs$ = computed(() => {
-    const symbol = this.quizService.question()?.vowel?.letter;
-
-    return Object.entries(transcriptions)
-      .map(([code, repo]) => {
-        const entry = repo.find(e => e.symbol === symbol);
-        const examples = entry?.examples
-          ?.slice()
-          .sort(() => Math.random() - 0.5);
-        const cc = code.split('-').pop() || code;
-        return {
-          cc: cc.toLowerCase(),
-          code,
-          examples,
-          title: examples
-            ?.map(({ transcription, word }) => `${word} ${transcription}`)
-            .join('\n'),
-        };
-      })
-      .filter(({ examples }) => (examples?.length ?? 0) > 0);
-  });
-
-  protected readonly finished$ = computed(
-    () => this.quizService.finished() ?? false,
-  );
+  protected readonly finished$ = computed(this.computeFinished.bind(this));
 
   protected readonly index$ = this.quizService.currentQuestionIndex;
 
@@ -78,6 +108,20 @@ export class QuizComponent {
   protected readonly questionsLength$ = this.quizService.questionsLength;
 
   protected readonly selectedAnswer$ = this.quizService.selectedAnswer;
+
+  private computeAnswered(): boolean {
+    return this.quizService.answered() ?? false;
+  }
+
+  private computeExamplesByLangs(): ExamplesByLanguage[] {
+    const symbol = this.quizService.question()?.vowel.letter;
+
+    return buildExamplesByLangs(symbol);
+  }
+
+  private computeFinished(): boolean {
+    return this.quizService.finished() ?? false;
+  }
 
   protected nextOptionSound(option: Option): void {
     this.quizService.nextOptionSound(option);
@@ -103,7 +147,7 @@ export class QuizComponent {
     this.quizService.answerCurrent();
   }
 
-  protected selectAnswer(selectedAnswer: VowelId) {
+  protected selectAnswer(selectedAnswer: VowelId): void {
     this.quizService.selectAnswer(selectedAnswer);
   }
 }

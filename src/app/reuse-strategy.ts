@@ -1,7 +1,8 @@
 import { BaseRouteReuseStrategy } from '@angular/router';
 
 export class CustomReuseStrategy extends BaseRouteReuseStrategy {
-  override shouldReuseRoute(): boolean {
+  public override shouldReuseRoute(): boolean {
+    void this;
     return false;
   }
 }

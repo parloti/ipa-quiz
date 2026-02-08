@@ -5,7 +5,7 @@
 
   <section class="quizzes-list">
     <ul>
-      @for (quiz of quizzes$(); track $index) {
+      @for (quiz of quizzes(); track $index) {
         <li (click)="selectQuiz(quiz)">
           <h2>{{ quiz.name }}</h2>
           <p>{{ quiz.description }}</p>

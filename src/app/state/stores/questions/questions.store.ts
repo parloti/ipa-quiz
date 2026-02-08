@@ -20,114 +20,58 @@ import {
   withEntities,
 } from '@ngrx/signals/entities';
 
-/**
- * Signal store for managing questions.
- */
-export const QuestionsStore = signalStore(
-  { providedIn: 'root' },
-  withEntities<Question>(),
-  withComputed(({ entities }) => ({
-    /**
-     * All questions sorted by index.
-     */
-    sortedQuestions: computed(() =>
-      [...entities()].sort((a, b) => a.index - b.index),
-    ),
-  })),
-  withMethods(store => ({
-    /**
-     * Add multiple questions to the store.
-     * @param questions The questions to add.
-     * @example
-     * ```typescript
-     * ```
-     */
-    addQuestions(questions: Question[]): void {
-      patchState(store, addEntities(questions));
-    },
+const createQuestionQueries = (
+  entities: () => Question[],
+  entityMap: () => Record<QuestionId, Question>,
+) => ({
+  getById(questionId: QuestionId): Question | undefined {
+    return entityMap()[questionId];
+  },
+  getBySessionId(sessionId: SessionId): Question[] {
+    return entities().filter(question => question.sessionId === sessionId);
+  },
+});
 
-    /**
-     * Mark a question as answered.
-     * @param questionId The question ID.
-     * @param date The answer date.
-     * @example
-     * ```typescript
-     * ```
-     */
+const createQuestionMutations = (store: {
+  entityMap: () => Record<QuestionId, Question>;
+}) => {
+  const applyPatch = (updater: Parameters<typeof patchState>[1]): void => {
+    patchState(store, updater);
+  };
+
+  return {
+    addQuestions(questions: Question[]): void {
+      applyPatch(addEntities(questions));
+    },
     answerQuestion(questionId: QuestionId, date: ISODate): void {
-      patchState(
-        store,
+      applyPatch(
         updateEntity({
           changes: { answered: true, answeredDate: date },
           id: questionId,
         }),
       );
     },
-
-    /**
-     * Get a question by its ID.
-     * @param questionId The question ID.
-     * @example
-     * ```typescript
-     * ```
-     */
-    getById(questionId: QuestionId): Question | undefined {
-      return store.entityMap()[questionId];
-    },
-
-    /**
-     * Get questions for a specific session.
-     * @param sessionId The session ID.
-     * @example
-     * ```typescript
-     * ```
-     */
-    getBySessionId(sessionId: SessionId): Question[] {
-      return store
-        .entities()
-        .filter(question => question.sessionId === sessionId);
-    },
-
-    /**
-     * Select an answer for a question.
-     * @param questionId The question ID.
-     * @param selectedAnswer The selected answer vowel ID.
-     * @example
-     * ```typescript
-     * ```
-     */
     selectAnswer(questionId: QuestionId, selectedAnswer: VowelId): void {
-      patchState(
-        store,
+      applyPatch(
         updateEntity({
           changes: { selectedAnswer },
           id: questionId,
         }),
       );
     },
-
-    /**
-     * Update the sound index for an option.
-     * @param questionId The question ID.
-     * @param optionId The option ID.
-     * @param soundIndex The new sound index.
-     * @example
-     * ```typescript
-     * ```
-     */
     updateOptionSoundIndex(
       questionId: QuestionId,
       optionId: OptionId,
       soundIndex: number,
     ): void {
       const question = store.entityMap()[questionId];
-      if (question?.options[optionId]) {
+      const option = question?.options[optionId];
+      if (option !== void 0) {
         const updatedOptions = {
           ...question.options,
-          [optionId]: { ...question.options[optionId], soundIndex },
+          [optionId]: { ...option, soundIndex },
         } as Question['options'];
-        patchState(
-          store,
+        applyPatch(
           updateEntity({
             changes: { options: updatedOptions },
             id: questionId,
@@ -135,23 +79,30 @@ export const QuestionsStore = signalStore(
         );
       }
     },
-
-    /**
-     * Update the sound index for a question.
-     * @param questionId The question ID.
-     * @param soundIndex The new sound index.
-     * @example
-     * ```typescript
-     * ```
-     */
     updateQuestionSoundIndex(questionId: QuestionId, soundIndex: number): void {
-      patchState(
-        store,
+      applyPatch(
         updateEntity({
           changes: { soundIndex },
           id: questionId,
         }),
       );
     },
+  };
+};
+
+/**
+ * Signal store for managing questions.
+ */
+export const QuestionsStore = signalStore(
+  { providedIn: 'root' },
+  withEntities<Question>(),
+  withComputed(({ entities }) => ({
+    sortedQuestions: computed(() =>
+      [...entities()].toSorted((first, second) => first.index - second.index),
+    ),
+  })),
+  withMethods(store => ({
+    ...createQuestionMutations(store),
+    ...createQuestionQueries(store.entities, store.entityMap),
   })),
 );

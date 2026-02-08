@@ -1,19 +1,18 @@
+import type { Question, VowelModel } from '@app/models';
+
 import { LowerCasePipe } from '@angular/common';
-import { Component, computed, input, output } from '@angular/core';
-import { LogSignals } from 'src/app/utils/log-signals';
+import { Component as component, computed, input, output } from '@angular/core';
+import { QuestionElement } from '@app/models';
+import { logSignals } from '@app/utils';
 
-import type { Question } from '../../../models/question';
-import type { VowelModel } from '../../../models/vowel';
+import { SoundPlayerComponent } from '../sound-player';
 
-import { QuestionElement } from '../../../models/question-element';
-import { SoundPlayerComponent } from '../sound-player/sound-player.component';
-
-@Component({
+@component({
   imports: [LowerCasePipe, SoundPlayerComponent],
   selector: 'app-quiz-prompt',
   templateUrl: './quiz-prompt.component.html',
 })
-@LogSignals()
+@logSignals()
 export class QuizPromptComponent {
   public readonly index$ = input.required<number>({ alias: 'index' });
 
@@ -23,24 +22,40 @@ export class QuizPromptComponent {
   public readonly question$ = input.required<Question>({ alias: 'question' });
 
   protected readonly isLetterQuestion$ = computed(
-    () => this.question$().type === QuestionElement.Letter,
+    this.computeIsLetterQuestion.bind(this),
   );
 
   protected readonly isNameQuestion$ = computed(
-    () => this.question$().type === QuestionElement.Name,
+    this.computeIsNameQuestion.bind(this),
   );
 
   protected readonly isSoundQuestion$ = computed(
-    () => this.question$().type === QuestionElement.Sound,
+    this.computeIsSoundQuestion.bind(this),
   );
 
-  protected readonly symbolNames$ = computed(() =>
-    this.question$()
-      .vowel.symbols.map(s => s.name)
-      .join(', '),
+  protected readonly symbolNames$ = computed(
+    this.computeSymbolNames.bind(this),
   );
 
   protected onNextSound(vowel: VowelModel): void {
     this.nextSound$.emit(vowel);
+  }
+
+  private computeIsLetterQuestion(): boolean {
+    return this.question$().type === QuestionElement.Letter;
+  }
+
+  private computeIsNameQuestion(): boolean {
+    return this.question$().type === QuestionElement.Name;
+  }
+
+  private computeIsSoundQuestion(): boolean {
+    return this.question$().type === QuestionElement.Sound;
+  }
+
+  private computeSymbolNames(): string {
+    return this.question$()
+      .vowel.symbols.map(symbol => symbol.name)
+      .join(', ');
   }
 }

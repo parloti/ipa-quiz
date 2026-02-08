@@ -1,10 +1,9 @@
 import type { OptionId, Question, QuestionId, VowelId } from '@app/models';
 
-import { formatType } from '@app/state';
-
 import { createAction, props } from '@ngrx/store';
 
 import { featureNames } from '../../common';
+import { formatType } from '../../factory';
 
 const SOURCE = '[Questions]';
 const featureName = featureNames.questions;
