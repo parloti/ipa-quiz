@@ -7,11 +7,11 @@ export default {
     'stylelint-prettier/recommended',
   ],
   ignoreFiles: [
-    '**/.angular',
-    '**/reports',
-    '**/dist',
-    '**/docs',
-    '**/coverage',
+    '**/.angular/**/*',
+    '**/reports/**/*',
+    '**/dist/**/*',
+    '**/docs/**/*',
+    '**/coverage/**/*',
   ],
   plugins: ['stylelint-order'],
   rules: {

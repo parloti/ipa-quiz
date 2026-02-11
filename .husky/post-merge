@@ -1,2 +1,1 @@
 npx --yes git-pull-run -p "package-lock.json" -c npm\ install\ --force
-git-pull-run -p "package-lock.json" -c "npm install --force"
