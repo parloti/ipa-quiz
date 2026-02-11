@@ -1,8 +1,8 @@
 {
   "folders": [
     {
-      "path": "."
-    }
+      "path": ".",
+    },
   ],
   "settings": {
     "workbench.colorCustomizations": {
@@ -20,7 +20,7 @@
       "tab.border": "#ffffff50",
       "tab.activeBorder": "#ffffff",
       "tab.unfocusedActiveBorder": "#ffffff75",
-      "statusBar.background": "#ffffff50"
-    }
-  }
+      "statusBar.background": "#ffffff50",
+    },
+  },
 }

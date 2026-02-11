@@ -1,6 +1,6 @@
-import type { Config } from "prettier";
+import type { Config } from 'prettier';
 
 export default {
-  objectWrap: "collapse",
-  plugins: ["prettier-plugin-tailwindcss"],
+  objectWrap: 'collapse',
+  plugins: ['prettier-plugin-tailwindcss'],
 } satisfies Config;
