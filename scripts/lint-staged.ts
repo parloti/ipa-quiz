@@ -28,12 +28,9 @@ const logSuccess = (getTimeDiff: () => string): void => {
 
 const runLintStagedCommand = (getTimeDiff: () => string): void => {
   try {
-    execSync(
-      `set NODE_OPTIONS="--experimental-strip-types" && npx lint-staged --config lint-staged.config.ts`,
-      {
-        stdio: "inherit",
-      },
-    );
+    execSync(`npx --yes lint-staged --config lint-staged.config.ts`, {
+      stdio: "inherit",
+    });
     logSuccess(getTimeDiff);
   } catch (error) {
     const message = `"lint-staged" ${chalk.bold.underline.red("FAILED")} in ${getTimeDiff()}`;

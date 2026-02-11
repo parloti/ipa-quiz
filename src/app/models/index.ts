@@ -14,4 +14,3 @@ export type { Transcription } from './transcription';
 export type * from './uuid';
 export { VowelModel } from './vowel';
 export type { VowelEntity, VowelId } from './vowel';
-

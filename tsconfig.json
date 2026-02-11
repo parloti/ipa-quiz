@@ -17,45 +17,19 @@
     "module": "ESNext",
     "baseUrl": "./",
     "paths": {
-      "@app/core": [
-        "src/app/core"
-      ],
-      "@app/environments": [
-        "src/environments"
-      ],
-      "@app/models": [
-        "src/app/models"
-      ],
-      "@app/pages": [
-        "src/app/pages"
-      ],
-      "@app/root": [
-        "src/app"
-      ],
-      "@app/services": [
-        "src/app/core/services"
-      ],
-      "@app/shared": [
-        "src/app/shared"
-      ],
-      "@app/state": [
-        "src/app/state"
-      ],
-      "@app/state/facade": [
-        "src/app/state/facade"
-      ],
-      "@app/state/mocks": [
-        "src/app/state/mocks"
-      ],
-      "@app/testing": [
-        "src/testing"
-      ],
-      "@app/utilities": [
-        "src/app/utils"
-      ],
-      "@app/utils": [
-        "src/app/utils"
-      ]
+      "@app/core": ["src/app/core"],
+      "@app/environments": ["src/environments"],
+      "@app/models": ["src/app/models"],
+      "@app/pages": ["src/app/pages"],
+      "@app/root": ["src/app"],
+      "@app/services": ["src/app/core/services"],
+      "@app/shared": ["src/app/shared"],
+      "@app/state": ["src/app/state"],
+      "@app/state/facade": ["src/app/state/facade"],
+      "@app/state/mocks": ["src/app/state/mocks"],
+      "@app/testing": ["src/testing"],
+      "@app/utilities": ["src/app/utils"],
+      "@app/utils": ["src/app/utils"]
     },
     "allowJs": true
   },
@@ -65,8 +39,6 @@
     "strictInputAccessModifiers": true,
     "strictTemplates": true
   },
-  "include": [
-    "**/*.ts"
-  ],
+  "include": ["**/*.ts"],
   "extends": "./tsconfig.base.json"
 }

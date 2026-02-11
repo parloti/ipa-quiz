@@ -5,7 +5,9 @@
     "types": [
       "vitest/globals"
     ],
-    "baseUrl": "."
+    "baseUrl": ".",
+    "composite": false,
+    "incremental": false
   },
   "include": [
     "src/**/*.spec.ts",

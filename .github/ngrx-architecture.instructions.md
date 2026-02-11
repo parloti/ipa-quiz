@@ -1,5 +1,5 @@
 ---
-applyTo: "**"
+applyTo: '**'
 ---
 
 <!--
@@ -208,15 +208,8 @@ export const USERS_FEATURE_TOKEN = createFeatureToken(featureName, () => {
 **Facade** (`users.facade.ts`):
 
 ```typescript
-@Injectable({ providedIn: "root" })
-export class UsersFacade extends EntityFacade<
-  IUsersFeatureName,
-  IUser,
-  IUsersLoadQuery,
-  IUsersExtraState,
-  IUsersCreators,
-  IUsersSelectors
-> {
+@Injectable({ providedIn: 'root' })
+export class UsersFacade extends EntityFacade<IUsersFeatureName, IUser, IUsersLoadQuery, IUsersExtraState, IUsersCreators, IUsersSelectors> {
   private readonly _feature = inject(USERS_FEATURE_TOKEN);
 
   protected override get feature(): IUsersFeature {
@@ -261,28 +254,16 @@ interface ISingleState<TEntity> extends IBaseState {
 
 ```typescript
 // Define Types
-type IConfigFeatureName = ISingleFeatureNames["config"];
+type IConfigFeatureName = ISingleFeatureNames['config'];
 type IConfigLoadQuery = { version: string }; // Query params for loading config
 type IConfigState = ISingleState<IAppConfig>;
 
 // Compose Interfaces
-type IConfigCreators = ISingleCreators<
-  IConfigFeatureName,
-  IAppConfig,
-  IConfigLoadQuery,
-  IConfigState
->;
+type IConfigCreators = ISingleCreators<IConfigFeatureName, IAppConfig, IConfigLoadQuery, IConfigState>;
 type IConfigSelectors = ISingleSelectors<IAppConfig, IConfigState>;
 
 // Final Feature Interface
-type IConfigFeature = ISingleFeature<
-  IConfigFeatureName,
-  IAppConfig,
-  IConfigLoadQuery,
-  IConfigState,
-  IConfigCreators,
-  IConfigSelectors
->;
+type IConfigFeature = ISingleFeature<IConfigFeatureName, IAppConfig, IConfigLoadQuery, IConfigState, IConfigCreators, IConfigSelectors>;
 ```
 
 **Feature Token** (`config.feature.ts`):
@@ -291,13 +272,7 @@ type IConfigFeature = ISingleFeature<
 export const CONFIG_FEATURE_TOKEN = createFeatureToken(featureName, () => {
   const singleFeatureFactory = inject(SINGLE_FEATURE_FACTORY_TOKEN);
 
-  return singleFeatureFactory<
-    IConfigFeatureName,
-    IAppConfig,
-    IConfigLoadQuery,
-    IConfigState,
-    IConfigCreators
-  >({
+  return singleFeatureFactory<IConfigFeatureName, IAppConfig, IConfigLoadQuery, IConfigState, IConfigCreators>({
     featureName,
     initialState,
   });
@@ -315,16 +290,16 @@ Define all feature names in `common/feature-names/`:
 ```typescript
 // entity-feature-names.ts
 const entityFeatureNames = {
-  users: "users",
-  products: "products",
-  orders: "orders",
+  users: 'users',
+  products: 'products',
+  orders: 'orders',
 } as const;
 
 // single-feature-names.ts
 const singleFeatureNames = {
-  config: "config",
-  session: "session",
-  theme: "theme",
+  config: 'config',
+  session: 'session',
+  theme: 'theme',
 } as const;
 ```
 
@@ -366,7 +341,7 @@ Add the unique string key to the appropriate file in `common/feature-names/`.
 // common/feature-names/entity-feature-names.ts
 const entityFeatureNames = {
   // ... existing
-  newFeature: "newFeature",
+  newFeature: 'newFeature',
 } as const;
 ```
 
@@ -389,7 +364,7 @@ const entityFeatureTokensByName = {
 
 ```typescript
 // public-api.ts
-export { UsersFacade } from "./features";
+export { UsersFacade } from './features';
 ```
 
 ---

@@ -42,8 +42,7 @@ export class LoginComponent {
   private readonly emailValidator: ValidatorFn = control =>
     Validators.email(control);
 
-  private readonly requiredValidator: ValidatorFn = control => Validators.minLength(6);
-requrd(corol
+  private readonly requiredValidator: ValidatorFn = Validators.required;
   public readonly loginForm = this.fb.group({
     email: ['', [this.requiredValidator, this.emailValidator]],
     password: ['', [this.requiredValidator, this.minLength6Validator]],
@@ -62,10 +61,10 @@ requrd(corol
 
   private readonly snackBar = inject(MatSnackBar);
 
-eturn 'Something went wrong. Please try again.';
-  try {
+  public async anonymousLogin(): Promise<void> {
+    try {
       await this.auth.signInAnonymously();
-      this.router.navigate(['/']);
+      await this.router.navigate(['/']);
     } catch (error: unknown) {
       this.snackBar.open(this.getErrorMessage(error), 'Close', {
         duration: 3000,
@@ -116,8 +115,7 @@ eturn 'Something went wrong. Please try again.';
         duration: 3000,
       });
     }
-   }}
- 
+  }
 
   private getErrorMessage(error: unknown): string {
     if (error instanceof FirebaseError) {
@@ -127,4 +125,5 @@ eturn 'Something went wrong. Please try again.';
       return error.message;
     }
     return 'Something went wrong. Please try again.';
+  }
 }

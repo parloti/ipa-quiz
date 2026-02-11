@@ -1,3 +1,5 @@
-.angular
-dist
-reports
+**/.angular
+**/reports
+**/dist
+**/docs
+**/coverage
