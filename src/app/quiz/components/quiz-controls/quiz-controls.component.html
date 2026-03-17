@@ -1,6 +1,7 @@
 <div class="d-flex gap-4 py-3">
   <div class="flex-1">
     <button
+      data-testid="quiz-previous"
       class="w-100"
       color="primary"
       mat-raised-button
@@ -13,6 +14,7 @@
   <div class="flex-1">
     @if (isFinished$() && isLastQuestion$()) {
       <button
+        data-testid="quiz-new-session"
         class="w-100"
         color="warn"
         mat-raised-button
@@ -23,6 +25,7 @@
     } @else {
       @if (isAnswered$()) {
         <button
+          data-testid="quiz-next"
           class="w-100"
           color="primary"
           mat-raised-button
@@ -33,6 +36,7 @@
         </button>
       } @else {
         <button
+          data-testid="quiz-verify"
           class="w-100"
           color="warn"
           mat-raised-button

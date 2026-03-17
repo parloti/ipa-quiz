@@ -1,25 +1,38 @@
 <div class="container container-login">
-  <mat-card class="login-card">
+  <mat-card class="login-card" data-testid="login-card">
     <mat-card-header>
       <mat-card-title>Account</mat-card-title>
     </mat-card-header>
     <mat-card-content class="pt-3">
       @if (user$ | async; as user) {
-        <p>
+        <p data-testid="login-current-user">
           Signed in as: <br /><strong>{{ user.email || 'Anonymous' }}</strong>
         </p>
         <p class="text-secondary small">UID: {{ user.uid }}</p>
-        <button color="warn" mat-stroked-button (click)="logout()">
+        <button
+          color="warn"
+          data-testid="login-sign-out"
+          mat-stroked-button
+          (click)="logout()"
+        >
           Sign Out
         </button>
       } @else {
-        <button class="w-100 mb-3" mat-flat-button (click)="googleLogin()">
+        <button
+          aria-label="Sign in with Google"
+          class="w-100 mb-3"
+          data-testid="login-google"
+          mat-flat-button
+          (click)="googleLogin()"
+        >
           <mat-icon>login</mat-icon>
           Sign in with Google
         </button>
 
         <button
+          aria-label="Continue anonymously"
           class="w-100 mb-3"
+          data-testid="login-anonymous"
           mat-stroked-button
           (click)="anonymousLogin()"
         >
@@ -28,29 +41,41 @@
 
         <div class="divider">OR</div>
 
-        <mat-tab-group>
+        <mat-tab-group data-testid="login-tabs">
           <mat-tab label="Sign In">
             <form
               class="d-flex flex-column gap-2 pt-3"
+              data-testid="login-form"
               [formGroup]="loginForm"
               (ngSubmit)="onLogin()"
             >
               <mat-form-field appearance="outline">
                 <mat-label>Email</mat-label>
-                <input formControlName="email" matInput type="email" />
+                <input
+                  data-testid="login-email"
+                  formControlName="email"
+                  matInput
+                  type="email"
+                />
                 @if (loginForm.get('email')?.hasError('email')) {
                   <mat-error>Invalid email</mat-error>
                 }
               </mat-form-field>
               <mat-form-field appearance="outline">
                 <mat-label>Password</mat-label>
-                <input formControlName="password" matInput type="password" />
+                <input
+                  data-testid="login-password"
+                  formControlName="password"
+                  matInput
+                  type="password"
+                />
                 @if (loginForm.get('password')?.hasError('minlength')) {
                   <mat-error>Min 6 chars</mat-error>
                 }
               </mat-form-field>
               <button
                 color="primary"
+                data-testid="login-submit"
                 mat-raised-button
                 type="submit"
                 [disabled]="loginForm.invalid"
@@ -62,25 +87,37 @@
           <mat-tab label="Register">
             <form
               class="d-flex flex-column gap-2 pt-3"
+              data-testid="register-form"
               [formGroup]="registerForm"
               (ngSubmit)="onRegister()"
             >
               <mat-form-field appearance="outline">
                 <mat-label>Email</mat-label>
-                <input formControlName="email" matInput type="email" />
+                <input
+                  data-testid="register-email"
+                  formControlName="email"
+                  matInput
+                  type="email"
+                />
                 @if (registerForm.get('email')?.hasError('email')) {
                   <mat-error>Invalid email</mat-error>
                 }
               </mat-form-field>
               <mat-form-field appearance="outline">
                 <mat-label>Password</mat-label>
-                <input formControlName="password" matInput type="password" />
+                <input
+                  data-testid="register-password"
+                  formControlName="password"
+                  matInput
+                  type="password"
+                />
                 @if (registerForm.get('password')?.hasError('minlength')) {
                   <mat-error>Min 6 chars</mat-error>
                 }
               </mat-form-field>
               <button
                 color="accent"
+                data-testid="register-submit"
                 mat-raised-button
                 type="submit"
                 [disabled]="registerForm.invalid"

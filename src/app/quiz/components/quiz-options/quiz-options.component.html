@@ -2,6 +2,7 @@
 
 <mat-radio-group
   class="d-flex flex-column"
+  data-testid="quiz-options"
   [value]="selectedAnswer"
   (change)="onSelectAnswer($event)"
 >
@@ -15,6 +16,7 @@
     @let isCorrect = isAnswered && option.vowelId === correctOptionId;
 
     <mat-radio-button
+      attr.data-testid="quiz-option-{{ option.vowelId }}"
       class="bg-light rounded-5 my-1 border"
       color="primary"
       [disabled]="isAnswered"

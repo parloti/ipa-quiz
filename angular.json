@@ -70,6 +70,18 @@
               "extractLicenses": false,
               "sourceMap": true,
               "serviceWorker": "ngsw-config.json"
+            },
+            "e2e": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "serviceWorker": "ngsw-config.json",
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.playwright.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -88,6 +100,9 @@
             },
             "local": {
               "buildTarget": "ipa-quiz:build:local"
+            },
+            "e2e": {
+              "buildTarget": "ipa-quiz:build:e2e"
             }
           },
           "defaultConfiguration": "local"

@@ -7,7 +7,10 @@
 @let finished = finished$();
 @let questionsLength = questionsLength$();
 
-<div class="d-flex flex-column justify-content-between h-100">
+<div
+  class="d-flex flex-column justify-content-between h-100"
+  data-testid="quiz-page"
+>
   @if (
     quiz !== void 0 && index !== void 0 && question !== void 0 && questionsLength !== void 0
   ) {
@@ -22,6 +25,7 @@
 
       <app-quiz-options
         class="d-block mt-1 ms-1"
+        data-testid="quiz-options-panel"
         [answered]="answered"
         [correctOptionId]="question.vowel.id"
         [options]="question.options"
@@ -31,6 +35,7 @@
       ></app-quiz-options>
 
       <app-quiz-controls
+        data-testid="quiz-controls"
         [answered]="answered"
         [finished]="finished"
         [index]="index"
@@ -86,6 +91,7 @@
 
       <app-chart
         [answered]="answered"
+        data-testid="quiz-chart"
         [question]="question"
         [selectedAnswer]="selectedAnswer"
       ></app-chart>

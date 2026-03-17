@@ -1,8 +1,7 @@
-import type { FirebaseOptions } from 'firebase/app';
+import type { AppEnvironment } from './environment.model';
 
-export const environment: {
-  firebaseConfig: FirebaseOptions;
-} = {
+export const environment: AppEnvironment = {
+  enableServiceWorker: false,
   firebaseConfig: {
     apiKey: 'apiKey',
     appId: 'appId',
@@ -12,4 +11,5 @@ export const environment: {
     projectId: 'projectId',
     storageBucket: 'storageBucket',
   },
+  serviceWorkerRegistrationStrategy: 'registerWhenStable:30000',
 };

@@ -1,8 +1,10 @@
+/* eslint-disable import-x/max-dependencies -- app bootstrap composes many framework providers in one file */
+
 import type { ApplicationConfig } from '@angular/core';
 
 import {
   importProvidersFrom,
-  isDevMode,
+  inject,
   provideBrowserGlobalErrorListeners,
   provideEnvironmentInitializer,
   provideZonelessChangeDetection,
@@ -15,6 +17,7 @@ import {
   withComponentInputBinding,
 } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
+import { environment } from '@app/environments';
 // eslint-disable-next-line import-x/no-unassigned-import -- side-effect import
 import 'hammerjs';
 
@@ -22,6 +25,23 @@ import { routes } from './app.routes';
 import { CustomReuseStrategy } from './reuse-strategy';
 import { routerDebugTracing } from './router-debug-tracing';
 import { serviceWorkerUpdateInitializer } from './service-worker-update';
+import { FirebaseAuthService, FirebaseService } from './services';
+
+/**
+ * Initializes Firebase early so environment-specific auth and emulator wiring is
+ * active before components and side effects subscribe.
+ * @example
+ * ```typescript
+ * firebaseInitializer();
+ * ```
+ */
+function firebaseInitializer(): void {
+  const firebaseService = inject(FirebaseService);
+  const firebaseAuthService = inject(FirebaseAuthService);
+
+  firebaseService.init();
+  firebaseAuthService.init();
+}
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -31,11 +51,12 @@ export const appConfig: ApplicationConfig = {
     importProvidersFrom(MatSnackBarModule),
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withComponentInputBinding()),
+    provideEnvironmentInitializer(firebaseInitializer),
     provideEnvironmentInitializer(routerDebugTracing),
     provideEnvironmentInitializer(serviceWorkerUpdateInitializer),
     provideServiceWorker('ngsw-worker.js', {
-      enabled: !isDevMode(),
-      registrationStrategy: 'registerWhenStable:30000',
+      enabled: environment.enableServiceWorker,
+      registrationStrategy: environment.serviceWorkerRegistrationStrategy,
     }),
     { provide: RouteReuseStrategy, useClass: CustomReuseStrategy },
     // Signal stores are providedIn: 'root', no explicit providers needed

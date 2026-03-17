@@ -2,7 +2,7 @@
 @let vowel = question.vowel;
 @let sound = questionSound$();
 
-<div class="d-flex align-items-center gap-1">
+<div class="d-flex align-items-center gap-1" data-testid="quiz-prompt">
   <div>{{ index$() + 1 }})</div>
 
   @if (isLetterQuestion$()) {

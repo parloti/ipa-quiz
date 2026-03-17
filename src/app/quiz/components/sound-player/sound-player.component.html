@@ -1,4 +1,6 @@
 <button
+  aria-label="Play sound"
+  data-testid="sound-player-play"
   mat-icon-button
   matRipple
   (click)="$event.preventDefault(); $event.stopPropagation(); audio.play()"
@@ -6,11 +8,21 @@
   <ng-icon name="lucideCirclePlay"></ng-icon>
 </button>
 
-<button class="ms-1" mat-icon-button matRipple (click)="onNext($event)">
+<button
+  aria-label="Next sound"
+  class="ms-1"
+  data-testid="sound-player-next"
+  mat-icon-button
+  matRipple
+  (click)="onNext($event)"
+>
   <ng-icon name="lucideSkipForward"></ng-icon>
 </button>
 
-<span class="ms-2 d-inline-flex align-items-center gap-2">
+<span
+  class="ms-2 d-inline-flex align-items-center gap-2"
+  data-testid="sound-player-meta"
+>
   @if (sound().logoUrl) {
     <img
       height="18"
@@ -22,4 +34,9 @@
   <small>{{ authorName() }}</small>
 </span>
 
-<audio #audio preload="auto" [src]="sound().url"></audio>
+<audio
+  #audio
+  data-testid="sound-player-audio"
+  preload="auto"
+  [src]="sound().url"
+></audio>

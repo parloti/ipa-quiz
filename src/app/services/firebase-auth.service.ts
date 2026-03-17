@@ -6,7 +6,6 @@ import { inject, Injectable } from '@angular/core';
 import { AppStore, enrichQuestionsWithSounds } from '@app/state';
 import {
   createUserWithEmailAndPassword,
-  getAuth,
   GoogleAuthProvider,
   onAuthStateChanged,
   signInAnonymously,
@@ -137,11 +136,7 @@ export class FirebaseAuthService {
     if (this.auth !== void 0) {
       return this.auth;
     }
-    const app = this.firebaseService.init();
-    if (app === void 0) {
-      return void 0;
-    }
-    this.auth = getAuth(app);
+    this.auth = this.firebaseService.getAuth();
     return this.auth;
   }
 

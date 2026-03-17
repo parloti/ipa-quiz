@@ -1,4 +1,7 @@
-<svg [attr.viewBox]="'0 0 ' + svgWidth + ' ' + svgHeight">
+<svg
+  data-testid="vowel-chart"
+  [attr.viewBox]="'0 0 ' + svgWidth + ' ' + svgHeight"
+>
   <defs>
     <filter height="200%" id="heatmapBlur" width="200%" x="-50%" y="-50%">
       <feMorphology
@@ -74,6 +77,7 @@
 
       @if (relevant) {
         <g
+          attr.data-testid="chart-node-{{ node.vowel.id }}"
           class="vowel-node"
           [attr.transform]="'translate(' + node.x + ',' + node.y + ')'"
           [matTooltip]="node.vowel.name"

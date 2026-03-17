@@ -3,10 +3,13 @@
     <h1>Available Quizzes</h1>
   </header>
 
-  <section class="quizzes-list">
-    <ul>
+  <section class="quizzes-list" data-testid="quizzes-home-list">
+    <ul data-testid="quiz-list">
       @for (quiz of quizzes(); track $index) {
-        <li (click)="selectQuiz(quiz)">
+        <li
+          attr.data-testid="quiz-card-{{ quiz.id }}"
+          (click)="selectQuiz(quiz)"
+        >
           <h2>{{ quiz.name }}</h2>
           <p>{{ quiz.description }}</p>
         </li>

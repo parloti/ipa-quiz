@@ -1,6 +1,9 @@
-<div class="d-flex flex-column h-100 justify-content-between">
+<div
+  class="d-flex flex-column h-100 justify-content-between"
+  data-testid="quiz-home-page"
+>
   <div class="d-flex flex-column gap-3">
-    <section>
+    <section data-testid="quiz-home-total-stats">
       <h1>Quiz Stats</h1>
 
       <h2>Total</h2>
@@ -13,9 +16,12 @@
       ></app-stat-badges>
     </section>
 
-    <section class="d-flex flex-column overflow-hidden">
+    <section
+      class="d-flex flex-column overflow-hidden"
+      data-testid="quiz-home-session-stats"
+    >
       <h2>Sessions</h2>
-      <div class="overflow-auto pt-1">
+      <div class="overflow-auto pt-1" data-testid="quiz-home-session-list">
         @let firstIncompleted = (statsBySession()[0]?.answered ?? 0) < 10;
         @for (stats of statsBySession(); track $index) {
           <div>
@@ -48,10 +54,11 @@
       [confusionData]="confusionData()"
       [heatmapData]="heatmapData()"
       class="mt-4"
+      data-testid="quiz-home-chart"
       [showAll]="true"
     ></app-chart>
 
-    <section>
+    <section data-testid="quiz-home-moving-averages">
       <mat-divider class="my-3"></mat-divider>
       @for (average of movingAverages(); track $index) {
         <div class="ms-4">
@@ -65,6 +72,7 @@
     <button
       class="flex-shrink-0"
       color="primary"
+      data-testid="quiz-home-practice"
       mat-raised-button
       (click)="practice()"
     >

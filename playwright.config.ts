@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   expect: { timeout: 5000 },
   forbidOnly: Boolean(process.env['CI']),
-  fullyParallel: true,
+  fullyParallel: false,
   projects: [
     {
       name: 'chromium',
@@ -15,13 +15,14 @@ export default defineConfig({
   testDir: 'e2e',
   timeout: 30_000,
   use: {
-    baseURL: 'http://localhost:4200',
+    baseURL: 'http://127.0.0.1:4205',
     trace: 'on-first-retry',
   },
   webServer: {
-    command: 'npm start',
-    reuseExistingServer: true,
-    timeout: 120_000,
-    url: 'http://localhost:4200',
+    command: 'npm run build:e2e && npm run serve:e2e',
+    reuseExistingServer: false,
+    timeout: 180_000,
+    url: 'http://127.0.0.1:4205',
   },
+  workers: 1,
 });

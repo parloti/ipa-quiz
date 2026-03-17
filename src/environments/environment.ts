@@ -1,8 +1,7 @@
-import type { FirebaseOptions } from 'firebase/app';
+import type { AppEnvironment } from './environment.model';
 
-export const environment: {
-  firebaseConfig: FirebaseOptions;
-} = {
+export const environment: AppEnvironment = {
+  enableServiceWorker: true,
   firebaseConfig: {
     apiKey: 'AIzaSyAFDN_nVGHhAxiQAFSKYxeqIeI6xyBVF_s',
     appId: '1:33326350668:web:c88840af1599ca04fd4fe9',
@@ -12,4 +11,5 @@ export const environment: {
     projectId: 'ipa-quiz-83cb6',
     storageBucket: 'ipa-quiz-83cb6.firebasestorage.app',
   },
+  serviceWorkerRegistrationStrategy: 'registerWhenStable:30000',
 };

@@ -1,14 +1,24 @@
 <div class="d-flex flex-column vh-100 p-2">
   <div class="d-flex justify-content-between align-items-center">
-    <button mat-icon-button (click)="goBack()">
+    <button
+      aria-label="Go back"
+      data-testid="app-back-button"
+      mat-icon-button
+      (click)="goBack()"
+    >
       <mat-icon>chevron_left</mat-icon>
     </button>
-    <button mat-icon-button routerLink="/login">
+    <button
+      aria-label="Open account"
+      data-testid="app-account-button"
+      mat-icon-button
+      routerLink="/login"
+    >
       <mat-icon>account_circle</mat-icon>
     </button>
   </div>
 
-  <div class="flex-grow-1 overflow-hidden p-3">
+  <div class="flex-grow-1 overflow-hidden p-3" data-testid="app-router-outlet">
     <router-outlet></router-outlet>
   </div>
 </div>
