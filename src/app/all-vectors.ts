@@ -1,4 +1,5 @@
-export const allVectors = [
+/* eslint-disable max-lines -- generated data file */
+const allVectors = [
   {
     count: 1,
     from: 'vowel-1',
@@ -5280,3 +5281,5 @@ export const allVectors = [
     to: 'vowel-32',
   },
 ];
+
+export { allVectors };

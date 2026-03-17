@@ -20,10 +20,17 @@ import {
   withEntities,
 } from '@ngrx/signals/entities';
 
+type QuestionStoreLike = Parameters<typeof patchState>[0] & {
+  entityMap: () => Record<QuestionId, Question>;
+};
+
 const createQuestionQueries = (
   entities: () => Question[],
   entityMap: () => Record<QuestionId, Question>,
-) => ({
+): {
+  getById: (questionId: QuestionId) => Question | undefined;
+  getBySessionId: (sessionId: SessionId) => Question[];
+} => ({
   getById(questionId: QuestionId): Question | undefined {
     return entityMap()[questionId];
   },
@@ -32,9 +39,67 @@ const createQuestionQueries = (
   },
 });
 
-const createQuestionMutations = (store: {
-  entityMap: () => Record<QuestionId, Question>;
-}) => {
+/**
+ * Updates the sound index for a specific option on a question.
+ * @param store The store instance.
+ * @param store.entityMap Accessor for the entity record.
+ * @param soundUpdateParameters The parameters for the sound index update.
+ * @param soundUpdateParameters.optionId The option to update.
+ * @param soundUpdateParameters.questionId The question containing the option.
+ * @param soundUpdateParameters.soundIndex The new sound index value.
+ * @example
+ * ```typescript
+ * ```
+ */
+const performOptionSoundUpdate = (
+  store: QuestionStoreLike,
+  soundUpdateParameters: {
+    optionId: OptionId;
+    questionId: QuestionId;
+    soundIndex: number;
+  },
+): void => {
+  const question = store.entityMap()[soundUpdateParameters.questionId];
+  if (question === void 0) {
+    return;
+  }
+  const option = question.options[soundUpdateParameters.optionId];
+  if (option !== void 0) {
+    const updatedOptions = {
+      ...question.options,
+      [soundUpdateParameters.optionId]: {
+        ...option,
+        soundIndex: soundUpdateParameters.soundIndex,
+      },
+    } as Question['options'];
+    patchState(
+      store,
+      updateEntity<Question>({
+        changes: { options: updatedOptions },
+        id: soundUpdateParameters.questionId,
+      }),
+    );
+  }
+};
+
+interface IQuestionMutations {
+  addQuestions: (questions: Question[]) => void;
+  answerQuestion: (questionId: QuestionId, date: ISODate) => void;
+  selectAnswer: (questionId: QuestionId, selectedAnswer: VowelId) => void;
+  updateOptionSoundIndex: (
+    questionId: QuestionId,
+    optionId: OptionId,
+    soundIndex: number,
+  ) => void;
+  updateQuestionSoundIndex: (
+    questionId: QuestionId,
+    soundIndex: number,
+  ) => void;
+}
+
+const createQuestionMutations = (
+  store: QuestionStoreLike,
+): IQuestionMutations => {
   const applyPatch = (updater: Parameters<typeof patchState>[1]): void => {
     patchState(store, updater);
   };
@@ -45,7 +110,7 @@ const createQuestionMutations = (store: {
     },
     answerQuestion(questionId: QuestionId, date: ISODate): void {
       applyPatch(
-        updateEntity({
+        updateEntity<Question>({
           changes: { answered: true, answeredDate: date },
           id: questionId,
         }),
@@ -53,7 +118,7 @@ const createQuestionMutations = (store: {
     },
     selectAnswer(questionId: QuestionId, selectedAnswer: VowelId): void {
       applyPatch(
-        updateEntity({
+        updateEntity<Question>({
           changes: { selectedAnswer },
           id: questionId,
         }),
@@ -64,24 +129,11 @@ const createQuestionMutations = (store: {
       optionId: OptionId,
       soundIndex: number,
     ): void {
-      const question = store.entityMap()[questionId];
-      const option = question?.options[optionId];
-      if (option !== void 0) {
-        const updatedOptions = {
-          ...question.options,
-          [optionId]: { ...option, soundIndex },
-        } as Question['options'];
-        applyPatch(
-          updateEntity({
-            changes: { options: updatedOptions },
-            id: questionId,
-          }),
-        );
-      }
+      performOptionSoundUpdate(store, { optionId, questionId, soundIndex });
     },
     updateQuestionSoundIndex(questionId: QuestionId, soundIndex: number): void {
       applyPatch(
-        updateEntity({
+        updateEntity<Question>({
           changes: { soundIndex },
           id: questionId,
         }),

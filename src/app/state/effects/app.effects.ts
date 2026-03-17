@@ -6,8 +6,10 @@ import type {
   SessionId,
   State,
 } from '@app/models';
+import type { CreateEffectMetadata } from '@ngrx/effects';
+import type { Observable } from 'rxjs';
 
-import { inject, Injectable as injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   Actions,
@@ -41,6 +43,8 @@ import {
   sessionsActions,
 } from '../features';
 import { rootActions, RootFacade, rootSelectors } from '../root-store';
+
+type EffectResult = CreateEffectMetadata & Observable<unknown>;
 
 const isDefined = <T>(value: T | undefined): value is T => value !== void 0;
 
@@ -90,7 +94,7 @@ const createCloudSyncEffect = (
   actions$: Actions,
   rootFacade: RootFacade,
   cloudSyncService: CloudSyncService,
-): ReturnType<typeof createEffect> =>
+): EffectResult =>
   createEffect(
     () =>
       actions$.pipe(
@@ -109,7 +113,7 @@ const createCloudSyncEffect = (
 const createQuizSessionEffect = (
   actions$: Actions,
   phonemeSoundsService: PhonemeSoundsService,
-): ReturnType<typeof createEffect> =>
+): EffectResult =>
   createEffect(() =>
     actions$.pipe(
       ofType(quizzesActions.createQuizSession),
@@ -131,10 +135,7 @@ const createQuizSessionEffect = (
     ),
   );
 
-const createGoBackEffect = (
-  actions$: Actions,
-  router: Router,
-): ReturnType<typeof createEffect> =>
+const createGoBackEffect = (actions$: Actions, router: Router): EffectResult =>
   createEffect(
     () =>
       actions$.pipe(
@@ -148,7 +149,7 @@ const createGoToNewSessionEffect = (
   actions$: Actions,
   store$: Store,
   phonemeSoundsService: PhonemeSoundsService,
-): ReturnType<typeof createEffect> =>
+): EffectResult =>
   createEffect(() =>
     actions$.pipe(
       ofType(sessionsActions.goToNewSession),
@@ -176,7 +177,7 @@ const createGoToNewSessionEffect = (
 const createLoadStateEffect = (
   actions$: Actions,
   firebaseAuth: FirebaseAuthService,
-): ReturnType<typeof createEffect> =>
+): EffectResult =>
   createEffect(
     () =>
       actions$.pipe(
@@ -195,7 +196,7 @@ const createLoadStateEffect = (
 const createOpenQuizEffect = (
   actions$: Actions,
   router: Router,
-): ReturnType<typeof createEffect> =>
+): EffectResult =>
   createEffect(
     () =>
       actions$.pipe(
@@ -210,7 +211,7 @@ const createOpenQuizEffect = (
 const createPracticeOpenedEffect = (
   actions$: Actions,
   store$: Store,
-): ReturnType<typeof createEffect> =>
+): EffectResult =>
   createEffect(() =>
     actions$.pipe(
       ofType(quizzesActions.practiceOpened),
@@ -246,23 +247,15 @@ const createPracticeOpenedEffect = (
     ),
   );
 
-@injectable({
+@Injectable({
   providedIn: 'root',
 })
 export class AppEffects {
-  private readonly actions$ = inject(Actions);
+  private readonly actions$ = inject(Actions) as Actions;
 
   private readonly cloudSyncService = inject(CloudSyncService);
 
   private readonly rootFacade = inject(RootFacade);
-
-  private readonly phonemeSoundsService = inject(PhonemeSoundsService);
-
-  private readonly router = inject(Router);
-
-  private readonly store$ = inject<Store<State>>(Store);
-
-  private readonly firebaseAuth = inject(FirebaseAuthService);
 
   public readonly cloudSync$ = createCloudSyncEffect(
     this.actions$,
@@ -270,18 +263,26 @@ export class AppEffects {
     this.cloudSyncService,
   );
 
+  private readonly phonemeSoundsService = inject(PhonemeSoundsService);
+
   public readonly createQuizSession$ = createQuizSessionEffect(
     this.actions$,
     this.phonemeSoundsService,
   );
 
+  private readonly router = inject(Router);
+
   public readonly goBack$ = createGoBackEffect(this.actions$, this.router);
+
+  private readonly store$ = inject<Store<State>>(Store);
 
   public readonly goToNewSession$ = createGoToNewSessionEffect(
     this.actions$,
     this.store$,
     this.phonemeSoundsService,
   );
+
+  private readonly firebaseAuth = inject(FirebaseAuthService);
 
   public readonly loadState$ = createLoadStateEffect(
     this.actions$,

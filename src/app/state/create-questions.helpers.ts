@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- helper file with data generation */
 import type {
   Option,
   OptionId,
@@ -7,10 +8,12 @@ import type {
   VowelEntity,
   VowelId,
 } from '@app/models';
-import type { PhonemeSoundsService } from '../services/phoneme-sounds.service';
 
 import { QuestionElement } from '@app/models';
 import { randomInteger, shuffle } from '@app/utils';
+
+import type { PhonemeSoundsService } from '../services';
+
 import { vowels } from '../vowels';
 
 const buildSoundMap = async (
@@ -48,7 +51,10 @@ const selectQuestionElements = (): QuestionElement[] => {
 
   while (questionElements.size < 3) {
     const elementIndex = randomInteger(minElementIndex, maxElementIndex + 1);
-    questionElements.add(elements[elementIndex]);
+    const element = elements[elementIndex];
+    if (element !== void 0) {
+      questionElements.add(element);
+    }
   }
 
   return [...questionElements.values()];
@@ -56,7 +62,13 @@ const selectQuestionElements = (): QuestionElement[] => {
 
 const selectStemVowel = (vowelList: VowelEntity[]): VowelEntity => {
   const stemIndex = randomInteger(0, vowelList.length);
-  return vowelList[stemIndex];
+  const stemVowel = vowelList[stemIndex];
+
+  if (stemVowel === void 0) {
+    throw new Error('Expected a stem vowel to be selected.');
+  }
+
+  return stemVowel;
 };
 
 const buildOptionVowelsForStem = (
@@ -70,7 +82,9 @@ const buildOptionVowelsForStem = (
   while (optionVowelIds.size < nAnswers) {
     const answerIndex = randomInteger(0, vowelCount);
     const answerVowel = vowelList[answerIndex];
-    optionVowelIds.add(answerVowel.id);
+    if (answerVowel !== void 0) {
+      optionVowelIds.add(answerVowel.id);
+    }
   }
 
   return [...optionVowelIds]
@@ -178,6 +192,9 @@ const buildQuestionForVowel = ({
 }: QuestionForVowelInput): Question => {
   const questionElements = selectQuestionElements();
   const [askType, ...answerTypes] = questionElements;
+  if (askType === void 0) {
+    throw new Error('Expected a question ask type.');
+  }
   const optionsArray = buildOptionsForQuestion(optionVowels, answerTypes);
   return buildQuestionFromOptions({
     askType,

@@ -1,7 +1,8 @@
 import type { VowelModel } from '@app/models';
-import type { MockQuizService } from './quiz.component.test-helpers';
 
 import { beforeEach, describe, expect, it } from 'vitest';
+
+import type { MockQuizService } from './quiz.component.test-helpers';
 
 import { QuizComponent } from './quiz.component';
 import {

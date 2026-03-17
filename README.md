@@ -1,3 +1,7 @@
+# Goal
+
+The goal of this application is to provide a highly customizable pronunciation improvement tool through interactive learning of symbols from the International Phonetic Alphabet.
+
 # TODO
 
 - Normaliar estado

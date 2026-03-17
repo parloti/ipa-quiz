@@ -18,4 +18,4 @@ export const quizHomeImports = [
   StatBadgesComponent,
   MatDividerModule,
   ChartComponent,
-] as const;
+];

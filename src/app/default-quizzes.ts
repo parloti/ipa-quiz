@@ -1,12 +1,10 @@
 import { identity } from 'ts-brand';
 
-import type { ISODate } from './models/iso-date';
-import type { Quiz, QuizId } from './models/quiz';
-import type { VowelId } from './models/vowel';
+import type { ISODate, Quiz, QuizId, VowelId } from './models';
 
 import { vowels } from './vowels';
 
-export const defaultQuizzes: Record<QuizId, Quiz> = {
+const defaultQuizzes: Record<QuizId, Quiz> = {
   [identity<QuizId>('quiz-1')]: {
     creationDate: identity<ISODate>('2024-01-01T00:00:00.000Z'),
     description:
@@ -24,3 +22,5 @@ export const defaultQuizzes: Record<QuizId, Quiz> = {
     vowels: [],
   } satisfies Quiz,
 };
+
+export { defaultQuizzes };

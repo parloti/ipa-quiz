@@ -5,7 +5,7 @@ import type { QuizId } from './quiz';
 import type { UUID } from './uuid';
 
 /** A session represents a user's attempt at taking a quiz. */
-export interface Session {
+interface Session {
   /** The date and time when this session was created. */
   creationDate: ISODate;
   /** The index of the current question in the session. */
@@ -17,4 +17,6 @@ export interface Session {
 }
 
 /** The unique identifier of a session. */
-export type SessionId = Brand<`session-${UUID}`, 'session-id'>;
+type SessionId = Brand<`session-${UUID}`, 'session-id'>;
+
+export type { Session, SessionId };

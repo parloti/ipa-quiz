@@ -2,7 +2,16 @@ import { describe, expect, it } from 'vitest';
 
 import { quizHomeImports } from './quiz-home.imports';
 
-const describeQuizHomeImports = (): void => {};
+/**
+ * Quiz home imports test suite.
+ * @example
+ * ```typescript
+ * describeQuizHomeImports();
+ * ```
+ */
+const describeQuizHomeImports = (): void => {
+  // describe container
+};
 
 describe(describeQuizHomeImports, () => {
   it('contains the quiz home imports', () => {

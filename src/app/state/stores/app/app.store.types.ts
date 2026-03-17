@@ -1,7 +1,13 @@
-import { QuestionsStore } from '../questions';
-import { QuizzesStore } from '../quizzes';
-import { SessionsStore } from '../sessions';
+import type { QuestionsStore } from '../questions';
+import type { QuizzesStore } from '../quizzes';
+import type { SessionsStore } from '../sessions';
 
-export type QuestionsStoreInstance = InstanceType<typeof QuestionsStore>;
-export type QuizzesStoreInstance = InstanceType<typeof QuizzesStore>;
-export type SessionsStoreInstance = InstanceType<typeof SessionsStore>;
+type QuestionsStoreInstance = InstanceType<typeof QuestionsStore>;
+type QuizzesStoreInstance = InstanceType<typeof QuizzesStore>;
+type SessionsStoreInstance = InstanceType<typeof SessionsStore>;
+
+export type {
+  QuestionsStoreInstance,
+  QuizzesStoreInstance,
+  SessionsStoreInstance,
+};

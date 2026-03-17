@@ -1,7 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-
 import { AppStore } from '@app/state';
-
 import { describe, expect, it, vi } from 'vitest';
 
 import { CloudSyncService } from './cloud-sync.service';

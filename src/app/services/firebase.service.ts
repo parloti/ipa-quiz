@@ -11,7 +11,6 @@ import {
   persistentMultipleTabManager,
 } from 'firebase/firestore';
 
-// eslint-disable-next-line new-cap -- Angular decorators are factory calls.
 @Injectable({ providedIn: 'root' })
 export class FirebaseService {
   private app: FirebaseApp | undefined;

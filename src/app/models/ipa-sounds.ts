@@ -1,4 +1,4 @@
-export interface IpaSoundEntry {
+interface IpaSoundEntry {
   chars?: string;
   codepoints?: number[];
   file: string;
@@ -9,11 +9,11 @@ export interface IpaSoundEntry {
    * Example: `sounds/ipa/jill_house/0251.mp3`.
    */
   url: string;
-  /** When multiple recordings exist for the same symbol (e.g. `0325_2.mp3`) */
+  /** When multiple recordings exist for the same symbol (e.g. `0325_2.mp3`). */
   variant?: number;
 }
 
-export interface IpaSoundManifest {
+interface IpaSoundManifest {
   count: number;
   files: IpaSoundEntry[];
   generatedAt: string;
@@ -21,3 +21,5 @@ export interface IpaSoundManifest {
   source: string;
   version: 1;
 }
+
+export type { IpaSoundEntry, IpaSoundManifest };

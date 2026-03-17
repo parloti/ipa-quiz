@@ -5,13 +5,13 @@ import type { Quiz, QuizId } from './quiz';
 import type { Session } from './session';
 
 /** The base structure of the application state. */
-export interface BaseState {
+interface BaseState {
   /** The version of the state schema. */
   version: number;
 }
 
 /** The global state of the application. */
-export interface State {
+interface State {
   /** The unique identifier of the currently opened quiz, if any. */
   currentQuizId: QuizId | undefined;
   /** The collection of questions across all sessions. */
@@ -23,3 +23,5 @@ export interface State {
   /** The version of the state schema. */
   version: number;
 }
+
+export type { BaseState, State };

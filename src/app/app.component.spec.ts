@@ -42,12 +42,12 @@ describe(AppComponent, () => {
 
   it('should call goBack when button is clicked', () => {
     const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
     const location = TestBed.inject(Location);
     fixture.detectChanges();
 
-    const button = fixture.nativeElement.querySelector('button');
-    button.click();
+    const compiled = fixture.nativeElement as HTMLElement;
+    const button = compiled.querySelector('button');
+    button?.click();
 
     expect(location.back).toHaveBeenCalledWith();
   });

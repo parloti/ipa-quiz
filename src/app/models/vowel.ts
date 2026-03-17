@@ -3,11 +3,19 @@ import type { Brand } from 'ts-brand';
 import type { Letter } from './letter';
 import type { PhonemeSound } from './phoneme-sound';
 
+/** Represents a Unicode character associated with a vowel. */
+interface Unicode {
+  /** The Unicode code point of the character. */
+  code: string;
+  /** The official Unicode name of the character. */
+  name: string;
+}
+
 /** Represents a vowel transferred over APIs or persisted payloads. */
-export type VowelDTO = VowelEntity;
+type VowelDTO = VowelEntity;
 
 /** Represents a vowel stored in NgRx state. */
-export interface VowelEntity {
+interface VowelEntity {
   /** The unique identifier of this vowel. */
   id: VowelId;
   /** The letter representation of the vowel. */
@@ -34,25 +42,17 @@ export interface VowelEntity {
 }
 
 /** The unique identifier of a vowel. */
-export type VowelId = Brand<string, 'vowel-id'>;
-
-/** Represents a Unicode character associated with a vowel. */
-interface Unicode {
-  /** The Unicode code point of the character. */
-  code: string;
-  /** The official Unicode name of the character. */
-  name: string;
-}
+type VowelId = Brand<string, 'vowel-id'>;
 
 /** Represents a vowel used in the UI layer. */
-export class VowelModel {
+class VowelModel {
   public readonly id: VowelId;
 
   public readonly letter: Letter;
 
   public readonly name: string;
 
-  public readonly sounds?: PhonemeSound[];
+  public readonly sounds: PhonemeSound[] | undefined;
 
   public readonly symbols: Unicode[];
 
@@ -64,3 +64,6 @@ export class VowelModel {
     this.sounds = entity.sounds;
   }
 }
+
+export type { VowelDTO, VowelEntity, VowelId };
+export { VowelModel };

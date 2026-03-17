@@ -1,9 +1,9 @@
 import type { Routes } from '@angular/router';
 
-import { LoginComponent } from './auth/login/login.component';
-import { QuizHomeComponent } from './quiz-home/quiz-home.component';
-import { QuizComponent } from './quiz/quiz.component';
-import { QuizzesHomeComponent } from './quizzes-home/quizzes-home.component';
+import { LoginComponent } from './auth';
+import { QuizComponent } from './quiz';
+import { QuizHomeComponent } from './quiz-home';
+import { QuizzesHomeComponent } from './quizzes-home';
 
 export const routes: Routes = [
   {

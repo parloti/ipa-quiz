@@ -1,7 +1,8 @@
 import type { QuizId } from '@app/models';
-import type { RootState } from '../common';
 
 import { createReducer, on } from '@ngrx/store';
+
+import type { RootState } from '../common';
 
 import { updateState } from '../common';
 import { APP_ROUTER_NAVIGATION } from '../router';

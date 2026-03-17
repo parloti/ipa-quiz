@@ -1,5 +1,4 @@
 import type { Signal } from '@angular/core';
-import { computed, inject, Injectable as injectable } from '@angular/core';
 import type {
   IMovingAverage,
   ISODate,
@@ -14,6 +13,8 @@ import type {
   VowelId,
   VowelModel,
 } from '@app/models';
+
+import { computed, inject, Injectable } from '@angular/core';
 import {
   AppStore,
   QuestionsStore,
@@ -46,7 +47,7 @@ const createQuestionsSignal = (
  * Service for quiz-related operations.
  * Bridges components with signal stores.
  */
-@injectable({
+@Injectable({
   providedIn: 'root',
 })
 export class QuizService extends QuizServiceLegacy {

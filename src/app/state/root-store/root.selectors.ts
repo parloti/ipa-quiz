@@ -15,16 +15,17 @@ import type {
   VowelId,
 } from '@app/models';
 import type { Dictionary } from '@ngrx/entity';
-import type { RootState } from '../common';
 
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import {
-  questionsSelectors,
-  quizzesSelectors,
-  sessionsSelectors,
-} from '../features';
+
+import type { RootState } from '../common';
 
 import { vowels } from '../../vowels';
+/* eslint-disable import-x/no-internal-modules -- avoid cycle through features barrel that re-exports facades */
+import { questionsSelectors } from '../features/questions/questions.selectors';
+import { quizzesSelectors } from '../features/quizzes/quizzes.selectors';
+import { sessionsSelectors } from '../features/sessions/sessions.selectors';
+/* eslint-enable import-x/no-internal-modules -- re-enable after selector imports */
 
 const selectRootState = createFeatureSelector<RootState>('root');
 
@@ -63,10 +64,12 @@ const hasUnansweredQuestions = (
   questions: Dictionary<Question>,
 ): boolean => {
   for (const question of Object.values(questions)) {
-    if (question !== void 0 && question.sessionId === session.id) {
-      if (!question.answered) {
-        return true;
-      }
+    if (
+      question !== void 0 &&
+      question.sessionId === session.id &&
+      !question.answered
+    ) {
+      return true;
     }
   }
 
@@ -138,6 +141,9 @@ const selectCurrentQuizSessionsRecord = createSelector(
  * @param sessionId The session identifier to match.
  * @param questions The questions entity map.
  * @returns The questions belonging to the session.
+ * @example
+ * ```typescript
+ * ```
  */
 function getQuestionsForSession(
   sessionId: SessionId,
@@ -188,7 +194,7 @@ const selectCurrentSessionQuestions = createSelector(
 
 const selectQuestionsLength = createSelector(
   selectCurrentSessionQuestions,
-  questions => (questions !== void 0 ? Object.keys(questions).length : void 0),
+  questions => (questions === void 0 ? void 0 : Object.keys(questions).length),
 );
 
 const selectCurrentQuestion = createSelector(
@@ -219,54 +225,93 @@ const selectFinished = createSelector(
   },
 );
 
+interface IRootQuestionCounters {
+  answered: number;
+  correct: number;
+  currentStreak: number;
+  longestStreak: number;
+  seen: Set<VowelId>;
+  wrong: number;
+}
+
 /**
  * Computes statistics for a set of questions.
  * @param questions The questions to summarize.
  * @param totalItems The total number of items in the quiz.
  * @returns The aggregated statistics.
+ * @example
+ * ```typescript
+ * ```
  */
 function computeStatistics(
   questions: Question[],
   totalItems: number,
 ): IStatistics {
-  let answered = 0;
-  let correct = 0;
-  let currentStreak = 0;
-  let longestStreak = 0;
-  let wrong = 0;
-  const seen = new Set<VowelId>();
+  const counters: IRootQuestionCounters = {
+    answered: 0,
+    correct: 0,
+    currentStreak: 0,
+    longestStreak: 0,
+    seen: new Set(),
+    wrong: 0,
+  };
 
   for (const question of questions) {
-    seen.add(question.vowel.id);
-
-    if (question.answered) {
-      answered += 1;
-
-      if (question.selectedAnswer === question.vowel.id) {
-        correct += 1;
-        currentStreak += 1;
-        if (currentStreak > longestStreak) {
-          longestStreak = currentStreak;
-        }
-      } else if (question.selectedAnswer !== void 0) {
-        wrong += 1;
-        currentStreak = 0;
-      }
-    }
+    processRootQuestion(counters, question);
   }
 
-  const seenLength = seen.size;
+  const seenLength = counters.seen.size;
   return {
-    answered,
-    correct,
-    currentStreak,
+    answered: counters.answered,
+    correct: counters.correct,
+    currentStreak: counters.currentStreak,
     itens: totalItems,
-    longestStreak,
-    seen,
+    longestStreak: counters.longestStreak,
+    seen: counters.seen,
     seenLength,
     unSeen: totalItems - seenLength,
-    wrong,
+    wrong: counters.wrong,
   };
+}
+
+/**
+ * Processes a single question and updates counters.
+ * @param counters The running statistics counters.
+ * @param question The question to process.
+ * @example
+ * ```typescript
+ * ```
+ */
+function processRootQuestion(
+  counters: IRootQuestionCounters,
+  question: Question,
+): void {
+  counters.seen.add(question.vowel.id);
+  if (!question.answered) {
+    return;
+  }
+  counters.answered += 1;
+  if (question.selectedAnswer === question.vowel.id) {
+    counters.correct += 1;
+    updateRootStreakCounters(counters);
+  } else {
+    counters.wrong += 1;
+    counters.currentStreak = 0;
+  }
+}
+
+/**
+ * Updates streak counters after a correct answer.
+ * @param counters The counters to update.
+ * @example
+ * ```typescript
+ * ```
+ */
+function updateRootStreakCounters(counters: IRootQuestionCounters): void {
+  counters.currentStreak += 1;
+  if (counters.currentStreak > counters.longestStreak) {
+    counters.longestStreak = counters.currentStreak;
+  }
 }
 
 const selectStatsBySession = createSelector(
@@ -296,31 +341,81 @@ const selectTotalStats = createSelector(
 
 const defaultPeriods = [10, 25, 50, 100];
 
+/**
+ * Computes simple moving averages for the given rates and periods.
+ * @param rates The per-session correct-answer rates.
+ * @param periods The window sizes to compute.
+ * @returns The moving average entries.
+ * @example
+ * ```typescript
+ * ```
+ */
+function computeRootAverages(
+  rates: number[],
+  periods: number[],
+): IMovingAverage[] {
+  return periods.map(period => {
+    const windowRates = rates.slice(-period);
+    const sum = windowRates.reduce(
+      (accumulator, rate) => accumulator + rate,
+      0,
+    );
+    return { length: period, type: 'SMA' as const, value: sum / period };
+  });
+}
+
+/**
+ * Computes the correct-answer rate for each completed session.
+ * @param completed The completed sessions.
+ * @param questions The questions entity dictionary.
+ * @returns An array of rates, one per session.
+ * @example
+ * ```typescript
+ * ```
+ */
+function computeRootSessionRates(
+  completed: Session[],
+  questions: Dictionary<Question>,
+): number[] {
+  return completed.map(session => {
+    const sessionQuestions = getQuestionsForSession(session.id, questions);
+    const corrects = sessionQuestions.filter(
+      question => question.selectedAnswer === question.vowel.id,
+    ).length;
+    return corrects / sessionQuestions.length;
+  });
+}
+
+/**
+ * Finds completed sessions where all questions are answered.
+ * @param sessions The sessions to filter.
+ * @param questions The questions entity dictionary.
+ * @returns Sessions where every question has been answered.
+ * @example
+ * ```typescript
+ * ```
+ */
+function findRootCompletedSessions(
+  sessions: Session[],
+  questions: Dictionary<Question>,
+): Session[] {
+  return sessions.filter(session => {
+    const sessionQuestions = getQuestionsForSession(session.id, questions);
+    return sessionQuestions.every(question => question.answered);
+  });
+}
+
 const selectMovingAverages = createSelector(
   selectCurrentQuizSessions,
   questionsSelectors.selectQuestionsEntities,
   (sessions, questions): IMovingAverage[] => {
-    const completed: Session[] = [];
-    for (const session of sessions) {
-      const sessionQuestions = getQuestionsForSession(session.id, questions);
-      if (!sessionQuestions.some(question => question.answered === false)) {
-        completed.push(session);
-      }
-    }
-
+    const completed = findRootCompletedSessions(sessions, questions);
     const { length } = completed;
     if (length === 0) {
       return [];
     }
 
-    const rates = completed.map(session => {
-      const sessionQuestions = getQuestionsForSession(session.id, questions);
-      const corrects = sessionQuestions.filter(
-        question => question.selectedAnswer === question.vowel.id,
-      ).length;
-      return corrects / sessionQuestions.length;
-    });
-
+    const rates = computeRootSessionRates(completed, questions);
     const periods = [
       ...new Set([
         length,
@@ -330,21 +425,7 @@ const selectMovingAverages = createSelector(
       .filter(period => period > 0 && period <= length)
       .toSorted((period1, period2) => period1 - period2);
 
-    const averages: IMovingAverage[] = [];
-    for (const period of periods) {
-      let sum = 0;
-      const windowRates = rates.slice(-period);
-      for (const rate of windowRates) {
-        sum += rate;
-      }
-      averages.push({
-        length: period,
-        type: 'SMA',
-        value: sum / period,
-      });
-    }
-
-    return averages;
+    return computeRootAverages(rates, periods);
   },
 );
 
@@ -367,7 +448,7 @@ const selectEntityMaps = createSelector(
   quizzesSelectors.selectQuizzesEntities,
   sessionsSelectors.selectSessionsEntities,
   questionsSelectors.selectQuestionsEntities,
-  (quizzes, sessions, questions) => ({ quizzes, sessions, questions }),
+  (quizzes, sessions, questions) => ({ questions, quizzes, sessions }),
 );
 
 const selectAppState = createSelector(

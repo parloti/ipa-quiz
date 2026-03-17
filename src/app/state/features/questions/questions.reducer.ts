@@ -54,8 +54,9 @@ const questionsReducer = createReducer(
     questionsActions.updateOptionSoundIndex,
     (state, { optionId, questionId, soundIndex }) => {
       const question = state.entities[questionId];
-      if (question !== void 0) {
-        question.options[optionId].soundIndex = soundIndex;
+      const option = question?.options[optionId];
+      if (option !== void 0) {
+        option.soundIndex = soundIndex;
       }
       return state;
     },

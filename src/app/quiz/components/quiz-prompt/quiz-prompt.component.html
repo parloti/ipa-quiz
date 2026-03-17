@@ -1,5 +1,6 @@
 @let question = question$();
 @let vowel = question.vowel;
+@let sound = questionSound$();
 
 <div class="d-flex align-items-center gap-1">
   <div>{{ index$() + 1 }})</div>
@@ -11,11 +12,9 @@
     </div>
   } @else if (isNameQuestion$()) {
     <div>{{ vowel.name }}</div>
-  } @else if (
-    isSoundQuestion$() && vowel.sounds!==void 0 && question.soundIndex!==void 0
-  ) {
+  } @else if (isSoundQuestion$() && sound !== void 0) {
     <app-sound-player
-      [sound]="vowel.sounds[question.soundIndex]"
+      [sound]="sound"
       (next)="onNextSound(vowel)"
     ></app-sound-player>
   } @else {

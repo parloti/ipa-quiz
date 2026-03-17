@@ -9,10 +9,17 @@ import {
 } from '@ngrx/signals';
 import { addEntity, updateEntity, withEntities } from '@ngrx/signals/entities';
 
+type SessionStoreLike = Parameters<typeof patchState>[0] & {
+  entityMap: () => Record<SessionId, Session>;
+};
+
 const createSessionQueries = (
   entities: () => Session[],
   entityMap: () => Record<SessionId, Session>,
-) => ({
+): {
+  getById: (sessionId: SessionId) => Session | undefined;
+  getByQuizId: (quizId: QuizId) => Session[];
+} => ({
   getById(sessionId: SessionId): Session | undefined {
     return entityMap()[sessionId];
   },
@@ -21,9 +28,14 @@ const createSessionQueries = (
   },
 });
 
-const createSessionMutations = (store: {
-  entityMap: () => Record<SessionId, Session>;
-}) => {
+const createSessionMutations = (
+  store: SessionStoreLike,
+): {
+  addSession: (session: Session) => void;
+  nextQuestion: (sessionId: SessionId, questionsLength: number) => void;
+  previousQuestion: (sessionId: SessionId) => void;
+  updateQuestionIndex: (sessionId: SessionId, index: number) => void;
+} => {
   const updateSession = (
     sessionId: SessionId,
     changes: Partial<Session>,

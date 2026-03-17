@@ -1,8 +1,6 @@
-import type { Option, VowelId, VowelModel } from '@app/models';
+import type { Option, VowelEntity, VowelId, VowelModel } from '@app/models';
 
-import { Component as component, computed, inject } from '@angular/core';
-import { QuizService, transcriptions } from '@app/root';
-import { logSignals } from '@app/utils';
+import { Component, computed, inject } from '@angular/core';
 import { provideIcons } from '@ng-icons/core';
 import {
   lucideAlertTriangle,
@@ -10,6 +8,8 @@ import {
   lucideSkipForward,
 } from '@ng-icons/lucide';
 
+import { QuizService } from '../services';
+import { transcriptions } from '../transcriptions';
 import { quizImports } from './quiz.imports';
 
 interface ExamplesByLanguage {
@@ -78,7 +78,7 @@ const buildExamplesByLangs = (
   return entries;
 };
 
-@component({
+@Component({
   imports: quizImports,
   selector: 'app-quiz',
   styleUrl: './quiz.component.scss',
@@ -87,10 +87,7 @@ const buildExamplesByLangs = (
     provideIcons({ lucideAlertTriangle, lucideCirclePlay, lucideSkipForward }),
   ],
 })
-@logSignals()
 export class QuizComponent {
-  private readonly quizService = inject(QuizService);
-
   protected readonly answered$ = computed(this.computeAnswered.bind(this));
 
   protected readonly examplesByLangs$ = computed(
@@ -98,6 +95,8 @@ export class QuizComponent {
   );
 
   protected readonly finished$ = computed(this.computeFinished.bind(this));
+
+  private readonly quizService = inject(QuizService);
 
   protected readonly index$ = this.quizService.currentQuestionIndex;
 
@@ -109,25 +108,11 @@ export class QuizComponent {
 
   protected readonly selectedAnswer$ = this.quizService.selectedAnswer;
 
-  private computeAnswered(): boolean {
-    return this.quizService.answered() ?? false;
-  }
-
-  private computeExamplesByLangs(): ExamplesByLanguage[] {
-    const symbol = this.quizService.question()?.vowel.letter;
-
-    return buildExamplesByLangs(symbol);
-  }
-
-  private computeFinished(): boolean {
-    return this.quizService.finished() ?? false;
-  }
-
   protected nextOptionSound(option: Option): void {
     this.quizService.nextOptionSound(option);
   }
 
-  protected nextQuestionSound(vowel: VowelModel): void {
+  protected nextQuestionSound(vowel: VowelEntity | VowelModel): void {
     this.quizService.nextQuestionSound(vowel);
   }
 
@@ -149,5 +134,19 @@ export class QuizComponent {
 
   protected selectAnswer(selectedAnswer: VowelId): void {
     this.quizService.selectAnswer(selectedAnswer);
+  }
+
+  private computeAnswered(): boolean {
+    return this.quizService.answered() ?? false;
+  }
+
+  private computeExamplesByLangs(): ExamplesByLanguage[] {
+    const symbol = this.quizService.question()?.vowel.letter;
+
+    return buildExamplesByLangs(symbol);
+  }
+
+  private computeFinished(): boolean {
+    return this.quizService.finished() ?? false;
   }
 }

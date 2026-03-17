@@ -1,5 +1,4 @@
 import type { State } from '@app/models';
-import type { Action } from '@ngrx/store';
 
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
@@ -18,7 +17,7 @@ import { AppEffects } from './app.effects';
 
 describe(AppEffects, () => {
   it('creates the effects instance', () => {
-    const actionsSubject = new Subject<Action>();
+    const actionsSubject = new Subject<{ type: string }>();
     const actions = new Actions(actionsSubject);
 
     TestBed.configureTestingModule({
@@ -26,7 +25,11 @@ describe(AppEffects, () => {
         { provide: Actions, useValue: actions },
         {
           provide: CloudSyncService,
-          useValue: { sync: (): Promise<void> => Promise.resolve() },
+          useValue: {
+            sync: async (): Promise<void> => {
+              await Promise.resolve();
+            },
+          },
         },
         {
           provide: FirebaseAuthService,
@@ -35,8 +38,14 @@ describe(AppEffects, () => {
         {
           provide: PhonemeSoundsService,
           useValue: {
-            listSoundsByChars: (): Promise<string[]> => Promise.resolve([]),
-            listSoundsByUnicodes: (): Promise<string[]> => Promise.resolve([]),
+            async listSoundsByChars(): Promise<string[]> {
+              await Promise.resolve();
+              return [];
+            },
+            async listSoundsByUnicodes(): Promise<string[]> {
+              await Promise.resolve();
+              return [];
+            },
           },
         },
         {
@@ -45,7 +54,12 @@ describe(AppEffects, () => {
         },
         {
           provide: Router,
-          useValue: { navigate: async (): Promise<boolean> => true },
+          useValue: {
+            async navigate(): Promise<boolean> {
+              await Promise.resolve();
+              return true;
+            },
+          },
         },
         provideMockStore(),
       ],
@@ -53,6 +67,6 @@ describe(AppEffects, () => {
 
     const effects = TestBed.inject(AppEffects);
 
-    expect(effects).toBeTruthy();
+    expect(effects instanceof AppEffects).toBe(true);
   });
 });

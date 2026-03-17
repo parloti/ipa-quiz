@@ -119,7 +119,7 @@ const persistChanges = async (
  * - Sends only the changed keys as a partial object to the server
  * - Static data (quiz metadata, vowel definitions) stays local and is never synced.
  */
-// eslint-disable-next-line new-cap -- Angular decorators are factory calls.
+
 @Injectable({ providedIn: 'root' })
 export class CloudSyncService {
   private readonly firebaseService = inject(FirebaseService);
@@ -239,7 +239,9 @@ export class CloudSyncService {
         changes,
         constructorName: this.constructor.name,
         nextState: normalizedState,
-        previousState: this.lastSentState,
+        ...(this.lastSentState === void 0
+          ? {}
+          : { previousState: this.lastSentState }),
       });
     } catch {
       // ignore logger errors

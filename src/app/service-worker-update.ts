@@ -25,6 +25,7 @@ export function serviceWorkerUpdateInitializer(): void {
       map(() => snackBar.open('New version available', 'Reload')),
       mergeMap(snackBarReference => snackBarReference.onAction().pipe(take(1))),
       tap(() => {
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- runtime guard for SSR/service worker
         if (globalThis.window !== void 0) {
           globalThis.window.location.reload();
         }

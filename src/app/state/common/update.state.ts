@@ -9,7 +9,7 @@
  * const next = updateState({ loaded: false }, { loaded: true });
  * ```
  */
-export const updateState = <TState>(
+export const updateState = <TState extends object>(
   state: TState,
   ...updates: (Partial<TState> | undefined)[]
 ): TState => {

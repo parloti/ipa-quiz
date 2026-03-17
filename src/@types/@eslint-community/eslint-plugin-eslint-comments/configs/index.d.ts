@@ -1,3 +1,4 @@
+/* eslint-disable codeperfect/consistent-barrel-files -- declaration file, no barrel needed */
 declare module '@eslint-community/eslint-plugin-eslint-comments/configs' {
   import type { ESLint } from 'eslint';
 

@@ -3,7 +3,7 @@ import type { Dictionary } from '@ngrx/entity';
 import type { Store } from '@ngrx/store';
 import type { Observable } from 'rxjs';
 
-import { inject, Injectable as injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Store as storeToken } from '@ngrx/store';
 
 import { rootSelectors } from '../../root-store';
@@ -14,7 +14,7 @@ import { quizzesSelectors } from './quizzes.selectors';
  * Facade for the quizzes feature state.
  * Provides a simplified interface for accessing and manipulating quizzes.
  */
-@injectable({
+@Injectable({
   providedIn: 'root',
 })
 export class QuizzesFacade {

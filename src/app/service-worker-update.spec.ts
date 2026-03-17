@@ -13,7 +13,9 @@ describe(serviceWorkerUpdateInitializer, () => {
         {
           provide: SwUpdate,
           useValue: {
-            activateUpdate: (): Promise<void> => Promise.resolve(),
+            activateUpdate: async (): Promise<void> => {
+              // mock
+            },
             isEnabled: false,
             versionUpdates: EMPTY,
           },

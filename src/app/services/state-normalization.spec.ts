@@ -55,7 +55,7 @@ const buildQuestion = (input: {
 });
 
 const buildQuiz = (quizId: QuizId, sessionId: SessionId): Quiz => {
-  const baseQuiz = defaultQuizzes[quizId];
+  const baseQuiz = (defaultQuizzes as Record<string, Quiz | undefined>)[quizId];
   if (baseQuiz === void 0) {
     throw new Error('Expected quiz fixture.');
   }
@@ -74,9 +74,10 @@ const buildState = (): {
   state: State;
 } => {
   const quizId = identity<QuizId>('quiz-1');
-  const sessionId = identity<SessionId>('session-1');
-  const questionId = identity<QuestionId>('question-1');
-  const optionId = identity<OptionId>('option-1');
+  const sessionId = 'session-00000000-0000-0000-0000-000000000001' as SessionId;
+  const questionId =
+    'question-00000000-0000-0000-0000-000000000001' as QuestionId;
+  const optionId = 'option-00000000-0000-0000-0000-000000000001' as OptionId;
   const isoDate = identity<ISODate>('2024-01-01T00:00:00.000Z');
   const vowel = getFirstVowel();
   const option = buildOption(optionId, vowel);

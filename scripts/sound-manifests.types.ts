@@ -1,19 +1,19 @@
-export interface GlobalSoundsManifest {
+interface GlobalSoundsManifest {
   generatedAt: string;
   sources: GlobalSourceIndex[];
   version: 1;
 }
 
-export interface GlobalSourceIndex {
+interface GlobalSourceIndex {
   logoUrl?: string;
   sourceId: string;
-  /** Optional provider title for display */
+  /** Optional provider title for display. */
   title?: string;
   voices: GlobalVoiceIndex[];
 }
 
-export interface GlobalVoiceIndex {
-  /** Optional author or attribution for the voice */
+interface GlobalVoiceIndex {
+  /** Optional author or attribution for the voice. */
   author?: string;
   count: number;
   manifestUrl: string;
@@ -21,12 +21,12 @@ export interface GlobalVoiceIndex {
   voiceId: string;
 }
 
-export interface LogoResult {
+interface LogoResult {
   logoUrl: string;
   sourceId: string;
 }
 
-export interface ManifestFileEntry {
+interface ManifestFileEntry {
   chars?: string;
   codepoints?: number[];
   file: string;
@@ -35,14 +35,14 @@ export interface ManifestFileEntry {
   variant?: number;
 }
 
-export interface SoundVoiceTarget {
+interface SoundVoiceTarget {
   absPath: string;
   publicPath: string;
   sourceId: string;
   voiceId: string;
 }
 
-export interface VoiceFolderManifest {
+interface VoiceFolderManifest {
   count: number;
   files: ManifestFileEntry[];
   generatedAt: string;
@@ -51,12 +51,13 @@ export interface VoiceFolderManifest {
   version: 2;
   voiceId: string;
 }
-export interface WriteResult {
+
+interface WriteResult {
   count: number;
   key: string;
 }
 
-export const LOGO_EXTENSIONS: readonly string[] = [
+const LOGO_EXTENSIONS: readonly string[] = [
   'svg',
   'png',
   'webp',
@@ -64,3 +65,16 @@ export const LOGO_EXTENSIONS: readonly string[] = [
   'jpeg',
   'ico',
 ];
+
+export type {
+  GlobalSoundsManifest,
+  GlobalSourceIndex,
+  GlobalVoiceIndex,
+  LogoResult,
+  ManifestFileEntry,
+  SoundVoiceTarget,
+  VoiceFolderManifest,
+  WriteResult,
+};
+
+export { LOGO_EXTENSIONS };

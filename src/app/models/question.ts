@@ -7,14 +7,6 @@ import type { SessionId } from './session';
 import type { UUID } from './uuid';
 import type { VowelEntity, VowelId } from './vowel';
 
-/** A question within a quiz session. */
-export type Question = (AnsweredQuestion | UnansweredQuestion) &
-  QuestionBase &
-  (QuestionWithoutSound | QuestionWithSound);
-
-/** The unique identifier of a question. */
-export type QuestionId = Brand<`question-${UUID}`, 'question-id'>;
-
 /** Represents a question that has been answered. */
 interface AnsweredQuestion {
   /** Indicates that the question has been answered. */
@@ -24,6 +16,11 @@ interface AnsweredQuestion {
   /** The unique identifier of the selected answer vowel. */
   selectedAnswer: VowelId;
 }
+
+/** A question within a quiz session. */
+type Question = (AnsweredQuestion | UnansweredQuestion) &
+  QuestionBase &
+  (QuestionWithoutSound | QuestionWithSound);
 
 /** The base properties of a question within a quiz session. */
 interface QuestionBase {
@@ -37,6 +34,9 @@ interface QuestionBase {
   sessionId: SessionId;
   vowel: VowelEntity;
 }
+
+/** The unique identifier of a question. */
+type QuestionId = Brand<`question-${UUID}`, 'question-id'>;
 
 /** Represents a question that includes sound. */
 interface QuestionWithoutSound {
@@ -63,3 +63,5 @@ interface UnansweredQuestion {
   /** The unique identifier of the selected answer vowel. */
   selectedAnswer: undefined;
 }
+
+export type { Question, QuestionId };

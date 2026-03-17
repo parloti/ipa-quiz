@@ -32,8 +32,8 @@ type MissingFeatureNames<TRecord extends object> = Exclude<
 >;
 
 export {
-  featureNames,
   type FeatureNameKeys,
   type FeatureNameKeysRecord,
+  featureNames,
   type MissingFeatureNames,
 };

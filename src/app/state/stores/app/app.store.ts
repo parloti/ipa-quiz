@@ -27,12 +27,12 @@ export const AppStore = signalStore(
   { providedIn: 'root' },
   withState(initialState),
   withComputed(() =>
-    createComputedState(
-      inject(QuizzesStore),
-      inject(SessionsStore),
-      inject(QuestionsStore),
-      initialState.version,
-    ),
+    createComputedState({
+      questionsStore: inject(QuestionsStore),
+      quizzesStore: inject(QuizzesStore),
+      sessionsStore: inject(SessionsStore),
+      version: initialState.version,
+    }),
   ),
   withMethods(() => {
     const router = inject(Router);

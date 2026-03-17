@@ -3,14 +3,13 @@ import type { Option, OptionId, VowelId } from '@app/models';
 
 import { TestBed } from '@angular/core/testing';
 import { QuestionElement } from '@app/models';
-import { identity } from 'ts-brand';
 import { describe, expect, it } from 'vitest';
 
 import { QuizOptionsComponent } from './quiz-options.component';
 
 describe(QuizOptionsComponent, () => {
-  const optionId1 = identity<OptionId>('option-1');
-  const optionId2 = identity<OptionId>('option-2');
+  const optionId1 = 'option-00000000-0000-0000-0000-000000000001' as OptionId;
+  const optionId2 = 'option-00000000-0000-0000-0000-000000000002' as OptionId;
   const options: Record<OptionId, Option> = {
     [optionId1]: {
       id: optionId1,

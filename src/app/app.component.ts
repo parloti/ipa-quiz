@@ -17,7 +17,7 @@ import { lucideChevronLeft } from '@ng-icons/lucide';
 export class AppComponent {
   private readonly location = inject(Location);
 
-  goBack() {
+  public goBack(): void {
     this.location.back();
   }
 }

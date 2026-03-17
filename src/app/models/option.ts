@@ -7,10 +7,7 @@ import type { UUID } from './uuid';
 import type { VowelId } from './vowel';
 
 /** An answer option for a question. */
-export type Option = OptionWithoutSound | OptionWithSound;
-
-/** The unique identifier of an option. */
-export type OptionId = Brand<`option-${UUID}`, 'option-id'>;
+type Option = OptionWithoutSound | OptionWithSound;
 
 interface OptionBase {
   /** The unique identifier of this option. */
@@ -24,6 +21,9 @@ interface OptionBase {
   /** The unique identifier of the vowel associated with this option. */
   vowelId: VowelId;
 }
+
+/** The unique identifier of an option. */
+type OptionId = Brand<`option-${UUID}`, 'option-id'>;
 
 /** An answer option for a question that does not include sound. */
 interface OptionWithoutSound extends OptionBase {
@@ -40,3 +40,5 @@ interface OptionWithSound extends OptionBase {
   /** The type of question element for this option. */
   type: QuestionElement.Sound;
 }
+
+export type { Option, OptionId };

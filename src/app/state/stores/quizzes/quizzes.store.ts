@@ -1,6 +1,7 @@
+import type { Quiz, QuizId, SessionId, VowelId } from '@app/models';
+
 import { computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import type { Quiz, QuizId, SessionId, VowelId } from '@app/models';
 import {
   patchState,
   signalStore,
@@ -15,7 +16,7 @@ import {
   withEntities,
 } from '@ngrx/signals/entities';
 
-import { defaultQuizzes } from '@app/root';
+import { defaultQuizzes } from '../../../default-quizzes';
 
 interface QuizzesStoreState {
   /** The unique identifier of the currently opened quiz, if any. */
@@ -84,7 +85,7 @@ export const QuizzesStore = signalStore(
         return store.entityMap()[quizId]?.vowels;
       },
       initialize(): void {
-        patchState(store, setEntities(Object.values(defaultQuizzes) as Quiz[]));
+        patchState(store, setEntities(Object.values(defaultQuizzes)));
       },
       openQuiz(quizId: QuizId): void {
         patchState(store, { currentQuizId: quizId });

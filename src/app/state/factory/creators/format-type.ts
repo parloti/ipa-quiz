@@ -4,10 +4,6 @@ type CreatorFactory<TSource extends string, TFeatureName extends string> = <
   actionName: TAction,
 ) => CreatorType<TSource, TFeatureName, TAction>;
 
-type NormalizedSource<TSource extends string> = TSource extends `[${string}]`
-  ? TSource
-  : `[${TSource}]`;
-
 /**
  * Represents a action type.
  * @template TSource The action source type.
@@ -20,6 +16,10 @@ type CreatorType<
   TActionName extends string,
 > = `${NormalizedSource<TSource>} {${TFeatureName}} ${TActionName}`;
 
+type NormalizedSource<TSource extends string> = TSource extends `[${string}]`
+  ? TSource
+  : `[${TSource}]`;
+
 /**
  * Formats the creator type.
  * @template TSource The action source type.
@@ -28,7 +28,9 @@ type CreatorType<
  * @param source The action source, to indicate where the action was triggered from.
  * @param featureName The feature to which the action belongs.
  * @returns The composite type for the creator.
- * @param actionName The action's proper name.
+ * @example
+ * ```typescript
+ * ```
  */
 function formatType<TSource extends string, TFeatureName extends string>(
   source: TSource,

@@ -1,7 +1,7 @@
 import { MatDividerModule } from '@angular/material/divider';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { ChartComponent } from '@app/root';
 
+import { ChartComponent } from '../chart';
 import {
   QuizControlsComponent,
   QuizOptionsComponent,
@@ -15,4 +15,4 @@ export const quizImports = [
   ChartComponent,
   MatTooltipModule,
   MatDividerModule,
-] as const;
+];

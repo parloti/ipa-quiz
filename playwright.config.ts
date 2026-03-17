@@ -1,8 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
-  expect: { timeout: 5_000 },
-  forbidOnly: Boolean(process.env.CI),
+  expect: { timeout: 5000 },
+  forbidOnly: Boolean(process.env['CI']),
   fullyParallel: true,
   projects: [
     {
@@ -11,7 +11,7 @@ export default defineConfig({
     },
   ],
   reporter: 'list',
-  retries: process.env.CI ? 1 : 0,
+  retries: process.env['CI'] === void 0 ? 0 : 1,
   testDir: 'e2e',
   timeout: 30_000,
   use: {

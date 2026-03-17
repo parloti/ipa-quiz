@@ -37,7 +37,7 @@
     "eslint:inspect": "npx --yes @eslint/config-inspector",
     "\n# --------------- TESTING --------------- #": "",
     "typecheck": "tsc --build --noEmit",
-    "typecheck:spec": "tsc --project tsconfig.spec.json --build --noEmit",
+    "typecheck:spec": "tsc --build tsconfig.spec.json --noEmit",
     "validate": "npm run lint && npm run typecheck && npm run typecheck:spec && npm run test && npm run build",
     "\t• --------------- unit --------------- •": "",
     "tdd": "ng test --watch=true --coverage=false",

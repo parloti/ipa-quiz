@@ -8,7 +8,7 @@ const LOG_COLOR = '#3b82f6';
 const FACTORY_KEY = '\u0275fac';
 
 type AngularFactory<T> = (...arguments_: unknown[]) => T;
-type ComponentLike = Record<string, unknown>;
+type ComponentLike = object;
 type Constructor<T> = new (...arguments_: unknown[]) => T;
 type SignalRecord = Record<string, Signal<unknown>>;
 
@@ -19,7 +19,9 @@ const getLogger = (): Console | undefined =>
 
 const collectSignals = (component: ComponentLike): SignalRecord => {
   const signals: SignalRecord = {};
-  for (const [key, value] of Object.entries(component)) {
+  for (const [key, value] of Object.entries(
+    component as Record<string, unknown>,
+  )) {
     if (isSignal(value)) {
       signals[key] = value;
     }

@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Shared quiz test fixtures are intentionally centralized for setup reuse. */
 import type { WritableSignal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import type {
@@ -11,12 +12,11 @@ import type {
   Session,
   SessionId,
   VowelId,
-  VowelModel,
 } from '@app/models';
 
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { QuestionElement } from '@app/models';
+import { QuestionElement, VowelModel } from '@app/models';
 import {
   PhonemeSoundsService,
   QuizComponent,
@@ -31,7 +31,6 @@ import {
   sessionsReducer,
 } from '@app/state';
 import { StoreModule } from '@ngrx/store';
-import { identity } from 'ts-brand';
 import { vi } from 'vitest';
 
 interface BuildOptionInput {
@@ -115,18 +114,33 @@ const getActions = (component: QuizComponent): QuizComponentActions =>
 const getSignals = (component: QuizComponent): QuizComponentSignals =>
   component as unknown as QuizComponentSignals;
 
-const buildOption = (input: BuildOptionInput): Option => ({
-  id: input.optionId,
-  letter: input.vowel.letter,
-  name: input.vowel.name,
-  soundIndex: input.soundIndex,
-  sounds: input.vowel.sounds,
-  type: input.type,
-  vowelId: input.vowel.id,
-});
+const buildOption = (input: BuildOptionInput): Option => {
+  if (input.type === QuestionElement.Sound) {
+    return {
+      id: input.optionId,
+      letter: input.vowel.letter,
+      name: input.vowel.name,
+      soundIndex: input.soundIndex ?? 0,
+      ...(input.vowel.sounds === void 0 ? {} : { sounds: input.vowel.sounds }),
+      type: input.type,
+      vowelId: input.vowel.id,
+    };
+  }
+
+  return {
+    id: input.optionId,
+    letter: input.vowel.letter,
+    name: input.vowel.name,
+    ...(input.vowel.sounds === void 0 ? {} : { sounds: input.vowel.sounds }),
+    type: input.type,
+    vowelId: input.vowel.id,
+  };
+};
 
 const getTestVowels = (): [VowelModel, VowelModel] => {
-  const [first, second] = Object.values(vowels);
+  const [first, second] = Object.values(vowels).map(
+    vowel => new VowelModel(vowel),
+  );
   if (first === void 0 || second === void 0) {
     throw new Error('Expected at least two vowels in fixtures.');
   }
@@ -151,8 +165,8 @@ const createTestSession = (): Session => ({
 
 const createTestQuestion = (input: CreateTestQuestionInput = {}): Question => {
   const [testVowel, testVowel2] = input.vowels ?? getTestVowels();
-  const optionId1 = identity<OptionId>('option-1');
-  const optionId2 = identity<OptionId>('option-2');
+  const optionId1 = 'option-00000000-0000-0000-0000-000000000001' as OptionId;
+  const optionId2 = 'option-00000000-0000-0000-0000-000000000002' as OptionId;
   const options =
     input.options ??
     ({

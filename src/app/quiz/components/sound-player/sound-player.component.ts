@@ -1,12 +1,11 @@
 import type { PhonemeSound } from '@app/models';
 
-import { Component as component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatRipple } from '@angular/material/core';
-import { logSignals } from '@app/utils';
 import { NgIconComponent } from '@ng-icons/core';
 
-@component({
+@Component({
   imports: [MatIconButton, MatRipple, NgIconComponent],
   selector: 'app-sound-player',
   styles: `
@@ -17,7 +16,6 @@ import { NgIconComponent } from '@ng-icons/core';
   `,
   templateUrl: './sound-player.component.html',
 })
-@logSignals()
 export class SoundPlayerComponent {
   public readonly abbreviateAuthor = input<boolean>(false);
 

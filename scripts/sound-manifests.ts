@@ -1,46 +1,40 @@
-import fs from 'node:fs/promises';
 import path from 'node:path';
 
 import type {
   GlobalSoundsManifest,
-  LogoResult,
   SoundVoiceTarget,
   VoiceFolderManifest,
   WriteResult,
 } from './sound-manifests.types';
 
+import {
+  discoverProviderLogoUrls,
+  discoverProviderMeta,
+  discoverSoundVoiceTargets,
+  discoverVoiceMeta,
+} from './sound-manifests.discovery';
+import {
+  listMp3Files,
+  normalizeUrlPath,
+  stableSort,
+  writeJson,
+} from './sound-manifests.helpers';
 import { toManifestFileEntry } from './sound-manifests.parse';
-import { LOGO_EXTENSIONS } from './sound-manifests.types';
 
-/**
- * @param repoRoot
- * @example
- * ```typescript
- * ```
- */
-export async function generateSoundManifests(repoRoot: string): Promise<void> {
-  const targets = await discoverSoundVoiceTargets(repoRoot);
-  const providerLogos = await discoverProviderLogoUrls(repoRoot);
-  const providerMeta = await discoverProviderMeta(repoRoot);
-  const voiceMeta = await discoverVoiceMeta(repoRoot);
-  const writeResults = await Promise.all(
-    targets.map(async target => buildAndWriteVoiceManifest(target)),
-  );
-  const counts = toCountsMap(writeResults);
-  await writeGlobalManifest({
-    counts,
-    providerLogos,
-    providerMeta,
-    repoRoot,
-    targets,
-    voiceMeta,
-  });
+interface BuildManifestOptions {
+  counts: ReadonlyMap<string, number>;
+  providerLogos: ReadonlyMap<string, string>;
+  providerMeta: ReadonlyMap<string, { logo?: string; title?: string }>;
+  voiceMeta: ReadonlyMap<string, { author?: string }>;
 }
 
 /**
- * @param target
+ * Builds and writes a voice folder manifest for a single target.
+ * @param target The voice target to build a manifest for.
+ * @returns The write result, or void 0 if the target has no files.
  * @example
  * ```typescript
+ * await buildAndWriteVoiceManifest(target);
  * ```
  */
 async function buildAndWriteVoiceManifest(
@@ -51,7 +45,7 @@ async function buildAndWriteVoiceManifest(
     console.warn(
       `Skipping empty voice: ${target.sourceId}/${target.voiceId} (${target.absPath})`,
     );
-    return undefined;
+    return void 0;
   }
 
   const outFile = path.join(target.absPath, 'manifest.json');
@@ -64,21 +58,18 @@ async function buildAndWriteVoiceManifest(
 }
 
 /**
- * @param targets
- * @param counts
- * @param providerLogos
- * @param providerMeta
- * @param voiceMeta
+ * Builds the global sounds manifest from discovered data.
+ * @param targets The complete list of voice targets.
+ * @param options Aggregated metadata and counts for building the manifest.
+ * @returns The global sounds manifest object.
  * @example
  * ```typescript
+ * buildGlobalSoundsManifest(targets, options);
  * ```
  */
 function buildGlobalSoundsManifest(
   targets: readonly SoundVoiceTarget[],
-  counts: ReadonlyMap<string, number>,
-  providerLogos: ReadonlyMap<string, string>,
-  providerMeta: ReadonlyMap<string, { logo?: string; title?: string }>,
-  voiceMeta: ReadonlyMap<string, { author?: string }>,
+  options: BuildManifestOptions,
 ): GlobalSoundsManifest {
   const bySource = new Map<string, SoundVoiceTarget[]>();
   for (const target of targets) {
@@ -87,42 +78,61 @@ function buildGlobalSoundsManifest(
     bySource.set(target.sourceId, list);
   }
 
-  const sources = Array.from(bySource.entries())
-    .sort(([leftId], [rightId]) => stableSort(leftId, rightId))
-    .map(([sourceId, voices]) => ({
-      sourceId,
-      ...(providerLogos.get(sourceId)
-        ? { logoUrl: providerLogos.get(sourceId) }
-        : {}),
-      ...(providerMeta.get(sourceId)?.logo
-        ? { logoUrl: providerMeta.get(sourceId)?.logo }
-        : {}),
-      ...(providerMeta.get(sourceId)?.title
-        ? { title: providerMeta.get(sourceId)?.title }
-        : {}),
-      voices: voices
-        .slice()
-        .sort((leftVoice, rightVoice) =>
-          stableSort(leftVoice.voiceId, rightVoice.voiceId),
-        )
-        .map(voice => ({
-          count: counts.get(`${sourceId}/${voice.voiceId}`) ?? 0,
-          manifestUrl: normalizeUrlPath(voice.publicPath, 'manifest.json'),
-          path: voice.publicPath,
-          voiceId: voice.voiceId,
-          ...(voiceMeta.get(`${sourceId}/${voice.voiceId}`)?.author
-            ? { author: voiceMeta.get(`${sourceId}/${voice.voiceId}`)?.author }
-            : {}),
-        })),
-    }));
+  const sources = [...bySource.entries()]
+    .toSorted(([leftId], [rightId]) => stableSort(leftId, rightId))
+    .map(([sourceId, voices]) => buildSourceEntry(sourceId, voices, options));
 
   return { generatedAt: new Date().toISOString(), sources, version: 1 };
 }
 
 /**
- * @param target
+ * Builds a single source entry for the global manifest.
+ * @param sourceId The source identifier.
+ * @param voices The voice targets belonging to this source.
+ * @param options Aggregated metadata and counts.
+ * @returns A formatted source entry for the manifest.
  * @example
  * ```typescript
+ * buildSourceEntry('ipa', voices, options);
+ * ```
+ */
+function buildSourceEntry(
+  sourceId: string,
+  voices: SoundVoiceTarget[],
+  options: BuildManifestOptions,
+): GlobalSoundsManifest['sources'][number] {
+  const meta = options.providerMeta.get(sourceId);
+  const logoUrl = meta?.logo ?? options.providerLogos.get(sourceId);
+
+  return {
+    sourceId,
+    ...(logoUrl === void 0 ? {} : { logoUrl }),
+    ...(meta?.title === void 0 ? {} : { title: meta.title }),
+    voices: [...voices]
+      .toSorted((leftVoice, rightVoice) =>
+        stableSort(leftVoice.voiceId, rightVoice.voiceId),
+      )
+      .map(voice => {
+        const voiceKey = `${sourceId}/${voice.voiceId}`;
+        const author = options.voiceMeta.get(voiceKey)?.author;
+        return {
+          count: options.counts.get(voiceKey) ?? 0,
+          manifestUrl: normalizeUrlPath(voice.publicPath, 'manifest.json'),
+          path: voice.publicPath,
+          voiceId: voice.voiceId,
+          ...(author === void 0 ? {} : { author }),
+        };
+      }),
+  };
+}
+
+/**
+ * Builds a voice folder manifest listing all mp3 files in the directory.
+ * @param target The voice target containing path and identifier info.
+ * @returns An object containing file entries, counts, and source metadata.
+ * @example
+ * ```typescript
+ * await buildVoiceFolderManifest(target);
  * ```
  */
 async function buildVoiceFolderManifest(
@@ -143,333 +153,39 @@ async function buildVoiceFolderManifest(
 }
 
 /**
- * @param repoRoot
+ * Generates sound manifests for all discovered voice targets.
+ * @param repoRoot The repository root directory path.
  * @example
  * ```typescript
+ * await generateSoundManifests('/path/to/repo');
  * ```
  */
-async function discoverProviderLogoUrls(
-  repoRoot: string,
-): Promise<Map<string, string>> {
-  const soundsRootAbsPath = path.join(repoRoot, 'public', 'sounds');
-  const sources = await listImmediateDirectories(soundsRootAbsPath);
-  const results: (LogoResult | undefined)[] = await Promise.all(
-    sources.map(async sourceId => {
-      const logoUrl = await findProviderLogoUrl(soundsRootAbsPath, sourceId);
-      return logoUrl ? { logoUrl, sourceId } : undefined;
-    }),
+async function generateSoundManifests(repoRoot: string): Promise<void> {
+  const targets = await discoverSoundVoiceTargets(repoRoot);
+  const providerLogos = await discoverProviderLogoUrls(repoRoot);
+  const providerMeta = await discoverProviderMeta(repoRoot);
+  const voiceMeta = await discoverVoiceMeta(repoRoot);
+  const writeResults = await Promise.all(
+    targets.map(async target => buildAndWriteVoiceManifest(target)),
   );
-
-  const logoMap = new Map<string, string>();
-  for (const result of results) {
-    if (result) {
-      logoMap.set(result.sourceId, result.logoUrl);
-    }
-  }
-  return logoMap;
-}
-
-/**
- * @param repoRoot
- * @example
- * ```typescript
- * ```
- */
-async function discoverProviderMeta(
-  repoRoot: string,
-): Promise<Map<string, { logo?: string; title?: string }>> {
-  const soundsRootAbsPath = path.join(repoRoot, 'public', 'sounds');
-  const sources = await listImmediateDirectories(soundsRootAbsPath);
-  const results = await Promise.all(
-    sources.map(async sourceId => {
-      const meta = await readProviderMeta(soundsRootAbsPath, sourceId);
-      return meta ? { meta, sourceId } : undefined;
-    }),
-  );
-
-  const map = new Map<string, { logo?: string; title?: string }>();
-  for (const r of results) {
-    if (r) {
-      map.set(r.sourceId, r.meta);
-    }
-  }
-  return map;
-}
-
-/**
- * @param repoRoot
- * @example
- * ```typescript
- * ```
- */
-async function discoverSoundVoiceTargets(
-  repoRoot: string,
-): Promise<SoundVoiceTarget[]> {
-  const soundsRootAbsPath = path.join(repoRoot, 'public', 'sounds');
-  const sources = await listImmediateDirectories(soundsRootAbsPath);
-  const perSourceTargets = await Promise.all(
-    sources.map(async sourceId =>
-      discoverTargetsForSource(soundsRootAbsPath, sourceId),
-    ),
-  );
-  return perSourceTargets.flat();
-}
-
-/**
- * @param soundsRootAbsPath
- * @param sourceId
- * @example
- * ```typescript
- * ```
- */
-async function discoverTargetsForSource(
-  soundsRootAbsPath: string,
-  sourceId: string,
-): Promise<SoundVoiceTarget[]> {
-  const sourceAbsPath = path.join(soundsRootAbsPath, sourceId);
-  const sourcePublicPath = normalizeUrlPath('sounds', sourceId);
-  const voiceIds = await listImmediateDirectories(sourceAbsPath);
-  const voiceTargets: SoundVoiceTarget[] = voiceIds.map(voiceId => ({
-    absPath: path.join(sourceAbsPath, voiceId),
-    publicPath: normalizeUrlPath(sourcePublicPath, voiceId),
-    sourceId,
-    voiceId,
-  }));
-
-  if (!(await hasMp3Files(sourceAbsPath))) {
-    return voiceTargets;
-  }
-
-  return [
-    {
-      absPath: sourceAbsPath,
-      publicPath: sourcePublicPath,
-      sourceId,
-      voiceId: 'default',
-    },
-    ...voiceTargets,
-  ];
-}
-
-/**
- * @param repoRoot
- * @example
- * ```typescript
- * ```
- */
-async function discoverVoiceMeta(
-  repoRoot: string,
-): Promise<Map<string, { author?: string }>> {
-  const soundsRootAbsPath = path.join(repoRoot, 'public', 'sounds');
-  const sources = await listImmediateDirectories(soundsRootAbsPath);
-  const entries: (undefined | { key: string; meta: { author?: string } })[] =
-    [];
-
-  for (const sourceId of sources) {
-    const voiceIds = await listImmediateDirectories(
-      path.join(soundsRootAbsPath, sourceId),
-    );
-    for (const voiceId of voiceIds) {
-      const meta = await readVoiceMeta(soundsRootAbsPath, sourceId, voiceId);
-      if (meta) {
-        entries.push({ key: `${sourceId}/${voiceId}`, meta });
-      }
-    }
-    // Also check for a default voice meta at the source root (support a few filenames)
-    const defaultCandidates = [
-      'voice.meta.json',
-      'default.meta.json',
-      'meta.voice.json',
-    ];
-    for (const fname of defaultCandidates) {
-      const candidate = path.join(soundsRootAbsPath, sourceId, fname);
-      try {
-        const contents = await fs.readFile(candidate, 'utf8');
-        const parsed = JSON.parse(contents) as {
-          author?: string;
-        };
-        entries.push({
-          key: `${sourceId}/default`,
-          meta: { author: parsed.author },
-        });
-        break;
-      } catch {
-        // ignore
-      }
-    }
-  }
-
-  const map = new Map<string, { author?: string }>();
-  for (const e of entries) {
-    if (e) {
-      map.set(e.key, e.meta);
-    }
-  }
-  return map;
-}
-
-/**
- * @param absolutePath
- * @example
- * ```typescript
- * ```
- */
-async function fileExists(absolutePath: string): Promise<boolean> {
-  try {
-    await fs.stat(absolutePath);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/**
- * @param soundsRootAbsPath
- * @param sourceId
- * @example
- * ```typescript
- * ```
- */
-async function findProviderLogoUrl(
-  soundsRootAbsPath: string,
-  sourceId: string,
-): Promise<string | undefined> {
-  for (const extension of LOGO_EXTENSIONS) {
-    const fileName = `logo.${extension}`;
-    const candidateAbsPath = path.join(soundsRootAbsPath, sourceId, fileName);
-    if (await fileExists(candidateAbsPath)) {
-      return normalizeUrlPath('sounds', sourceId, fileName);
-    }
-  }
-  return undefined;
-}
-
-/**
- * @param absPath
- * @example
- * ```typescript
- * ```
- */
-async function hasMp3Files(absPath: string): Promise<boolean> {
-  const dirents = await fs.readdir(absPath, { withFileTypes: true });
-  return dirents.some(
-    dirent => dirent.isFile() && dirent.name.toLowerCase().endsWith('.mp3'), // TODO: Add support for other formats.
-  );
-}
-
-/**
- * @param absPath
- * @example
- * ```typescript
- * ```
- */
-async function listImmediateDirectories(absPath: string): Promise<string[]> {
-  const dirents = await fs.readdir(absPath, { withFileTypes: true });
-  return dirents
-    .filter(dirent => dirent.isDirectory())
-    .map(dirent => dirent.name)
-    .sort(stableSort);
-}
-
-/**
- * @param absPath
- * @example
- * ```typescript
- * ```
- */
-async function listMp3Files(absPath: string): Promise<string[]> {
-  const dirents = await fs.readdir(absPath, { withFileTypes: true });
-  return dirents
-    .filter(
-      dirent => dirent.isFile() && dirent.name.toLowerCase().endsWith('.mp3'),
-    )
-    .map(dirent => dirent.name)
-    .sort(stableSort);
-}
-
-/**
- * @param parts
- * @example
- * ```typescript
- * ```
- */
-function normalizeUrlPath(...parts: string[]): string {
-  return parts.join('/').replaceAll('\\', '/');
-}
-
-/**
- * @param soundsRootAbsPath
- * @param sourceId
- * @example
- * ```typescript
- * ```
- */
-async function readProviderMeta(
-  soundsRootAbsPath: string,
-  sourceId: string,
-): Promise<undefined | { logo?: string; title?: string }> {
-  const candidate = path.join(soundsRootAbsPath, sourceId, 'meta.json');
-  try {
-    const contents = await fs.readFile(candidate, 'utf8');
-    const parsed = JSON.parse(contents) as {
-      logo?: string;
-      logoUrl?: string;
-      title?: string;
-    };
-    // Accept either `logo` (file name/path) or `logoUrl` (public path)
-    const logo = parsed.logoUrl ?? parsed.logo;
-    return { logo, title: parsed.title };
-  } catch {
-    return undefined;
-  }
-}
-
-/**
- * @param soundsRootAbsPath
- * @param sourceId
- * @param voiceId
- * @example
- * ```typescript
- * ```
- */
-async function readVoiceMeta(
-  soundsRootAbsPath: string,
-  sourceId: string,
-  voiceId: string,
-): Promise<undefined | { author?: string }> {
-  const candidate = path.join(
-    soundsRootAbsPath,
-    sourceId,
-    voiceId,
-    'meta.json',
-  );
-  try {
-    const contents = await fs.readFile(candidate, 'utf8');
-    const parsed = JSON.parse(contents) as { author?: string };
-    return { author: parsed.author };
-  } catch {
-    return undefined;
-  }
-}
-
-/**
- * @param left
- * @param right
- * @example
- * ```typescript
- * ```
- */
-function stableSort(left: string, right: string): number {
-  return left.localeCompare(right, 'en', {
-    numeric: true,
-    sensitivity: 'base',
+  const counts = toCountsMap(writeResults);
+  await writeGlobalManifest({
+    counts,
+    providerLogos,
+    providerMeta,
+    repoRoot,
+    targets,
+    voiceMeta,
   });
 }
 
 /**
- * @param results
+ * Converts an array of write results into a counts map.
+ * @param results The write results to aggregate.
+ * @returns A map of voice keys to their file counts.
  * @example
  * ```typescript
+ * toCountsMap(results);
  * ```
  */
 function toCountsMap(
@@ -477,7 +193,7 @@ function toCountsMap(
 ): Map<string, number> {
   const counts = new Map<string, number>();
   for (const result of results) {
-    if (result) {
+    if (result !== void 0) {
       counts.set(result.key, result.count);
     }
   }
@@ -485,18 +201,20 @@ function toCountsMap(
 }
 
 /**
- * @param args
- * @param args.counts
- * @param args.providerLogos
- * @param args.providerMeta
- * @param args.repoRoot
- * @param args.targets
- * @param args.voiceMeta
+ * Writes the global sounds manifest to disk.
+ * @param arguments_ The aggregated data for building the global manifest.
+ * @param arguments_.counts Map of voice keys to file counts.
+ * @param arguments_.providerLogos Map of source IDs to logo URLs.
+ * @param arguments_.providerMeta Map of source IDs to provider metadata.
+ * @param arguments_.repoRoot The repository root directory path.
+ * @param arguments_.targets The complete list of voice targets.
+ * @param arguments_.voiceMeta Map of voice keys to voice metadata.
  * @example
  * ```typescript
+ * await writeGlobalManifest({ counts, providerLogos, providerMeta, repoRoot, targets, voiceMeta });
  * ```
  */
-async function writeGlobalManifest(args: {
+async function writeGlobalManifest(arguments_: {
   counts: ReadonlyMap<string, number>;
   providerLogos: ReadonlyMap<string, string>;
   providerMeta: ReadonlyMap<string, { logo?: string; title?: string }>;
@@ -504,15 +222,14 @@ async function writeGlobalManifest(args: {
   targets: readonly SoundVoiceTarget[];
   voiceMeta: ReadonlyMap<string, { author?: string }>;
 }): Promise<void> {
-  const globalManifest = buildGlobalSoundsManifest(
-    args.targets,
-    args.counts,
-    args.providerLogos,
-    args.providerMeta,
-    args.voiceMeta,
-  );
+  const globalManifest = buildGlobalSoundsManifest(arguments_.targets, {
+    counts: arguments_.counts,
+    providerLogos: arguments_.providerLogos,
+    providerMeta: arguments_.providerMeta,
+    voiceMeta: arguments_.voiceMeta,
+  });
   const globalOutFile = path.join(
-    args.repoRoot,
+    arguments_.repoRoot,
     'public',
     'sounds',
     'manifest.json',
@@ -523,13 +240,4 @@ async function writeGlobalManifest(args: {
   );
 }
 
-/**
- * @param filePath
- * @param data
- * @example
- * ```typescript
- * ```
- */
-async function writeJson(filePath: string, data: unknown): Promise<void> {
-  await fs.writeFile(filePath, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
-}
+export { generateSoundManifests };

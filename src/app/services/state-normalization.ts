@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Normalization and denormalization stay together to keep state shape transformations aligned. */
 import type {
   ISODate,
   Option,
@@ -12,9 +13,6 @@ import type {
   VowelId,
 } from '@app/models';
 
-import { defaultQuizzes } from '../default-quizzes';
-import { vowels } from '../vowels';
-
 import type {
   INormalizedOption,
   INormalizedQuestion,
@@ -22,6 +20,9 @@ import type {
   INormalizedSession,
   INormalizedState,
 } from './state-normalization.types';
+
+import { defaultQuizzes } from '../default-quizzes';
+import { vowels } from '../vowels';
 
 // Build a lookup map for vowels by ID
 const vowelById = new Map<VowelId, VowelEntity>(
@@ -31,19 +32,22 @@ const vowelById = new Map<VowelId, VowelEntity>(
 const defaultQuizLookup = defaultQuizzes as Record<string, Quiz | undefined>;
 const buildQuizzes = (normalized: INormalizedState): Record<QuizId, Quiz> => {
   const quizzes: Record<QuizId, Quiz> = {} as Record<QuizId, Quiz>;
+  const quizzesByKey = quizzes as Record<string, Quiz | undefined>;
   for (const normalizedQuiz of Object.values(normalized.quizzes)) {
     const staticQuiz = defaultQuizLookup[normalizedQuiz.id];
     if (staticQuiz !== void 0) {
-      quizzes[normalizedQuiz.id] = {
+      quizzesByKey[normalizedQuiz.id] = {
         ...staticQuiz,
-        currentSessionId: normalizedQuiz.currentSessionId,
         id: normalizedQuiz.id,
+        ...(normalizedQuiz.currentSessionId === void 0
+          ? {}
+          : { currentSessionId: normalizedQuiz.currentSessionId }),
       };
     }
   }
   for (const staticQuiz of Object.values(defaultQuizzes)) {
-    if (quizzes[staticQuiz.id] === void 0) {
-      quizzes[staticQuiz.id] = { ...staticQuiz };
+    if (quizzesByKey[staticQuiz.id] === void 0) {
+      quizzesByKey[staticQuiz.id] = { ...staticQuiz };
     }
   }
   return quizzes;
@@ -71,9 +75,11 @@ const buildOptions = (
   )) {
     options[optionKey] = {
       id: normalizedOption.id,
-      soundIndex: normalizedOption.soundIndex,
       type: normalizedOption.type,
       vowelId: normalizedOption.vowelId,
+      ...(normalizedOption.soundIndex === void 0
+        ? {}
+        : { soundIndex: normalizedOption.soundIndex }),
     } as Option;
   }
   return options;
@@ -176,12 +182,18 @@ const normalizeQuizzes = (state: State): Record<QuizId, INormalizedQuiz> => {
     QuizId,
     INormalizedQuiz
   >;
+  const normalizedQuizzesByKey = normalizedQuizzes as Record<
+    string,
+    INormalizedQuiz | undefined
+  >;
 
   for (const quiz of Object.values(state.quizzes)) {
     if (quiz !== void 0) {
-      normalizedQuizzes[quiz.id] = {
-        currentSessionId: quiz.currentSessionId,
+      normalizedQuizzesByKey[quiz.id] = {
         id: quiz.id,
+        ...(quiz.currentSessionId === void 0
+          ? {}
+          : { currentSessionId: quiz.currentSessionId }),
       };
     }
   }
@@ -232,6 +244,10 @@ const normalizeQuestions = (
 ): Record<QuestionId, INormalizedQuestion> => {
   const normalizedQuestions: Record<QuestionId, INormalizedQuestion> =
     {} as Record<QuestionId, INormalizedQuestion>;
+  const normalizedQuestionsByKey = normalizedQuestions as Record<
+    string,
+    INormalizedQuestion | undefined
+  >;
 
   for (const question of Object.values(state.questions)) {
     if (question !== void 0) {
@@ -240,15 +256,16 @@ const normalizeQuestions = (
       for (const [optionKey, option] of Object.entries(question.options)) {
         normalizedOptions[optionKey] = {
           id: option.id,
-          soundIndex: option.soundIndex,
           type: option.type,
           vowelId: option.vowelId,
+          ...(option.soundIndex === void 0
+            ? {}
+            : { soundIndex: option.soundIndex }),
         };
       }
 
-      normalizedQuestions[question.id] = {
+      normalizedQuestionsByKey[question.id] = {
         answered: question.answered,
-        answeredDate: question.answeredDate,
         id: question.id,
         index: question.index,
         options: normalizedOptions,
@@ -256,7 +273,12 @@ const normalizeQuestions = (
         sessionId: question.sessionId,
         type: question.type,
         vowelId: question.vowel.id,
-        vowelSoundIndex: question.soundIndex,
+        ...(question.answeredDate === void 0
+          ? {}
+          : { answeredDate: question.answeredDate }),
+        ...(question.soundIndex === void 0
+          ? {}
+          : { vowelSoundIndex: question.soundIndex }),
       };
     }
   }

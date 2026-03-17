@@ -1,11 +1,12 @@
 import type { ISODate, Quiz, SessionId } from '@app/models';
 
-import { inject, Injectable as injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { pipe, switchMap, tap } from 'rxjs';
 
-import { PhonemeSoundsService } from '@app/root';
+// eslint-disable-next-line import-x/no-internal-modules -- avoid cycle through services barrel
+import { PhonemeSoundsService } from '../../../services/phoneme-sounds.service';
 import { createQuestionsWithSounds } from '../../create-questions';
 import { QuestionsStore } from '../questions';
 import { QuizzesStore } from '../quizzes';
@@ -15,7 +16,7 @@ import { SessionsStore } from '../sessions';
  * Service for session-related async operations.
  * Replaces the effects from app.effects.ts related to session creation.
  */
-@injectable({ providedIn: 'root' })
+@Injectable({ providedIn: 'root' })
 export class SessionMethods {
   private readonly phonemeSoundsService: PhonemeSoundsService =
     inject(PhonemeSoundsService);
@@ -114,12 +115,12 @@ export class SessionMethods {
       return hasUnansweredQuestions;
     });
 
-    if (unfinishedSession !== void 0) {
-      // Resume the unfinished session
-      this.quizzesStore.openSession(quiz.id, unfinishedSession.id);
-    } else {
+    if (unfinishedSession === void 0) {
       // Create a new session
       this.createSession(quiz);
+    } else {
+      // Resume the unfinished session
+      this.quizzesStore.openSession(quiz.id, unfinishedSession.id);
     }
   }
 }

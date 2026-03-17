@@ -1,10 +1,10 @@
 import type { IpaSoundManifest } from '@app/models';
 import type { Observable } from 'rxjs';
 
-import { Injectable as injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { defer, from, shareReplay } from 'rxjs';
 
-@injectable({ providedIn: 'root' })
+@Injectable({ providedIn: 'root' })
 export class IpaSoundsService {
   public readonly jillHouseManifest$: Observable<IpaSoundManifest> = defer(() =>
     from(IpaSoundsService.fetchManifest('sounds/ipa/jill_house/manifest.json')),

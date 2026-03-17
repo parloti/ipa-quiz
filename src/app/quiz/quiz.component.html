@@ -47,7 +47,7 @@
       @if (answered && examplesByLangs.length > 0) {
         <div class="d-flex flex-column gap-2 small">
           @for (byLang of examplesByLangs; track $index) {
-            @if ((byLang.examples?.length ?? 0) > 0) {
+            @if (byLang.examples.length > 0) {
               <div
                 class="text-muted d-flex flex-wrap row-gap-1 lh-1 overflow-hidden lang-examples"
                 [matTooltip]="byLang.title"

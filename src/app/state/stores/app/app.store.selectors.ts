@@ -9,13 +9,23 @@ import type {
   SessionsStoreInstance,
 } from './app.store.types';
 
+interface ICurrentSessionOptions {
+  currentQuizSessions: Signal<Session[]>;
+  questionsStore: QuestionsStoreInstance;
+  quizzesStore: QuizzesStoreInstance;
+  sessionsStore: SessionsStoreInstance;
+}
+
 /**
  * Gets questions for a session from the questions store.
  * @param questionsStore The questions store instance.
  * @param sessionId Identifier of the session.
  * @returns Questions belonging to the session.
+ * @example
+ * ```typescript
+ * ```
  */
-export const getQuestionsForSession = (
+const getQuestionsForSession = (
   questionsStore: QuestionsStoreInstance,
   sessionId: SessionId,
 ): Question[] => questionsStore.getBySessionId(sessionId);
@@ -25,8 +35,11 @@ export const getQuestionsForSession = (
  * @param quizzesStore The quizzes store instance.
  * @param sessionsStore The sessions store instance.
  * @returns Sorted sessions for the current quiz.
+ * @example
+ * ```typescript
+ * ```
  */
-export const createCurrentQuizSessions = (
+const createCurrentQuizSessions = (
   quizzesStore: QuizzesStoreInstance,
   sessionsStore: SessionsStoreInstance,
 ): Signal<Session[]> =>
@@ -49,8 +62,11 @@ export const createCurrentQuizSessions = (
  * Builds a record of sessions keyed by ID.
  * @param currentQuizSessions The current quiz sessions signal.
  * @returns A record of sessions.
+ * @example
+ * ```typescript
+ * ```
  */
-export const createCurrentQuizSessionsRecord = (
+const createCurrentQuizSessionsRecord = (
   currentQuizSessions: Signal<Session[]>,
 ): Signal<Record<string, Session>> =>
   computed(() => {
@@ -62,50 +78,53 @@ export const createCurrentQuizSessionsRecord = (
   });
 
 /**
- * Resolves the current session for the active quiz.
- * @param quizzesStore The quizzes store instance.
- * @param sessionsStore The sessions store instance.
+ * Finds the first session with unanswered questions.
  * @param questionsStore The questions store instance.
- * @param currentQuizSessions Sessions for the current quiz.
- * @returns The current session, if any.
+ * @param sessions The sessions to search through.
+ * @returns The first session with remaining questions, if any.
+ * @example
+ * ```typescript
+ * ```
  */
-export const createCurrentSession = (
-  quizzesStore: QuizzesStoreInstance,
-  sessionsStore: SessionsStoreInstance,
+const findUnfinishedSession = (
   questionsStore: QuestionsStoreInstance,
-  currentQuizSessions: Signal<Session[]>,
-): Signal<Session | void> =>
+  sessions: Session[],
+): Session | undefined => {
+  for (const session of sessions) {
+    const sessionQuestions = getQuestionsForSession(questionsStore, session.id);
+    const allAnswered = sessionQuestions.every(question => question.answered);
+    if (!allAnswered) {
+      return session;
+    }
+  }
+  return void 0;
+};
+
+/**
+ * Resolves the current session for the active quiz.
+ * @param options The store instances and quiz sessions needed for resolution.
+ * @returns The current session, if any.
+ * @example
+ * ```typescript
+ * ```
+ */
+const createCurrentSession = (
+  options: ICurrentSessionOptions,
+): Signal<Session | undefined> =>
   computed(() => {
-    const quiz = quizzesStore.currentQuiz();
+    const quiz = options.quizzesStore.currentQuiz();
     if (quiz === void 0) {
       return void 0;
     }
 
     if (quiz.currentSessionId !== void 0) {
-      return sessionsStore.entityMap()[quiz.currentSessionId];
+      return options.sessionsStore.entityMap()[quiz.currentSessionId];
     }
 
-    const sessions = currentQuizSessions();
-    let notFinished: Session | void;
-    for (const session of sessions) {
-      const sessionQuestions = getQuestionsForSession(
-        questionsStore,
-        session.id,
-      );
-      const answeredQuestions = sessionQuestions.filter(
-        question => question.answered,
-      );
-      if (answeredQuestions.length !== sessionQuestions.length) {
-        notFinished = session;
-        break;
-      }
-    }
-
-    if (notFinished !== void 0) {
-      return notFinished;
-    }
-
-    return sessions.at(-1);
+    const sessions = options.currentQuizSessions();
+    return (
+      findUnfinishedSession(options.questionsStore, sessions) ?? sessions.at(-1)
+    );
   });
 
 /**
@@ -113,11 +132,14 @@ export const createCurrentSession = (
  * @param currentSession The current session signal.
  * @param questionsStore The questions store instance.
  * @returns A record of questions keyed by index.
+ * @example
+ * ```typescript
+ * ```
  */
-export const createCurrentSessionQuestions = (
-  currentSession: Signal<Session | void>,
+const createCurrentSessionQuestions = (
+  currentSession: Signal<Session | undefined>,
   questionsStore: QuestionsStoreInstance,
-): Signal<Record<number, Question> | void> =>
+): Signal<Record<number, Question> | undefined> =>
   computed(() => {
     const session = currentSession();
     if (session === void 0) {
@@ -139,13 +161,16 @@ export const createCurrentSessionQuestions = (
 /**
  * Creates a signal for the current question.
  * @param currentSessionQuestions Questions for the current session.
- * @param currentQuestionIndex Index of the current question.
+ * @param currentQuestionIndex Zero-based position within the session sequence.
  * @returns The current question when available.
+ * @example
+ * ```typescript
+ * ```
  */
-export const createCurrentQuestion = (
-  currentSessionQuestions: Signal<Record<number, Question> | void>,
-  currentQuestionIndex: Signal<number | void>,
-): Signal<Question | void> =>
+const createCurrentQuestion = (
+  currentSessionQuestions: Signal<Record<number, Question> | undefined>,
+  currentQuestionIndex: Signal<number | undefined>,
+): Signal<Question | undefined> =>
   computed(() => {
     const questions = currentSessionQuestions();
     const index = currentQuestionIndex();
@@ -160,22 +185,28 @@ export const createCurrentQuestion = (
  * Creates a signal with the number of questions in the session.
  * @param currentSessionQuestions Questions for the current session.
  * @returns The question count if available.
+ * @example
+ * ```typescript
+ * ```
  */
-export const createQuestionsLength = (
-  currentSessionQuestions: Signal<Record<number, Question> | void>,
-): Signal<number | void> =>
+const createQuestionsLength = (
+  currentSessionQuestions: Signal<Record<number, Question> | undefined>,
+): Signal<number | undefined> =>
   computed(() => {
     const questions = currentSessionQuestions();
-    return questions !== void 0 ? Object.keys(questions).length : void 0;
+    return questions === void 0 ? void 0 : Object.keys(questions).length;
   });
 
 /**
  * Creates a signal indicating whether the session is finished.
  * @param currentSessionQuestions Questions for the current session.
  * @returns True when all questions are answered.
+ * @example
+ * ```typescript
+ * ```
  */
-export const createFinished = (
-  currentSessionQuestions: Signal<Record<number, Question> | void>,
+const createFinished = (
+  currentSessionQuestions: Signal<Record<number, Question> | undefined>,
 ): Signal<boolean> =>
   computed(() => {
     const questions = currentSessionQuestions();
@@ -185,3 +216,14 @@ export const createFinished = (
 
     return Object.values(questions).every(question => question.answered);
   });
+
+export {
+  createCurrentQuestion,
+  createCurrentQuizSessions,
+  createCurrentQuizSessionsRecord,
+  createCurrentSession,
+  createCurrentSessionQuestions,
+  createFinished,
+  createQuestionsLength,
+  getQuestionsForSession,
+};

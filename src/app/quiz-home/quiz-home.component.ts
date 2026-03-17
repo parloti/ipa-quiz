@@ -1,19 +1,20 @@
 import type { Signal } from '@angular/core';
 import type { Question, QuizId, VowelId } from '@app/models';
 
-import {
-  Component as component,
-  computed,
-  inject,
-  Input as input,
-} from '@angular/core';
+import { Component, computed, inject, Input as input } from '@angular/core';
 import { Router } from '@angular/router';
 import { QuizService } from '@app/root';
-import { logSignals } from '@app/utils';
 import { provideIcons } from '@ng-icons/core';
 import { lucideChartSpline } from '@ng-icons/lucide';
 
 import { quizHomeImports } from './quiz-home.imports';
+
+interface AnsweredQuestionSummary {
+  answeredDate: Question['answeredDate'];
+  chosen: Question['options'][keyof Question['options']];
+  correct: Question['vowel'];
+  type: Question['type'];
+}
 
 interface ConfusionDatum {
   count: number;
@@ -22,7 +23,7 @@ interface ConfusionDatum {
 }
 
 const buildCorrectCounts = (
-  questions: Question[],
+  questions: AnsweredQuestionSummary[],
 ): Map<VowelId, { correct: number; total: number }> => {
   const correctCounts = new Map<VowelId, { correct: number; total: number }>();
 
@@ -50,20 +51,24 @@ const buildHeatmap = (
   return heatmap;
 };
 
-@component({
+@Component({
   imports: quizHomeImports,
   selector: 'app-quiz-home',
   styleUrls: ['./quiz-home.component.scss'],
   templateUrl: './quiz-home.component.html',
   viewProviders: [provideIcons({ lucideChartSpline })],
 })
-@logSignals()
 export class QuizHomeComponent {
   private readonly quizService = inject(QuizService);
 
-  private readonly router = inject(Router);
+  public readonly allAnsweredQuestions: Signal<AnsweredQuestionSummary[]> =
+    this.quizService.allAnsweredQuestions;
 
-  private quizIdValue: QuizId | undefined;
+  public readonly movingAverages = this.quizService.movingAverages;
+
+  public readonly statsBySession = this.quizService.statsBySession;
+
+  public readonly totalStats = this.quizService.totalStats;
 
   @input()
   public get id(): QuizId | undefined {
@@ -74,20 +79,15 @@ export class QuizHomeComponent {
     this.quizIdValue = quizId;
   }
 
-  public readonly allAnsweredQuestions: Signal<Question[]> = this.quizService
-    .allAnsweredQuestions as Signal<Question[]>;
-
-  public readonly movingAverages = this.quizService.movingAverages;
-
-  public readonly statsBySession = this.quizService.statsBySession;
-
-  public readonly totalStats = this.quizService.totalStats;
-
   protected readonly confusionData = computed(
     this.computeConfusionData.bind(this),
   );
 
   protected readonly heatmapData = computed(this.computeHeatmapData.bind(this));
+
+  private quizIdValue: QuizId | undefined;
+
+  private readonly router = inject(Router);
 
   public practice(): void {
     const quizId = this.quizIdValue;

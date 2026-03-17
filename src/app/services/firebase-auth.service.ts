@@ -2,7 +2,8 @@ import type { Question, State } from '@app/models';
 import type { Auth, User } from 'firebase/auth';
 import type { Subscription } from 'rxjs';
 
-import { inject, Injectable as injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { AppStore, enrichQuestionsWithSounds } from '@app/state';
 import {
   createUserWithEmailAndPassword,
   getAuth,
@@ -15,8 +16,6 @@ import {
 } from 'firebase/auth';
 import { defer, Observable, of, shareReplay, tap } from 'rxjs';
 
-import { AppStore, enrichQuestionsWithSounds } from '@app/state';
-
 import { CloudSyncService } from './cloud-sync.service';
 import { FirebaseService } from './firebase.service';
 import { PhonemeSoundsService } from './phoneme-sounds.service';
@@ -27,7 +26,7 @@ import { PhonemeSoundsService } from './phoneme-sounds.service';
  * - Provides `signInAnonymously()` for quick setup
  * - On auth change, sets `CloudSyncService` user context with uid and ID token.
  */
-@injectable({ providedIn: 'root' })
+@Injectable({ providedIn: 'root' })
 export class FirebaseAuthService {
   public readonly user$ = this.createAuthStateStream();
 
@@ -108,7 +107,7 @@ export class FirebaseAuthService {
         const unsubscribe = onAuthStateChanged(
           auth,
           user => {
-            subscriber.next(user);
+            subscriber.next(user ?? void 0);
           },
           error => {
             subscriber.error(error);

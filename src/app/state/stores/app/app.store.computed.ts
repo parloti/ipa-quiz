@@ -3,6 +3,12 @@ import type { Question, State } from '@app/models';
 
 import { computed } from '@angular/core';
 
+import type {
+  QuestionsStoreInstance,
+  QuizzesStoreInstance,
+  SessionsStoreInstance,
+} from './app.store.types';
+
 import {
   createCurrentQuestion,
   createCurrentQuizSessions,
@@ -18,54 +24,16 @@ import {
   createStatsBySession,
   createTotalStats,
 } from './app.store.stats';
-import type {
-  QuestionsStoreInstance,
-  QuizzesStoreInstance,
-  SessionsStoreInstance,
-} from './app.store.types';
 
-/**
- * Creates the application state signal used for persistence.
- * @param quizzesStore The quizzes store instance.
- * @param sessionsStore The sessions store instance.
- * @param questionsStore The questions store instance.
- * @param version The current state version.
- * @returns The serialized state signal.
- */
-export const createAppState = (
-  quizzesStore: QuizzesStoreInstance,
-  sessionsStore: SessionsStoreInstance,
-  questionsStore: QuestionsStoreInstance,
-  version: number,
-): Signal<State> =>
-  computed(() => ({
-    currentQuizId: quizzesStore.currentQuizId(),
-    questions: questionsStore.entityMap(),
-    quizzes: quizzesStore.entityMap(),
-    sessions: sessionsStore.entityMap(),
-    version,
-  }));
-
-/**
- * Creates all computed signals for the app store.
- * @param quizzesStore The quizzes store instance.
- * @param sessionsStore The sessions store instance.
- * @param questionsStore The questions store instance.
- * @param version The current state version.
- * @returns The computed state bundle.
- */
-export const createComputedState = (
-  quizzesStore: QuizzesStoreInstance,
-  sessionsStore: SessionsStoreInstance,
-  questionsStore: QuestionsStoreInstance,
-  version: number,
-): {
+interface IComputedState {
+  [key: string]: Signal<unknown>;
+  [key: symbol]: Signal<unknown>;
   allAnsweredQuestions: ReturnType<typeof createAllAnsweredQuestions>;
   appState: ReturnType<typeof createAppState>;
   currentQuestion: ReturnType<typeof createCurrentQuestion>;
-  currentQuestionAnswered: Signal<boolean | void>;
-  currentQuestionIndex: Signal<number | void>;
-  currentQuestionSelectedAnswer: Signal<Question['selectedAnswer'] | void>;
+  currentQuestionAnswered: Signal<boolean | undefined>;
+  currentQuestionIndex: Signal<number | undefined>;
+  currentQuestionSelectedAnswer: Signal<Question['selectedAnswer'] | undefined>;
   currentQuizSessions: ReturnType<typeof createCurrentQuizSessions>;
   currentQuizSessionsRecord: ReturnType<typeof createCurrentQuizSessionsRecord>;
   currentSession: ReturnType<typeof createCurrentSession>;
@@ -75,20 +43,60 @@ export const createComputedState = (
   questionsLength: ReturnType<typeof createQuestionsLength>;
   statsBySession: ReturnType<typeof createStatsBySession>;
   totalStats: ReturnType<typeof createTotalStats>;
+}
+
+interface IStoreOptions {
+  questionsStore: QuestionsStoreInstance;
+  quizzesStore: QuizzesStoreInstance;
+  sessionsStore: SessionsStoreInstance;
+  version: number;
+}
+
+/**
+ * Creates the application state signal used for persistence.
+ * @param options The store instances and version for state construction.
+ * @returns The serialized state signal.
+ * @example
+ * ```typescript
+ * ```
+ */
+const createAppState = (options: IStoreOptions): Signal<State> =>
+  computed(() => ({
+    currentQuizId: options.quizzesStore.currentQuizId(),
+    questions: options.questionsStore.entityMap(),
+    quizzes: options.quizzesStore.entityMap(),
+    sessions: options.sessionsStore.entityMap(),
+    version: options.version,
+  }));
+
+/**
+ * Creates core session and question signals.
+ * @param stores The store instances for signal creation.
+ * @returns The core signal bundle.
+ * @example
+ * ```typescript
+ * ```
+ */
+const createCoreSignals = (
+  stores: Omit<IStoreOptions, 'version'>,
+): {
+  currentQuestion: ReturnType<typeof createCurrentQuestion>;
+  currentQuestionIndex: Signal<number | undefined>;
+  currentQuizSessions: ReturnType<typeof createCurrentQuizSessions>;
+  currentSession: ReturnType<typeof createCurrentSession>;
+  currentSessionQuestions: ReturnType<typeof createCurrentSessionQuestions>;
 } => {
   const currentQuizSessions = createCurrentQuizSessions(
-    quizzesStore,
-    sessionsStore,
+    stores.quizzesStore,
+    stores.sessionsStore,
   );
-  const currentSession = createCurrentSession(
-    quizzesStore,
-    sessionsStore,
-    questionsStore,
+  const currentSession = createCurrentSession({
+    ...stores,
     currentQuizSessions,
-  );
+  });
   const currentSessionQuestions = createCurrentSessionQuestions(
     currentSession,
-    questionsStore,
+    stores.questionsStore,
   );
   const currentQuestionIndex = computed(
     () => currentSession()?.currentQuestionIndex,
@@ -99,31 +107,56 @@ export const createComputedState = (
   );
 
   return {
-    allAnsweredQuestions: createAllAnsweredQuestions(
-      currentQuizSessions,
-      questionsStore,
-    ),
-    appState: createAppState(
-      quizzesStore,
-      sessionsStore,
-      questionsStore,
-      version,
-    ),
     currentQuestion,
-    currentQuestionAnswered: computed(() => currentQuestion()?.answered),
     currentQuestionIndex,
-    currentQuestionSelectedAnswer: computed(
-      () => currentQuestion()?.selectedAnswer,
-    ),
     currentQuizSessions,
-    currentQuizSessionsRecord:
-      createCurrentQuizSessionsRecord(currentQuizSessions),
     currentSession,
     currentSessionQuestions,
-    finished: createFinished(currentSessionQuestions),
-    movingAverages: createMovingAverages(currentQuizSessions, questionsStore),
-    questionsLength: createQuestionsLength(currentSessionQuestions),
-    statsBySession: createStatsBySession(currentQuizSessions, questionsStore),
-    totalStats: createTotalStats(currentQuizSessions, questionsStore),
   };
 };
+
+/**
+ * Creates all computed signals for the app store.
+ * @param options The store instances and version for computed state.
+ * @returns The computed state bundle.
+ * @example
+ * ```typescript
+ * ```
+ */
+const createComputedState = (options: IStoreOptions): IComputedState => {
+  const { questionsStore, quizzesStore, sessionsStore } = options;
+  const core = createCoreSignals({
+    questionsStore,
+    quizzesStore,
+    sessionsStore,
+  });
+
+  return {
+    ...core,
+    allAnsweredQuestions: createAllAnsweredQuestions(
+      core.currentQuizSessions,
+      questionsStore,
+    ),
+    appState: createAppState(options),
+    currentQuestionAnswered: computed(() => core.currentQuestion()?.answered),
+    currentQuestionSelectedAnswer: computed(
+      () => core.currentQuestion()?.selectedAnswer,
+    ),
+    currentQuizSessionsRecord: createCurrentQuizSessionsRecord(
+      core.currentQuizSessions,
+    ),
+    finished: createFinished(core.currentSessionQuestions),
+    movingAverages: createMovingAverages(
+      core.currentQuizSessions,
+      questionsStore,
+    ),
+    questionsLength: createQuestionsLength(core.currentSessionQuestions),
+    statsBySession: createStatsBySession(
+      core.currentQuizSessions,
+      questionsStore,
+    ),
+    totalStats: createTotalStats(core.currentQuizSessions, questionsStore),
+  };
+};
+
+export { createAppState, createComputedState };

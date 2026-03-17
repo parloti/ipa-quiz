@@ -2,15 +2,14 @@ import type { MatRadioChange } from '@angular/material/radio';
 import type { Option, Question, VowelId } from '@app/models';
 
 import { KeyValuePipe, NgClass } from '@angular/common';
-import { Component as component, input, output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { MatRadioModule } from '@angular/material/radio';
 import { QuestionElement } from '@app/models';
-import { logSignals } from '@app/utils';
 import { NgIconComponent } from '@ng-icons/core';
 
 import { SoundPlayerComponent } from '../sound-player';
 
-@component({
+@Component({
   imports: [
     MatRadioModule,
     NgClass,
@@ -22,7 +21,6 @@ import { SoundPlayerComponent } from '../sound-player';
   styleUrls: ['./quiz-options.component.scss'],
   templateUrl: './quiz-options.component.html',
 })
-@logSignals()
 export class QuizOptionsComponent {
   /* v8 ignore next -- @preserve */
   public readonly answered$ = input.required<boolean>({ alias: 'answered' });

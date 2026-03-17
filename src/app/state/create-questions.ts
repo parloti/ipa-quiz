@@ -1,5 +1,6 @@
 import type { Question, SessionId } from '@app/models';
-import type { PhonemeSoundsService } from '../services/phoneme-sounds.service';
+
+import type { PhonemeSoundsService } from '../services';
 
 import {
   applySoundIndexes,

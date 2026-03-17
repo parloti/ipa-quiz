@@ -5,7 +5,7 @@ import type { SessionId } from './session';
 import type { UUID } from './uuid';
 import type { VowelId } from './vowel';
 
-export interface Quiz {
+interface Quiz {
   /** The date and time when this quiz was created. */
   creationDate: ISODate;
   /** The unique identifier of the current session, if any. */
@@ -22,4 +22,6 @@ export interface Quiz {
 }
 
 /** The unique identifier of a quiz. */
-export type QuizId = Brand<`quiz-${1 | 2 | UUID}`, 'quiz-id'>;
+type QuizId = Brand<`quiz-${1 | 2 | UUID}`, 'quiz-id'>;
+
+export type { Quiz, QuizId };

@@ -2,7 +2,7 @@ import type { Question, Quiz, QuizId, Session, State } from '@app/models';
 import type { Store } from '@ngrx/store';
 import type { Observable } from 'rxjs';
 
-import { inject, Injectable as injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Store as storeToken } from '@ngrx/store';
 
 import { rootActions } from './root.actions';
@@ -12,7 +12,7 @@ import { rootSelectors } from './root.selectors';
  * Facade for the root state.
  * Provides access to cross-cutting state and computed selectors.
  */
-@injectable({
+@Injectable({
   providedIn: 'root',
 })
 export class RootFacade {

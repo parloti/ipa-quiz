@@ -1,15 +1,13 @@
 import type { VowelId } from '@app/models';
 
-import { Component as component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { logSignals } from '@app/utils';
 
-@component({
+@Component({
   imports: [MatButtonModule],
   selector: 'app-quiz-controls',
   templateUrl: './quiz-controls.component.html',
 })
-@logSignals()
 export class QuizControlsComponent {
   /* v8 ignore next -- @preserve */
   public readonly answered$ = input.required<boolean>({ alias: 'answered' });

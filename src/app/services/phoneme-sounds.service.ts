@@ -1,6 +1,6 @@
 import type { PhonemeSound } from '@app/models';
 
-import { Injectable as injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 
 interface GlobalSoundsManifest {
   generatedAt: string;
@@ -19,6 +19,12 @@ interface GlobalSoundsManifest {
   version: 1;
 }
 
+interface SoundMetadataMaps {
+  logoBySourceId: Map<string, string>;
+  titleBySourceId: Map<string, string>;
+  voiceMetaByKey: Map<string, { author: string }>;
+}
+
 interface VoiceSoundsManifest {
   count: number;
   files: {
@@ -34,12 +40,6 @@ interface VoiceSoundsManifest {
   sourceId: string;
   version: 2;
   voiceId: string;
-}
-
-interface SoundMetadataMaps {
-  logoBySourceId: Map<string, string>;
-  titleBySourceId: Map<string, string>;
-  voiceMetaByKey: Map<string, { author: string }>;
 }
 
 /**
@@ -117,18 +117,16 @@ const buildVoiceMetaByKey = (
 ): Map<string, { author: string }> =>
   new Map(
     index.sources.flatMap(source => {
-      const { sourceId, voices } = source;
-      return voices
-        .map(voice => {
-          const { author, voiceId } = voice;
-          if (author === void 0 || author.length === 0) {
-            return void 0;
-          }
-          return [`${sourceId}/${voiceId}`, { author }] as const;
-        })
-        .filter(
-          (entry): entry is [string, { author: string }] => entry !== void 0,
-        );
+      const entries: [`${string}/${string}`, { author: string }][] = [];
+
+      for (const voice of source.voices) {
+        const { author, voiceId } = voice;
+        if (author !== void 0 && author.length > 0) {
+          entries.push([`${source.sourceId}/${voiceId}`, { author }]);
+        }
+      }
+
+      return entries;
     }),
   );
 
@@ -175,7 +173,7 @@ const buildPickedSoundsForManifest = (
     .filter(file => file.chars === chars)
     .map(file => buildPickedSound({ file, manifest, metadata }));
 
-@injectable({ providedIn: 'root' })
+@Injectable({ providedIn: 'root' })
 export class PhonemeSoundsService {
   private indexPromise?: Promise<GlobalSoundsManifest>;
 

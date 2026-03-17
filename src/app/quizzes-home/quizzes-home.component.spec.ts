@@ -3,9 +3,7 @@ import type { ISODate, Quiz, QuizId } from '@app/models';
 
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-
 import { QuizService } from '@app/root';
-
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { QuizzesHomeComponent } from './quizzes-home.component';
@@ -75,6 +73,8 @@ describe(QuizzesHomeComponent, () => {
       const listItem = host.querySelector('li');
 
       expect(listItem).not.toBeNull();
+
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- asserted above
       listItem!.click();
 
       expect(quizService.openQuiz).toHaveBeenCalledWith('quiz-1');

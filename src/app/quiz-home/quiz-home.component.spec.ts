@@ -14,11 +14,30 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { QuizHomeComponent } from './quiz-home.component';
 
+const emptyStats: IStatistics = {
+  answered: 0,
+  correct: 0,
+  currentStreak: 0,
+  itens: 0,
+  longestStreak: 0,
+  seen: new Set(),
+  seenLength: 0,
+  unSeen: 0,
+  wrong: 0,
+};
+
+interface AnsweredQuestionSummary {
+  answeredDate: Question['answeredDate'];
+  chosen: Question['options'][keyof Question['options']];
+  correct: Question['vowel'];
+  type: Question['type'];
+}
+
 describe(QuizHomeComponent, () => {
   let component: QuizHomeComponent;
   let fixture: ComponentFixture<QuizHomeComponent>;
   let quizServiceMock: {
-    allAnsweredQuestions: ReturnType<typeof signal<Question[] | undefined>>;
+    allAnsweredQuestions: ReturnType<typeof signal<AnsweredQuestionSummary[]>>;
     movingAverages: ReturnType<typeof signal<IMovingAverage[]>>;
     practiceOpened: ReturnType<typeof vi.fn>;
     statsBySession: ReturnType<typeof signal<IStatistics[]>>;
@@ -28,11 +47,11 @@ describe(QuizHomeComponent, () => {
 
   beforeEach(async () => {
     quizServiceMock = {
-      allAnsweredQuestions: signal<Question[] | undefined>([]),
+      allAnsweredQuestions: signal<AnsweredQuestionSummary[]>([]),
       movingAverages: signal<IMovingAverage[]>([]),
       practiceOpened: vi.fn(),
       statsBySession: signal<IStatistics[]>([]),
-      totalStats: signal<IStatistics | undefined>(void 0),
+      totalStats: signal<IStatistics | undefined>(emptyStats),
     };
     routerMock = { navigate: vi.fn() };
 

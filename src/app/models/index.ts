@@ -1,3 +1,4 @@
+/* eslint-disable import-x/max-dependencies -- barrel file */
 export type { IMovingAverage } from './imoving-average';
 export type { IpaSoundManifest } from './ipa-sounds';
 export type { ISODate } from './iso-date';

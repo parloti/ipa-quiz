@@ -1,4 +1,4 @@
-import type { Configuration } from 'lint-staged';
+type LintStagedConfiguration = Record<string, string | string[]>;
 
 export default {
   '!*.{css,scss,sass,htm,html,js,ts}':
@@ -16,4 +16,4 @@ export default {
     'npx --yes prettier --ignore-unknown --write',
     'npx --yes eslint --max-warnings=0 --fix',
   ],
-} satisfies Configuration;
+} satisfies LintStagedConfiguration;

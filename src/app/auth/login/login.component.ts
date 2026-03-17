@@ -12,9 +12,24 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTabsModule } from '@angular/material/tabs';
 import { Router } from '@angular/router';
 import { FirebaseError } from 'firebase/app';
-import { LogSignals } from 'src/app/utils/log-signals';
 
-import { FirebaseAuthService } from '../../services/firebase-auth.service';
+// eslint-disable-next-line import-x/max-dependencies -- Angular component with many Material imports
+import { FirebaseAuthService } from '../../services';
+
+const getErrorMessage = (error: unknown): string => {
+  if (error instanceof FirebaseError) {
+    return error.message;
+  }
+  if (error instanceof Error) {
+    return error.message;
+  }
+  return 'Something went wrong. Please try again.';
+};
+
+// eslint-disable-next-line @typescript-eslint/unbound-method -- Angular Validators.required is a static ValidatorFn
+const requiredValidator: ValidatorFn = Validators.required;
+const minLength6Validator: ValidatorFn = Validators.minLength(6);
+const emailValidator: ValidatorFn = control => Validators.email(control);
 
 @Component({
   imports: [
@@ -33,24 +48,17 @@ import { FirebaseAuthService } from '../../services/firebase-auth.service';
   styleUrl: './login.component.scss',
   templateUrl: './login.component.html',
 })
-@LogSignals()
 export class LoginComponent {
   private readonly fb = inject(FormBuilder).nonNullable;
 
-  private readonly minLength6Validator: ValidatorFn = Validators.minLength(6);
-
-  private readonly emailValidator: ValidatorFn = control =>
-    Validators.email(control);
-
-  private readonly requiredValidator: ValidatorFn = Validators.required;
   public readonly loginForm = this.fb.group({
-    email: ['', [this.requiredValidator, this.emailValidator]],
-    password: ['', [this.requiredValidator, this.minLength6Validator]],
+    email: ['', [requiredValidator, emailValidator]],
+    password: ['', [requiredValidator, minLength6Validator]],
   });
 
   public readonly registerForm = this.fb.group({
-    email: ['', [this.requiredValidator, this.emailValidator]],
-    password: ['', [this.requiredValidator, this.minLength6Validator]],
+    email: ['', [requiredValidator, emailValidator]],
+    password: ['', [requiredValidator, minLength6Validator]],
   });
 
   private readonly auth = inject(FirebaseAuthService);
@@ -66,7 +74,7 @@ export class LoginComponent {
       await this.auth.signInAnonymously();
       await this.router.navigate(['/']);
     } catch (error: unknown) {
-      this.snackBar.open(this.getErrorMessage(error), 'Close', {
+      this.snackBar.open(getErrorMessage(error), 'Close', {
         duration: 3000,
       });
     }
@@ -75,9 +83,9 @@ export class LoginComponent {
   public async googleLogin(): Promise<void> {
     try {
       await this.auth.signInWithGoogle();
-      this.router.navigate(['/']);
+      await this.router.navigate(['/']);
     } catch (error: unknown) {
-      this.snackBar.open(this.getErrorMessage(error), 'Close', {
+      this.snackBar.open(getErrorMessage(error), 'Close', {
         duration: 3000,
       });
     }
@@ -94,9 +102,9 @@ export class LoginComponent {
     const { email, password } = this.loginForm.getRawValue();
     try {
       await this.auth.signInWithEmail(email, password);
-      this.router.navigate(['/']);
+      await this.router.navigate(['/']);
     } catch (error: unknown) {
-      this.snackBar.open(this.getErrorMessage(error), 'Close', {
+      this.snackBar.open(getErrorMessage(error), 'Close', {
         duration: 3000,
       });
     }
@@ -109,21 +117,11 @@ export class LoginComponent {
     const { email, password } = this.registerForm.getRawValue();
     try {
       await this.auth.signUpWithEmail(email, password);
-      this.router.navigate(['/']);
+      await this.router.navigate(['/']);
     } catch (error: unknown) {
-      this.snackBar.open(this.getErrorMessage(error), 'Close', {
+      this.snackBar.open(getErrorMessage(error), 'Close', {
         duration: 3000,
       });
     }
-  }
-
-  private getErrorMessage(error: unknown): string {
-    if (error instanceof FirebaseError) {
-      return error.message;
-    }
-    if (error instanceof Error) {
-      return error.message;
-    }
-    return 'Something went wrong. Please try again.';
   }
 }

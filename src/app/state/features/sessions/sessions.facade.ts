@@ -3,7 +3,7 @@ import type { Dictionary } from '@ngrx/entity';
 import type { Store } from '@ngrx/store';
 import type { Observable } from 'rxjs';
 
-import { inject, Injectable as injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Store as storeToken } from '@ngrx/store';
 
 import { sessionsActions } from './sessions.actions';
@@ -13,7 +13,7 @@ import { sessionsSelectors } from './sessions.selectors';
  * Facade for the sessions feature state.
  * Provides a simplified interface for accessing and manipulating sessions.
  */
-@injectable({
+@Injectable({
   providedIn: 'root',
 })
 export class SessionsFacade {
