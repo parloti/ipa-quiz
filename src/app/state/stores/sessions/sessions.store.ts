@@ -7,7 +7,12 @@ import {
   withComputed,
   withMethods,
 } from '@ngrx/signals';
-import { addEntity, updateEntity, withEntities } from '@ngrx/signals/entities';
+import {
+  addEntity,
+  setAllEntities,
+  updateEntity,
+  withEntities,
+} from '@ngrx/signals/entities';
 
 type SessionStoreLike = Parameters<typeof patchState>[0] & {
   entityMap: () => Record<SessionId, Session>;
@@ -34,6 +39,7 @@ const createSessionMutations = (
   addSession: (session: Session) => void;
   nextQuestion: (sessionId: SessionId, questionsLength: number) => void;
   previousQuestion: (sessionId: SessionId) => void;
+  replaceSessions: (sessions: Session[]) => void;
   updateQuestionIndex: (sessionId: SessionId, index: number) => void;
 } => {
   const updateSession = (
@@ -65,6 +71,9 @@ const createSessionMutations = (
           currentQuestionIndex: session.currentQuestionIndex - 1,
         });
       }
+    },
+    replaceSessions(sessions: Session[]): void {
+      patchState(store, setAllEntities(sessions));
     },
     updateQuestionIndex(sessionId: SessionId, index: number): void {
       updateSession(sessionId, { currentQuestionIndex: index });

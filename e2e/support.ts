@@ -14,8 +14,18 @@ const expectHomePage = async (page: Page): Promise<void> => {
 };
 
 const expectLoginPage = async (page: Page): Promise<void> => {
-  await expect.soft(page).toHaveURL(/\/login$/u);
+  await expect.soft(page).toHaveURL(/\/login(?:\?.+)?$/u);
   await expect.soft(page.getByTestId('login-card')).toBeVisible();
+};
+
+const expectSignedInIdentity = async (
+  page: Page,
+  expectedIdentity: string,
+): Promise<void> => {
+  await expect
+    .soft(page.getByTestId('login-current-user'))
+    .toContainText(expectedIdentity);
+  await expect.soft(page.getByTestId('login-sign-out')).toBeVisible();
 };
 
 const expectQuizHomePage = async (page: Page): Promise<void> => {
@@ -73,13 +83,44 @@ const registerUser = async (
   await page.getByTestId('register-email').fill(email);
   await page.getByTestId('register-password').fill(password);
   await page.getByTestId('register-submit').click();
-  await expectHomePage(page);
+  await expectLoginPage(page);
+  await expectSignedInIdentity(page, email);
+  await expect
+    .soft(page.getByTestId('auth-verification-required'))
+    .toBeVisible();
+};
+
+const signInWithEmail = async (
+  page: Page,
+  email: string,
+  password: string,
+): Promise<void> => {
+  await openLoginPage(page);
+  await page.getByRole('tab', { name: 'Sign In' }).click();
+  await page.getByTestId('login-email').fill(email);
+  await page.getByTestId('login-password').fill(password);
+  await page.getByTestId('login-submit').click();
 };
 
 const signOutFromLoginPage = async (page: Page): Promise<void> => {
   await openLoginPage(page);
   await page.getByTestId('login-sign-out').click();
   await expect.soft(page.getByTestId('login-google')).toBeVisible();
+};
+
+const expectAuthFailureMessage = async (page: Page): Promise<void> => {
+  await expect
+    .soft(page.locator('mat-snack-bar-container'))
+    .toContainText(
+      'Email or password was not accepted. Check your credentials and try again.',
+    );
+};
+
+const reloadAndReturnToAccountScreen = async (page: Page): Promise<void> => {
+  await page.reload();
+  await expectHomePage(page);
+  await page.getByTestId('app-account-button').click();
+  await expectLoginPage(page);
 };
 
 const fillLoginForm = async (page: Page): Promise<void> => {
@@ -214,12 +255,16 @@ const waitForServiceWorkerControl = async (page: Page): Promise<void> => {
 
 export {
   createTestEmail,
+  expectAuthFailureMessage,
   expectHomePage,
   expectLoginPage,
+  expectSignedInIdentity,
   openHomePage,
   openLoginPage,
   openQuizHomePage,
   registerUser,
+  reloadAndReturnToAccountScreen,
+  signInWithEmail,
   signOutFromLoginPage,
   validateAuthForms,
   verifyQuizPracticeFlow,

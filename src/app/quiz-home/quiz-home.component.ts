@@ -1,12 +1,21 @@
 import type { Signal } from '@angular/core';
 import type { Question, QuizId, VowelId } from '@app/models';
+import type { User } from 'firebase/auth';
 
-import { Component, computed, inject, Input as input } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  Input as input,
+  signal,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { QuizService } from '@app/root';
 import { provideIcons } from '@ng-icons/core';
 import { lucideChartSpline } from '@ng-icons/lucide';
 
+import { FirebaseAuthService } from '../services';
 import { quizHomeImports } from './quiz-home.imports';
 
 interface AnsweredQuestionSummary {
@@ -64,6 +73,8 @@ export class QuizHomeComponent {
   public readonly allAnsweredQuestions: Signal<AnsweredQuestionSummary[]> =
     this.quizService.allAnsweredQuestions;
 
+  public readonly isSyncPromptVisible = signal(false);
+
   public readonly movingAverages = this.quizService.movingAverages;
 
   public readonly statsBySession = this.quizService.statsBySession;
@@ -85,9 +96,49 @@ export class QuizHomeComponent {
 
   protected readonly heatmapData = computed(this.computeHeatmapData.bind(this));
 
+  private readonly auth = inject(FirebaseAuthService);
+
+  private readonly authStateReady = toSignal(this.auth.authStateReady$, {
+    initialValue: false,
+  });
+
   private quizIdValue: QuizId | undefined;
 
   private readonly router = inject(Router);
+
+  private readonly user = toSignal(this.auth.user$, { initialValue: void 0 });
+
+  public currentUser(): undefined | User {
+    return this.user();
+  }
+
+  public dismissSyncPrompt(): void {
+    this.isSyncPromptVisible.set(false);
+  }
+
+  public hasResolvedAuthState(): boolean {
+    return this.authStateReady();
+  }
+
+  public isAnonymousUser(): boolean {
+    return this.currentUser()?.isAnonymous ?? false;
+  }
+
+  public isUnverifiedRegisteredUser(): boolean {
+    const user = this.currentUser();
+
+    return user !== void 0 && !user.isAnonymous && !user.emailVerified;
+  }
+
+  public openAccount(): void {
+    void this.router.navigate(['/login'], {
+      queryParams: { returnUrl: this.router.url },
+    });
+  }
+
+  public openSyncPrompt(): void {
+    this.isSyncPromptVisible.set(true);
+  }
 
   public practice(): void {
     const quizId = this.quizIdValue;
@@ -97,6 +148,30 @@ export class QuizHomeComponent {
 
     this.quizService.practiceOpened(quizId);
     void this.router.navigate([`quiz/${quizId}`]);
+  }
+
+  public shouldShowSyncAccessPanel(): boolean {
+    if (!this.hasResolvedAuthState()) {
+      return false;
+    }
+
+    return (
+      this.currentUser() === void 0 ||
+      this.isAnonymousUser() ||
+      this.isUnverifiedRegisteredUser()
+    );
+  }
+
+  public syncPromptDescription(): string {
+    return this.isUnverifiedRegisteredUser()
+      ? 'Verify your email to restore and sync your quiz progress across sessions and devices.'
+      : 'Sign in with a verified account to restore and sync your quiz progress across sessions and devices.';
+  }
+
+  public syncPromptMessage(): string {
+    return this.isUnverifiedRegisteredUser()
+      ? 'Verify your email from the account screen before progress sync becomes available.'
+      : 'Sign in or register to sync your quiz progress across devices.';
   }
 
   private computeConfusionData(): ConfusionDatum[] | undefined {

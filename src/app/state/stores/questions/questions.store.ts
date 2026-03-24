@@ -16,6 +16,7 @@ import {
 } from '@ngrx/signals';
 import {
   addEntities,
+  setAllEntities,
   updateEntity,
   withEntities,
 } from '@ngrx/signals/entities';
@@ -85,6 +86,7 @@ const performOptionSoundUpdate = (
 interface IQuestionMutations {
   addQuestions: (questions: Question[]) => void;
   answerQuestion: (questionId: QuestionId, date: ISODate) => void;
+  replaceQuestions: (questions: Question[]) => void;
   selectAnswer: (questionId: QuestionId, selectedAnswer: VowelId) => void;
   updateOptionSoundIndex: (
     questionId: QuestionId,
@@ -115,6 +117,9 @@ const createQuestionMutations = (
           id: questionId,
         }),
       );
+    },
+    replaceQuestions(questions: Question[]): void {
+      applyPatch(setAllEntities(questions));
     },
     selectAnswer(questionId: QuestionId, selectedAnswer: VowelId): void {
       applyPatch(

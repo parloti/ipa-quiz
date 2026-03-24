@@ -3,6 +3,48 @@
   data-testid="quiz-home-page"
 >
   <div class="d-flex flex-column gap-3">
+    @if (shouldShowSyncAccessPanel()) {
+      <section
+        class="protected-access-panel"
+        data-testid="quiz-home-sync-panel"
+      >
+        <p class="panel-title">Sync progress across devices</p>
+        <p>
+          {{ syncPromptDescription() }}
+        </p>
+        <button
+          class="protected-access-button"
+          data-testid="sync-progress-entry"
+          type="button"
+          (click)="openSyncPrompt()"
+        >
+          Enable progress sync
+        </button>
+
+        @if (isSyncPromptVisible()) {
+          <div
+            class="auth-required-prompt"
+            data-testid="sync-progress-auth-prompt"
+          >
+            <p class="panel-title">Verified account required</p>
+            <p>{{ syncPromptMessage() }}</p>
+            <div class="prompt-actions">
+              <button type="button" (click)="openAccount()">
+                Go to account
+              </button>
+              <button
+                data-testid="sync-progress-auth-dismiss"
+                type="button"
+                (click)="dismissSyncPrompt()"
+              >
+                Continue browsing
+              </button>
+            </div>
+          </div>
+        }
+      </section>
+    }
+
     <section data-testid="quiz-home-total-stats">
       <h1>Quiz Stats</h1>
 

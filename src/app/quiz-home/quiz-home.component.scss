@@ -27,3 +27,39 @@
     }
   }
 }
+
+.protected-access-panel {
+  background: #f5f7fb;
+  border: 1px solid #cfd7ea;
+  border-radius: 12px;
+  padding: 1rem;
+}
+
+.panel-title {
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.protected-access-button,
+.prompt-actions button {
+  background: #fff;
+  border: 1px solid #98a7cf;
+  border-radius: 999px;
+  cursor: pointer;
+  padding: 0.6rem 1rem;
+}
+
+.auth-required-prompt {
+  background: #fff;
+  border: 1px solid #98a7cf;
+  border-radius: 12px;
+  margin-top: 1rem;
+  padding: 1rem;
+}
+
+.prompt-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-top: 1rem;
+}

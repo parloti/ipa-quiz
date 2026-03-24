@@ -4,11 +4,168 @@
       <mat-card-title>Account</mat-card-title>
     </mat-card-header>
     <mat-card-content class="pt-3">
-      @if (user$ | async; as user) {
+      @if (mode() === 'password-reset') {
+        <section data-testid="password-reset-page">
+          @if (passwordResetStatus() === 'validating') {
+            <p class="text-secondary small">Validating your reset link...</p>
+          } @else if (passwordResetStatus() === 'invalid') {
+            <p
+              class="recovery-confirmation"
+              data-testid="password-reset-invalid"
+            >
+              This password reset link is invalid or expired. Request a new one.
+            </p>
+            <button
+              class="recovery-back"
+              data-testid="password-reset-request-new"
+              mat-button
+              type="button"
+              (click)="requestNewPasswordResetEmail()"
+            >
+              Request a new reset email
+            </button>
+          } @else if (passwordResetStatus() === 'success') {
+            <p
+              class="recovery-confirmation"
+              data-testid="password-reset-success"
+            >
+              Password updated. You can now sign in with your new password.
+            </p>
+            <button
+              class="recovery-back"
+              data-testid="password-reset-back-to-sign-in"
+              mat-button
+              type="button"
+              (click)="returnToSignIn()"
+            >
+              Back to sign in
+            </button>
+          } @else {
+            <p class="text-secondary small">
+              Set a new password for
+              <strong>{{ passwordResetEmail() }}</strong
+              >.
+            </p>
+
+            <form
+              class="d-flex flex-column gap-2 pt-3"
+              data-testid="password-reset-form"
+              [formGroup]="passwordResetForm"
+              (ngSubmit)="completePasswordReset()"
+            >
+              <mat-form-field appearance="outline">
+                <mat-label>New password</mat-label>
+                <input
+                  data-testid="password-reset-password"
+                  formControlName="password"
+                  matInput
+                  type="password"
+                />
+                @if (passwordResetForm.get('password')?.hasError('minlength')) {
+                  <mat-error>Min 6 chars</mat-error>
+                }
+              </mat-form-field>
+              <button
+                color="primary"
+                data-testid="password-reset-submit"
+                mat-raised-button
+                type="submit"
+                [disabled]="passwordResetForm.invalid"
+              >
+                Update password
+              </button>
+            </form>
+          }
+        </section>
+      } @else if (mode() === 'password-recovery') {
+        <section data-testid="password-recovery-page">
+          <p class="text-secondary small">
+            Enter your email to receive password reset instructions.
+          </p>
+
+          <form
+            class="d-flex flex-column gap-2 pt-3"
+            data-testid="password-recovery-form"
+            [formGroup]="passwordRecoveryForm"
+            (ngSubmit)="requestPasswordRecovery()"
+          >
+            <mat-form-field appearance="outline">
+              <mat-label>Email</mat-label>
+              <input
+                data-testid="password-recovery-email"
+                formControlName="email"
+                matInput
+                type="email"
+              />
+              @if (passwordRecoveryForm.get('email')?.hasError('email')) {
+                <mat-error>Invalid email</mat-error>
+              }
+            </mat-form-field>
+            <button
+              color="primary"
+              data-testid="password-recovery-submit"
+              mat-raised-button
+              type="submit"
+              [disabled]="passwordRecoveryForm.invalid"
+            >
+              Send reset email
+            </button>
+          </form>
+
+          @if (passwordRecoveryRequested()) {
+            <p
+              class="recovery-confirmation"
+              data-testid="password-recovery-confirmation"
+            >
+              If the account exists, password reset instructions have been sent.
+            </p>
+          }
+
+          <button
+            class="recovery-back"
+            data-testid="password-recovery-back"
+            mat-button
+            type="button"
+            (click)="showSignIn()"
+          >
+            Back to sign in
+          </button>
+        </section>
+      } @else if (user$ | async; as user) {
         <p data-testid="login-current-user">
           Signed in as: <br /><strong>{{ user.email || 'Anonymous' }}</strong>
         </p>
         <p class="text-secondary small">UID: {{ user.uid }}</p>
+        @if (!user.isAnonymous && !user.emailVerified) {
+          <section
+            class="verification-panel"
+            data-testid="auth-verification-required"
+          >
+            <p class="verification-title">Email verification required</p>
+            @if (registrationCompleted()) {
+              <p
+                class="recovery-confirmation verification-confirmation"
+                data-testid="auth-registration-confirmation"
+              >
+                Account created. We sent a verification email to
+                <strong>{{ user.email }}</strong
+                >.
+              </p>
+            }
+            <p class="text-secondary small">
+              Verify your email before progress sync across devices is enabled.
+            </p>
+            <button
+              class="w-100"
+              color="primary"
+              data-testid="auth-resend-verification"
+              mat-stroked-button
+              (click)="resendVerificationEmail()"
+            >
+              Resend verification email
+            </button>
+          </section>
+        }
         <button
           color="warn"
           data-testid="login-sign-out"
@@ -82,6 +239,15 @@
               >
                 Log In
               </button>
+              <button
+                class="forgot-password-button"
+                data-testid="login-forgot-password"
+                mat-button
+                type="button"
+                (click)="showPasswordRecovery()"
+              >
+                Forgot password?
+              </button>
             </form>
           </mat-tab>
           <mat-tab label="Register">
@@ -124,6 +290,10 @@
               >
                 Sign Up
               </button>
+              <p class="text-secondary small">
+                New accounts may need email verification before cross-device
+                sync is available.
+              </p>
             </form>
           </mat-tab>
         </mat-tab-group>

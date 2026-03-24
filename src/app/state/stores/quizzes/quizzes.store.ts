@@ -11,6 +11,7 @@ import {
 } from '@ngrx/signals';
 import {
   addEntity,
+  setAllEntities,
   setEntities,
   updateEntity,
   withEntities,
@@ -99,6 +100,9 @@ export const QuizzesStore = signalStore(
             id: quizId,
           }),
         );
+      },
+      replaceQuizzes(quizzes: Quiz[]): void {
+        patchState(store, setAllEntities(quizzes));
       },
 
       setCurrentQuizId(quizId: QuizId | undefined): void {

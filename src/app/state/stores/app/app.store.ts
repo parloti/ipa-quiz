@@ -19,6 +19,9 @@ interface AppStoreState {
   version: number;
 }
 
+const collectEntities = <T>(entities: Record<string, T | undefined>): T[] =>
+  Object.values(entities).filter((entity): entity is T => entity !== void 0);
+
 const initialState: AppStoreState = {
   version: 1,
 };
@@ -35,19 +38,28 @@ export const AppStore = signalStore(
     }),
   ),
   withMethods(() => {
+    const questionsStore = inject(QuestionsStore);
     const router = inject(Router);
     const quizzesStore = inject(QuizzesStore);
+    const sessionsStore = inject(SessionsStore);
 
     return {
+      clearProtectedState(): void {
+        questionsStore.replaceQuestions([]);
+        sessionsStore.replaceSessions([]);
+        quizzesStore.initialize();
+        quizzesStore.setCurrentQuizId(void 0);
+      },
+
       goBack(): void {
         void router.navigate(['/']);
       },
 
       restoreState(restoring: State): void {
-        quizzesStore.initialize();
-        if (restoring.currentQuizId !== void 0) {
-          quizzesStore.setCurrentQuizId(restoring.currentQuizId);
-        }
+        questionsStore.replaceQuestions(collectEntities(restoring.questions));
+        quizzesStore.replaceQuizzes(collectEntities(restoring.quizzes));
+        sessionsStore.replaceSessions(collectEntities(restoring.sessions));
+        quizzesStore.setCurrentQuizId(restoring.currentQuizId);
       },
 
       setCurrentQuizId(quizId: QuizId | undefined): void {

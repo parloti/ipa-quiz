@@ -42,7 +42,7 @@
     "\n# --------------- TESTING --------------- #": "",
     "typecheck": "tsc --build --noEmit",
     "typecheck:spec": "tsc --build tsconfig.spec.json --noEmit",
-    "validate": "npm run lint && npm run typecheck && npm run typecheck:spec && npm run test && npm run build",
+    "validate": "npm run lint && npm run typecheck && npm run typecheck:spec && npm run test && npm run e2e && npm run build",
     "\t• --------------- unit --------------- •": "",
     "tdd": "ng test --watch=true --coverage=false",
     "test": "ng test --watch=false --coverage=true"
